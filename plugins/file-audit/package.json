@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node test/plugin.test.js",
+    "window": "node test/window.js",
     "check": "npm test"
   }
 }
