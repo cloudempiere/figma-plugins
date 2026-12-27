@@ -33,7 +33,7 @@ Both use the same words. The rules they share are in [one list](./plugins/contra
 |---|---|---|
 | MDB to PrimeNG mapping: parts, icons, the shop's own components | Done, except 28 parts that are only a suggestion | Components |
 | PrimeNG Button in Figma, from the shop theme | Works. Info, success, warn and contrast are not built yet | Components > Button |
-| Design guideline with rules and questions | Draft, no rule agreed yet | Design guideline |
+| Design guideline with rules | 18 rules agreed, the others are a draft | Design guideline |
 | Alignment page: plan, decisions, audit of the file | Partly out of date | Where we are, and the pages it covers |
 | First designer guide | Replaced | Archive |
 | Token Bridge guide: problem and process | Proposal, the designer has not agreed yet | Start |
@@ -70,7 +70,7 @@ Each plugin stays independent: it can be installed, tested and released without 
 |---|---|---|
 | Start | Why, and how do we work? | The project, the process, two words for one thing, where we are |
 | Components | What replaces what? | MDB to PrimeNG list, one page per finished component, icons, the shop's own parts |
-| Design guideline | What is each color, size and part for? | Guideline with questions, rules, values that differ, the Figma audit |
+| Design guideline | What is each color, size and part for? | Guideline with rules, values that differ, the Figma audit |
 | Plugins | Which tool for which job? | Overview, then for each plugin: use it, inside the code, changelog |
 | Decisions | Why is it like this? | One short page per decision |
 

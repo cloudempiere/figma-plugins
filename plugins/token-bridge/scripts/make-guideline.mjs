@@ -28,14 +28,14 @@ console.log(`${used.length} tokens for ${data.length} apps`);
 const list = name => new Function(`return ${new RegExp(`const ${name}=(\\[[\\s\\S]*?\\]);\\n`).exec(html)[1]}`)();
 const cellOf = s => s.replace(/\|/g, '\\|');
 const status = { open: '**open**' };
-const md = `# Shop design guideline (draft)
+const md = `# Shop design guideline
 
 <!-- Made by scripts/make-guideline.mjs from docs/public/guideline-live.html. Change that page, not this file. -->
 The rules of the [guideline](./) as a list.
 
 - Rules and token names are shared by all shops. Each app's theme sets its own values.
 - Values: \`libs/shared/ui/theme/src/primeng-preset.ts\` in the Nx repo. Never copy a value into a template.
-- Only \`agreed\` rules may block a change, and none is agreed yet. All others give a comment at most. \`in theme\` means the code already works this way.
+- Only \`agreed\` rules may block a change. The shop does not follow them everywhere yet, so they count for new and changed views. All others give a comment at most. \`in theme\` means the code already works this way.
 - A review finding names the rule, for example "breaks COLOR-2".
 
 | App | Theme | text-base | Dark mode |
@@ -44,15 +44,13 @@ ${APPS.map(a => `| ${a.name} | \`${a.preset}\` | ${a.root} px | ${a.dark ? 'yes'
 
 | ID | Rule | In code | Status |
 |---|---|---|---|
-${list('R').map(([a, b, c, d]) => `| ${a} | ${cellOf(b)} | ${cellOf(c)} | ${status[d] ?? d} |`).join('\n')}
+${[...list('D').map(([a, b, c]) => [a, b, c, 'agreed']), ...list('R')].map(([a, b, c, d]) => `| ${a} | ${cellOf(b)} | ${cellOf(c)} | ${status[d] ?? d} |`).join('\n')}
 
-## Questions for the designer
+## Agreed, but not everywhere in the shop yet
 
-Not rules yet. Do not report them in a review.
-
-| ID | Question | Today | Suggested |
-|---|---|---|---|
-${list('Q').map(([id, , q, today, rec, o]) => `| ${id} | ${cellOf(q)} | ${cellOf(today)} | ${cellOf(o[rec][0])} |`).join('\n')}
+| ID | In the shop on 26 December 2026 |
+|---|---|
+${list('D').map(([id, , , today]) => `| ${id} | ${cellOf(today)} |`).join('\n')}
 `;
 writeFileSync('../../docs/guideline/rules.md', md);
-console.log(`${list('R').length} rules`);
+console.log(`${list('D').length} agreed rules, ${list('R').length} others`);

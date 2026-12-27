@@ -2,7 +2,7 @@
 
 Updated 27 December 2026.
 
-**We are in phase 1: decide.** The main color is chosen: **blue**, as in Figma. What is left is the designer’s part. The plugin can already build the Button and replace old ones, but it was only tried on single buttons in a copy of the shop file. The shop’s real design has not been changed, and no phase is finished. **There are no dates or cost estimates yet.**
+**We are in phase 1: decide.** The main color is chosen: **blue**, as in Figma. The designer answered all 18 questions of the [guideline](/guideline/). What is left is to agree on [the process](/process). The plugin can already build the Button and replace old ones, but it was only tried on single buttons in a copy of the shop file. The shop’s real design has not been changed, and no phase is finished. **There are no dates or cost estimates yet.**
 
 ```
 1. DECIDE         2. BUTTON         3. ONE SCREEN       4. REPEAT
@@ -13,7 +13,7 @@ the questions     Figma and shop    MDB left in it      screens
 
 | Phase | Finished when | Who accepts it | State |
 |---|---|---|---|
-| 1. Decide | The main color is chosen (done: blue), the designer agreed to [the process](/process), and the first five [questions](/guideline/) are answered | Owner of the shop and designer | **Now** |
+| 1. Decide | The main color is chosen (done: blue), the designer agreed to [the process](/process), and the first five questions are answered (done: all 18) | Owner of the shop and designer | **Now** |
 | 2. Button | The six [checks](/process#six-checks-before-a-component-is-done) pass, in Figma and in the shop | Designer and coder | Prepared, waits for phase 1 |
 | 3. One screen: the cart | No MDB on it in Figma, and it looks the same in the running shop. The time it took is written down | Designer and coder | Not started |
 | 4. Repeat, screen by screen | No MDB on current screens. MDB is in the archive | Owner of the shop | Only if phase 3 was worth it |
@@ -30,10 +30,12 @@ Three rules:
 |---|---|---|
 | Designer | Replace one button in the copy with [Token Bridge](/plugins/token-bridge/), and say what you think | Nothing |
 | Designer | Take the Cart page through [File Audit](/plugins/file-audit/) without help, and say where you got stuck | Nothing |
-| Designer | Agree with [the process](/process) or change it, and answer the first five [questions](/guideline/) | Nothing |
+| Designer | Agree with [the process](/process) or change it | Nothing |
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
 | Designer | Look at the [button colors that are still hard to read](/components/button#not-done-yet): make them darker, or keep them | Nothing |
+| Designer | Make the four small choices that came out of the answers: “What is still missing” in the [guideline](/guideline/) | Nothing |
+| Coder | Put the [agreed rules](/guideline/rules) into the shop: first what the theme can set, then screen by screen | The four choices, for shadows and TripsyShop’s lines |
 | Coder | Update the Button in Token Bridge to the blue theme. Then a person checks it in the Figma copy, where it is still orange | Nothing |
 | Coder | Let the green “in stock” text in the shop use the theme’s green | Nothing |
 
@@ -51,6 +53,7 @@ Three rules:
 | Question | Answer | When |
 |---|---|---|
 | Demoshop’s main color | Blue `#5260ff`, and the other theme colors from Figma too. The code had become orange in January 2026, without a stated reason | 27 December 2026 |
+| Boxes, lines, corners, shadows, spacing and font weights | 18 [agreed rules](/guideline/rules). For example: a box has a shadow and no line, and each shop picks its own corners and line grey | 27 December 2026 |
 
 ## What could go wrong
 
