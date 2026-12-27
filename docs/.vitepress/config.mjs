@@ -29,7 +29,7 @@ export default defineConfig({
         { text: 'Guideline and questions', link: '/guideline/' },
         { text: 'Rules as a list', link: '/guideline/rules' },
         { text: 'Values that differ', link: '/guideline/values' },
-        { text: 'A tidy Figma file', link: '/guideline/figma-file' },
+        { text: 'Figma audit: fix first', link: '/guideline/figma-file' },
       ] },
       { text: 'Plugins', items: [
         { text: 'Which plugin for what', link: '/plugins/' },
