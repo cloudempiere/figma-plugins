@@ -44,6 +44,7 @@ export default defineConfig({
       ] },
       { text: 'Plugins', items: [
         { text: 'Which plugin for what', link: '/plugins/' },
+        { text: 'Rules both follow', link: '/plugins/contract' },
         ...[['File Audit', 'file-audit'], ['Token Bridge', 'token-bridge']].map(([text, dir]) => ({
           text, collapsed: true, link: `/plugins/${dir}/`, items: [
             { text: 'Use it', link: `/plugins/${dir}/` },

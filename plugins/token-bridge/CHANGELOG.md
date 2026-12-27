@@ -2,6 +2,11 @@
 
 Every version is tested in a simulated file. Also worked in real Figma, in a copy of the shop file: Build Button, replacing a button with its icon, correcting a button and swapping icons. Not tried there yet: changing shadows, linking variables, and undo.
 
+## 0.28.4 (2026-12-27)
+- **Scan**: a fully see-through color, such as the invisible border of our Button, is no longer listed as a loose value.
+- **Scan**: when two variables fit equally well, the one with a name for code is suggested, such as `primary/500` and not `Primary/500`.
+- The rules shared with File Audit are now a list of examples that the tests check: old components, almost equal colors, names and invisible colors.
+
 ## 0.28.3 (2026-12-27)
 - The plugin moved to the folder `plugins/token-bridge`. Import it in Figma again from there. Nothing else changed.
 

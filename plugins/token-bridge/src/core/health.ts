@@ -2,6 +2,7 @@
 
 import { sameValue, showValue } from './color';
 import { categoryOf } from './match';
+import { codeName } from './names';
 import { standardTokens } from './standard';
 import type { VarInfo } from './types';
 
@@ -13,14 +14,6 @@ export type Fix =
 
 /** One problem with a variable. Without `fix`, a person has to solve it. */
 export interface HealthIssue { key: string; variable: string; problem: string; advice: string; fix?: Fix }
-
-/** Turns "Primary Color/Blue-500" into a path PrimeNG and CSS can use. */
-export function codeName(name: string): string {
-  return name
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
-    .split('/').map(p => p.trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).filter(Boolean).join('/')
-    .replace(/([a-z])-(\d{2,3})$/, '$1/$2');
-}
 
 const SCOPES: Record<string, string[]> = {
   radius: ['CORNER_RADIUS'], leading: ['LINE_HEIGHT'], tracking: ['LETTER_SPACING'], weight: ['FONT_WEIGHT'],

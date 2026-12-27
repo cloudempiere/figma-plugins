@@ -1,0 +1,39 @@
+{
+  "about": "Examples for the rules both plugins follow, explained in docs/plugins/contract.md. The test of a plugin reads this file. A change needs the owner's yes.",
+  "old": [
+    { "name": "⚫ OLD · Button", "page": "Library", "old": true },
+    { "name": "OLD - Button", "page": "Library", "old": true },
+    { "name": "Button", "page": "Library", "section": "⚫ OLD · Buttons", "old": true },
+    { "name": "Button", "page": "Archive", "old": true },
+    { "name": "Button", "page": "Library", "section": "Archived buttons", "old": true },
+    { "name": "Button", "page": "Library", "old": false },
+    { "name": "Archive button", "page": "Library", "old": false, "why": "An icon or button for archiving something" },
+    { "name": "Button (deprecated)", "page": "Library", "old": false, "hint": true },
+    { "name": "Card - to delete", "page": "Library", "old": false, "hint": true },
+    { "name": "Navbar/Old", "page": "Library", "old": false, "hint": true }
+  ],
+  "sameColor": [
+    { "a": "#5260ff", "b": "#5361ff", "close": true },
+    { "a": "#e0e0e0", "b": "#dee3e7", "close": true },
+    { "a": "#18a04c", "b": "#14a44d", "close": true },
+    { "a": "#ffffff", "b": "#fafafa", "close": true },
+    { "a": "#ffffff", "b": "#f5f5f5", "close": false },
+    { "a": "#000000", "b": "#0a0a0a", "close": false },
+    { "a": "#14a44d", "b": "#129445", "close": false },
+    { "a": "#5260ff", "b": "#f58220", "close": false }
+  ],
+  "codeName": [
+    { "name": "primary/color", "ok": true },
+    { "name": "surface/700", "ok": true },
+    { "name": "Primary/500", "ok": false },
+    { "name": "Primary Color/Blue-500", "ok": false },
+    { "name": "text/muted/color", "ok": true }
+  ],
+  "seenPaint": [
+    { "paint": { "visible": true, "opacity": 1 }, "seen": true },
+    { "paint": { "opacity": 0.5 }, "seen": true },
+    { "paint": {}, "seen": true },
+    { "paint": { "visible": false, "opacity": 1 }, "seen": false },
+    { "paint": { "visible": true, "opacity": 0 }, "seen": false }
+  ]
+}

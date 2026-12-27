@@ -24,4 +24,4 @@ No build step and no dependencies: Figma runs these files as they are.
 3. `npm run check` in the root of the repo.
 4. Try it in Figma. The test does not cover the window.
 
-More for the coder in `plugins/file-audit/CLAUDE.md`. How both plugins will pass work to each other is a draft in `plugins/file-audit/docs/contract.md`.
+More for the coder in `plugins/file-audit/CLAUDE.md`. The rules it shares with Token Bridge: [Rules both plugins follow](/plugins/contract).

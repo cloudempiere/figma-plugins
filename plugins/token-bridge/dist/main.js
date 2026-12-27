@@ -90,6 +90,7 @@
       0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
     ];
   }
+  var NOTICEABLE = 2;
   function colorDistance(a, b) {
     const x = oklab(a), y = oklab(b);
     return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
@@ -600,6 +601,12 @@
     return { fit: fit2, bodySize: (_b = body == null ? void 0 : body[0]) != null ? _b : null, bodyLayers: (_c = body == null ? void 0 : body[1].size) != null ? _c : 0, suggested, message: parts2.join(" ") };
   }
 
+  // src/core/names.ts
+  function codeName(name) {
+    return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase().split("/").map((p) => p.trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("/").replace(/([a-z])-(\d{2,3})$/, "$1/$2");
+  }
+  var isCodeName = (name) => codeName(name) === name;
+
   // src/core/match.ts
   var HINTS = [
     ["form", /\bform\b(?! ?\/ ?field)/],
@@ -688,7 +695,6 @@ ${v.collection}`, () => findCategory(v));
     }
     return `${showValue(kind, from)} \u2192 ${showValue(kind, to)}, changes the look`;
   };
-  var NOTICEABLE = 2;
   function distance(a, b) {
     if (isColor(a) && isColor(b)) return Math.abs(a.a - b.a) > 5e-3 ? Infinity : colorDistance(a, b);
     if (typeof a === "number" && typeof b === "number") return Math.abs(a - b);
@@ -706,8 +712,9 @@ ${v.collection}`, () => findCategory(v));
       const score = (x) => (x.fit === "yes" ? 1e3 : 0) + level(x.v) * 100 + x.need.length;
       const best = Math.max(...inContext.map(score));
       const top = inContext.filter((x) => score(x) === best);
-      if (top.length > 1) return none(`${top.length} variables match equally well; choose one`);
-      const { v, fit: fit2 } = top[0];
+      const pick2 = top.length === 1 ? top : top.filter((x) => isCodeName(x.v.name));
+      if (pick2.length !== 1) return none(`${top.length} variables match equally well; choose one`);
+      const { v, fit: fit2 } = pick2[0];
       return {
         target: { type: "existing", id: v.id, name: v.name },
         exact: true,
@@ -869,9 +876,6 @@ ${v.collection}`, () => findCategory(v));
   }
 
   // src/core/health.ts
-  function codeName(name) {
-    return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase().split("/").map((p) => p.trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("/").replace(/([a-z])-(\d{2,3})$/, "$1/$2");
-  }
   var SCOPES = {
     radius: ["CORNER_RADIUS"],
     leading: ["LINE_HEIGHT"],
@@ -2074,6 +2078,7 @@ ${note}` : note;
   ];
   var FRAME_LIKE = ["FRAME", "COMPONENT", "INSTANCE", "SECTION", "COMPONENT_SET"];
   var segmentsOf = (node, start, end) => start === void 0 ? node.getStyledTextSegments([...SEGMENT_FIELDS]) : node.getStyledTextSegments([...SEGMENT_FIELDS], start, end);
+  var seenPaint = (p) => p.visible !== false && p.opacity !== 0;
   var paintValue = (p) => {
     var _a;
     return { r: p.color.r, g: p.color.g, b: p.color.b, a: (_a = p.opacity) != null ? _a : 1 };
@@ -2117,7 +2122,7 @@ ${note}` : note;
       if (styleId && !opt.linked) return;
       list.forEach((p, paintIndex) => {
         var _a2, _b2;
-        if (p.visible === false) return;
+        if (!seenPaint(p)) return;
         if (p.type === "SOLID") add(kind, scope, field, paintValue(p), styleId ? "style" : (_b2 = (_a2 = p.boundVariables) == null ? void 0 : _a2.color) == null ? void 0 : _b2.id, __spreadValues({ paintIndex }, extra));
         else if (p.type.startsWith("GRADIENT") && !p.gradientStops.every((s) => {
           var _a3;
@@ -5524,7 +5529,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
     }
   }
-  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.3" : "dev"}` });
+  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.4" : "dev"}` });
   figma.ui.onmessage = (m) => {
     if (m.type === "cancel") {
       cancelled = true;

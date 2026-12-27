@@ -22,6 +22,8 @@ const FRAME_LIKE = ['FRAME', 'COMPONENT', 'INSTANCE', 'SECTION', 'COMPONENT_SET'
 export const segmentsOf = (node: TextNode, start?: number, end?: number) =>
   start === undefined ? node.getStyledTextSegments([...SEGMENT_FIELDS]) : node.getStyledTextSegments([...SEGMENT_FIELDS], start, end);
 
+/** False for a paint nobody can see: switched off, or fully see-through. Those are not loose colors. */
+export const seenPaint = (p: { visible?: boolean; opacity?: number }) => p.visible !== false && p.opacity !== 0;
 /** A paint's color, with its opacity as transparency. */
 export const paintValue = (p: SolidPaint): Value => ({ r: p.color.r, g: p.color.g, b: p.color.b, a: p.opacity ?? 1 });
 
@@ -68,7 +70,7 @@ export function readNode(node: SceneNode, opt: ScanOptions, usages: Usage[], not
     if (!Array.isArray(list)) return;
     if (styleId && !opt.linked) return;
     (list as Paint[]).forEach((p, paintIndex) => {
-      if (p.visible === false) return;
+      if (!seenPaint(p)) return;
       if (p.type === 'SOLID') add(kind, scope, field, paintValue(p), styleId ? 'style' : p.boundVariables?.color?.id, { paintIndex, ...extra });
       else if (p.type.startsWith('GRADIENT') && !(p as GradientPaint).gradientStops.every(s => s.boundVariables?.color))
         reasons.add('Gradient with unlinked colors: link its stops by hand');
