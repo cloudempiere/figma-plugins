@@ -23,7 +23,7 @@ It is not proven yet: replacing was only tried on single buttons in a copy. So *
 ## The six steps
 
 <Steps :steps="[
-  { who: 'designer', title: 'Decide how it should look', text: 'Start with five questions about boxes, lines, corners, spacing and bold titles. Copy your answers and send them to the coder. Then say which rules you agree with, such as: red is only for errors and deleting.', link: './guideline/', linkText: 'Answer the first five questions' },
+  { who: 'designer', title: 'Decide how it should look', text: 'Boxes, lines, corners, shadows, spacing and font weights are answered. Next, say which of the other rules you agree with, such as: red is only for errors and deleting.', link: './guideline/', linkText: 'See what is agreed and what is missing' },
   { who: 'coder', title: 'Put the values in the shop theme', text: 'The theme is a file in the shop’s code with all its colors and sizes. Every shop has its own, with the same names.' },
   { who: 'plugin', title: 'Build the new component in Figma', text: 'In Token Bridge, tab Build. The plugin draws it once, with PrimeNG’s settings and the values of the theme. The old one stays for now.' },
   { who: 'plugin', title: 'Replace the old with the new', text: 'The plugin suggests and the designer ticks. First one, look at it, then the rest. What would lose a text or a setting is skipped, with the reason.' },

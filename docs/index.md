@@ -34,7 +34,7 @@ how it looks    ------>   the component    <------    how it is built
 
 | I am | Read first | Then |
 |---|---|---|
-| A designer | [How this helps you](/process#for-the-designer-this-is-here-to-help-you) | [The questions in the guideline](/guideline/), [what to fix first in Figma](/guideline/figma-file), and [which plugin for what](/plugins/) |
+| A designer | [How this helps you](/process#for-the-designer-this-is-here-to-help-you) | [What is agreed in the guideline](/guideline/), [what to fix first in Figma](/guideline/figma-file), and [which plugin for what](/plugins/) |
 | A coder | [The process](/process) | [Your first task](/status#next), and [what replaces what](/components/) |
 | Planning the work | [Where we are](/status) | [The decisions](/adr/) |
 
