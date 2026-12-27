@@ -1,10 +1,10 @@
-# Projects and goals
+# Goals
 
-**The goal of everything here:** a designer and a coder work from the same words, so a finished design can be built without asking what was meant.
+**The goal of everything here:** the shop design moves from MDB to PrimeNG, so designer and coder meet in the same components. Then a finished design can be built without asking what was meant.
 
 **What it saves:** today every screen is translated by hand, and again for every shop made from Demoshop. How much time that takes has not been measured.
 
-Four projects work on that. The goals come from our notes; “reached when” is a proposal until the owner agrees.
+The project has four parts. The goals come from our notes; “reached when” is a proposal until the owner agrees.
 
 ```
 File Audit  -->  Token Bridge  -->  Shop design in PrimeNG

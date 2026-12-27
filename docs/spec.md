@@ -68,7 +68,7 @@ Each plugin stays independent: it can be installed, tested and released without 
 
 | Part | Answers | Pages |
 |---|---|---|
-| Start | Why, and how do we work? | The problem, the process, two words for one thing, where we are |
+| Start | Why, and how do we work? | The project, the process, two words for one thing, where we are |
 | Components | What replaces what? | MDB to PrimeNG list, one page per finished component, icons, the shop's own parts |
 | Design guideline | What is each color, size and part for? | Guideline with questions, rules, values that differ, the Figma audit |
 | Plugins | Which tool for which job? | Overview, then for each plugin: use it, inside the code, changelog |
