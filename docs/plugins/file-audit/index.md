@@ -2,7 +2,11 @@
 
 Checks one page of a Figma file and says what is wrong, why it matters and what to do. **It never changes the design.** What it finds stays on your computer, unless you share it.
 
-In Figma: **Plugins > Development > Import plugin from manifest…**, and choose `plugins/file-audit/plugin/manifest.json`.
+**Goal:** clean up a Figma file one page at a time, and stop the same mistakes from coming back. [More about the goal](/goals#_3-file-audit)
+
+## Get it
+
+<GetPlugin file="file-audit" />
 
 ## Check a page
 

@@ -15,6 +15,8 @@ never changes                              one step for Undo
 
 Both use the [same words](/words). Passing a list from one plugin to the other is planned, not built.
 
-## A new plugin
+**Start with File Audit** on one page, to see what is wrong. Then use Token Bridge for what has to change. Each page has a download.
+
+## For the coder: a new plugin
 
 It gets a folder in `plugins/` with its own version, changelog, tests and `manifest.json`, and three pages here: use it, inside the code, changelog.

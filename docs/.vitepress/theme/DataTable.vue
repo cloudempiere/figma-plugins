@@ -1,5 +1,5 @@
 <script setup>
-// A long list with a search field. The rows come from the files in data/, so nothing is copied by hand.
+// A long list with a search field. A cell with many names shows three. The rows come from the files in data/, so nothing is copied by hand.
 import { computed, ref } from 'vue';
 const props = defineProps({ columns: Array, rows: Array, label: { type: String, default: 'Search this list' } });
 const q = ref('');
@@ -9,7 +9,7 @@ const shown = computed(() => { const w = q.value.trim().toLowerCase(); return w 
   <label class="find">{{ label }} <input v-model="q" type="search" autocomplete="off"></label>
   <p class="count" aria-live="polite">{{ shown.length }} of {{ rows.length }}</p>
   <table><thead><tr><th v-for="c in columns" :key="c">{{ c }}</th></tr></thead>
-    <tbody><tr v-for="(r, i) in shown" :key="i"><td v-for="(d, k) in r" :key="k">{{ d }}</td></tr></tbody></table>
+    <tbody><tr v-for="(r, i) in shown" :key="i"><td v-for="(d, k) in r" :key="k"><template v-if="Array.isArray(d)">{{ d.slice(0, 3).join(', ') }}<details v-if="d.length > 3"><summary>{{ d.length - 3 }} more</summary>{{ d.slice(3).join(', ') }}</details></template><template v-else>{{ d }}</template></td></tr></tbody></table>
 </template>
 <style scoped>
 .find { display: block; font-size: 14px; margin-top: 20px }

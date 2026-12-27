@@ -14,6 +14,7 @@ export default defineConfig({
     sidebar: [
       { text: 'Start', items: [
         { text: 'The problem', link: '/' },
+        { text: 'Projects and goals', link: '/goals' },
         { text: 'The process', link: '/process' },
         { text: 'Same thing, two words', link: '/words' },
         { text: 'Where we are', link: '/status' },

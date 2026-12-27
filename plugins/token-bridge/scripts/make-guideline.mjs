@@ -30,11 +30,12 @@ const cellOf = s => s.replace(/\|/g, '\\|');
 const status = { open: '**open**' };
 const md = `# Shop design guideline (draft)
 
-Made by \`scripts/make-guideline.mjs\` from \`docs/public/guideline-live.html\`. Change the page, not this file.
+<!-- Made by scripts/make-guideline.mjs from docs/public/guideline-live.html. Change that page, not this file. -->
+The rules of the [guideline](./) as a list.
 
 - Rules and token names are shared by all shops. Each app's theme sets its own values.
 - Values: \`libs/shared/ui/theme/src/primeng-preset.ts\` in the Nx repo. Never copy a value into a template.
-- Only \`agreed\` rules may block a change. All others give a comment at most.
+- Only \`agreed\` rules may block a change, and none is agreed yet. All others give a comment at most. \`in theme\` means the code already works this way.
 - A review finding names the rule, for example "breaks COLOR-2".
 
 | App | Theme | text-base | Dark mode |

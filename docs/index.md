@@ -2,21 +2,21 @@
 
 The shop is built with **PrimeNG**. Its design in Figma is still drawn with **MDB**, an older set of parts. So the designer and the coder look at the same button and call it something else, and every screen has to be translated by hand.
 
-Our Figma plugins give the design the names of the code.
+Our Figma plugins give the design the names of the code. What each project is for: [Projects and goals](/goals).
 
 <Bridge :before="['Variant: Danger-outline', 'Size: Small']" :after="['severity: danger', 'variant: outlined', 'size: small']" code='<p-button label="Delete" severity="danger" variant="outlined" size="small" />'>
   <template #before><span class="was">Delete</span></template>
   <template #after><span class="now">Delete</span></template>
 </Bridge>
 
-The text stays; the old button only showed it in capitals. The look changes to that of the shop. The settings become the ones the coder types.
+The text stays, the look becomes that of the shop, and the settings become the words the coder types. A word you do not know? See [Same thing, two words](/words).
 
 ## Start here
 
 | I am | Read first | Then |
 |---|---|---|
 | A designer | [The process](/process) | [The questions in the guideline](/guideline/), and [which plugin for what](/plugins/) |
-| A coder | [The process](/process) | [What replaces what](/components/), and [inside the plugin](/plugins/token-bridge/inside) |
+| A coder | [The process](/process) | [Your first task](/status#next), and [what replaces what](/components/) |
 | Planning the work | [Where we are](/status) | [The decisions](/adr/) |
 
 <style scoped>

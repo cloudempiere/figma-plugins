@@ -3,12 +3,12 @@
 One component at a time, on a copy of the Figma file first. This way of working is a proposal until the designer agrees.
 
 <Steps :steps="[
-  { who: 'designer', title: 'Say what each color is for', text: 'For example: red is only for errors and deleting. PrimeNG calls that danger.', link: './guideline/', linkText: 'Answer the first five questions' },
+  { who: 'designer', title: 'Decide how it should look', text: 'Start with five questions about boxes, lines, corners, spacing and bold titles. Copy your answers and send them to the coder. Then say which rules you agree with, such as: red is only for errors and deleting.', link: './guideline/', linkText: 'Answer the first five questions' },
   { who: 'coder', title: 'Put the values in the shop theme', text: 'The theme is a file in the shop’s code with all its colors and sizes. Every shop has its own, with the same names.' },
-  { who: 'plugin', title: 'Build the new component in Figma', text: 'The plugin draws it once, with PrimeNG’s settings and the values of the theme. The old one stays for now.' },
+  { who: 'plugin', title: 'Build the new component in Figma', text: 'In Token Bridge, tab Build. The plugin draws it once, with PrimeNG’s settings and the values of the theme. The old one stays for now.' },
   { who: 'plugin', title: 'Replace the old with the new', text: 'The plugin suggests and the designer ticks. First one, look at it, then the rest. What would lose a text or a setting is skipped, with the reason.' },
-  { who: 'both', title: 'Check it together', text: 'Only when all six checks below pass is the component done.' },
   { who: 'coder', title: 'Write the code from the settings', text: 'Select the component in Figma, read its settings, type the same words.' },
+  { who: 'both', title: 'Check it together', text: 'The component is done when all six checks below pass and both say yes.' },
 ]" />
 
 ## Six checks before a component is done
@@ -22,11 +22,13 @@ One component at a time, on a copy of the Figma file first. This way of working 
 | Everyone can use it | Text has a contrast of at least 4.5, icons 3. Hover, focus, disabled and error are drawn | Designer |
 | It looks right | Figma and the running shop, side by side | Both |
 
+A whole page has its own check: File Audit says when it is [ready to hand over](/plugins/file-audit/).
+
 ## When the design needs something new
 
 Ask each other before drawing it.
 
-- **PrimeNG has it**, such as a rounded button: the coder adds it to the plugin, and the designer clicks Update.
+- **PrimeNG has it**, such as a rounded button: the coder adds it to the plugin, and the designer clicks **Update Button** in the tab Build.
 - **PrimeNG does not have it:** decide together whether it is worth building.
 
 ## When two components do the same
@@ -41,11 +43,12 @@ Ask each other before drawing it.
 |---|---|---|
 | What is this color for? | Designer | [Design guideline](/guideline/) |
 | What is it called? | PrimeNG | [PrimeNG’s documentation](https://primeng.org) |
-| Which exact color or size? | Designer and coder | The theme of each shop |
+| What is the main color of a shop? | The owner of that shop | The theme of that shop |
+| Any other exact color or size? | Designer and coder together | The theme of each shop |
 | May this main component change? | Designer | The check screen of the plugin |
 
 ## How we keep the design safe
 
 - Work on a copy, and save a named version before each step. That is also the way back.
 - Add first, remove last. The new component is approved before the old one goes to the archive.
-- Nothing is deleted.
+- The plugins delete nothing. An old component goes to the archive, and a person removes it when nobody uses it any more.

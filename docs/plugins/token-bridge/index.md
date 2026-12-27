@@ -1,53 +1,48 @@
 # Token Bridge: use it
 
-In Figma: **Plugins > Development > Import plugin from manifest…**, and choose `plugins/token-bridge/manifest.json`. Then start it from **Plugins > Development**.
+Changes the design from MDB to PrimeNG, one ticked change at a time. **Goal:** replace old parts and loose values without breaking the design. [More about the goal](/goals#_2-token-bridge)
 
-## The tabs
+## Get it
 
-Try it on a copy of your file first.
+<GetPlugin file="token-bridge" />
 
-1. **Start** checks the page and shows the next step.
-2. **External** finds components from other files, and ones whose component was deleted or that were detached.
-   Tick them and replace them with a component from this file, or create the missing one here. Texts, settings and size are
-   checked on a copy first; a layer that would lose something is skipped. Detached instances are only connected
-   when they still look the same. Links between screens that point at a detached instance have to be set again.
-3. **Duplicates** finds components of this file that may be duplicates, compares two of them variant by variant, and replaces the instances of one with the other.
-   You choose which one stays. Replace one, look at it, then do the rest. Instances inside other components are changed in the
-   main component, after you tick it. A component marked OLD or kept in an "Archive" is always the one that goes, and IDEA is left out. The old component stays; archive it when no instances are left and no other file uses it.
-   For buttons, use this and not Figma's own swap: the plugin keeps the text, the icon and its side, and picks the matching variant.
-   To correct a button that is our Button already, choose our Button on both sides, select the button, then **Correct selected**.
-4. **Scan** the selection or the page. Check the base font size suggestion.
-5. **Standard set** creates missing variables. Existing ones with the same value are reused.
-6. Scan again, review the rows, and click **Apply**. Exact matches are ticked; anything that changes
-   the look, or needs a name, is not.
-7. **Replace** swaps the values on selected layers for a variable you choose.
-8. **Variables** lists names, duplicates and scopes to improve.
-9. **Icons** finds MDB icons in the selection, page or whole file and suggests the Lucide icon the shop uses. Tick the ones you agree with and swap them.
-   The "Icon" component this file already has gets the Lucide drawing, after you tick it: size and name stay, and all its
-   instances follow. Icons that come from a library are pointed at that component. The plugin never makes a new icon
-   component for this; an icon that the file's "Icon" does not have is skipped, with the reason.
-   For single uses, the size and color in the design stay.
-10. **Shadows** finds shadows and links the ones you approve to a shared style with the shop's values (`shadow/md`).
-11. **Build** draws a PrimeNG Button from the shop theme. Its settings are PrimeNG's own, such as severity, size, icon and iconPos. Run it again to update.
-12. **MDB map** shows the PrimeNG part and shop component for each MDB component, and writes the ones you approve
-    into the component description. Your own text in a description stays. Nothing is swapped.
+## Replace old buttons
 
-One Undo in Figma reverts one apply.
+<Steps :steps="[
+  { who: 'designer', title: 'Build', text: 'Choose the colors and kinds, then click Build Button. If the Button is there already, it says Update Button: that sets it back to the shop values, and its instances follow.' },
+  { who: 'designer', title: 'Duplicates', text: 'Put the old button on one side and our Button on the other. Compare them.' },
+  { who: 'designer', title: 'Replace one', text: 'Look at it in your design. The text, the icon and its side stay. Not right? Undo.' },
+  { who: 'designer', title: 'Replace the rest', text: 'What would lose something is skipped, and the plugin says why.' },
+]" />
 
-## Large files
+Use this and not Figma’s own swap, which does not know which old variant belongs to which new one. To correct a button that is our Button already, choose our Button on both sides, select the button, then **Correct selected**.
 
-- Scanning and applying run in short slices, so Figma stays usable. Both show progress and can be cancelled.
-- Stopping an apply keeps what was already linked; one Undo reverts it.
-- After an apply only the changed layers are read again. A change in a main component triggers a full scan,
-  because its instances change too. Edits you make by hand need a new scan.
+## All tabs
+
+| Tab | What it does |
+|---|---|
+| Start | Checks the page and shows the next step |
+| External | Finds components from other files, deleted ones and detached instances. Replaces them with a component of this file, or creates the missing one |
+| Duplicates | Finds components with the same content, and replaces the instances of one with the other. You choose which one stays |
+| Scan | Finds loose values and suggests a variable for each. Look through the list, then **Apply**. Only exact matches are ticked for you |
+| Standard set | Creates missing variables. Existing ones with the same value are used again |
+| Replace | Swaps the values on the selected layers for a variable you choose |
+| Variables | Lists names, duplicates and settings to improve |
+| Icons | Finds MDB icons and gives the file’s own “Icon” the Lucide drawing. Size and name stay |
+| Shadows | Links the shadows you approve to a shared style with the shop’s values |
+| Build | Draws the PrimeNG Button with the values of the shop theme |
+| MDB map | Shows what replaces each MDB part, and can write it in the component’s description |
+
+## Good to know
+
+- One Undo in Figma takes back one apply.
+- An instance is never changed on its own. The change goes to its main component, after you tick it on the check screen. One exception: the icon in our Button gets the color and size of the text.
+- Links between screens that point at a detached instance have to be set again after you replace it.
+- A component marked OLD, or kept in an “Archive”, is always the one that goes. IDEA is left out.
+- Old components stay in the file. Archive one when it has no instances left and no other file uses it.
 
 ## Limits
 
-- Percentage line height and letter spacing, and gradients, are reported but not linked.
-- Text in a font that is not installed cannot be changed.
-- Locked layers are skipped.
-- Instances are never overridden, with one exception: the icon in our Button gets the color and size of the text. A change found in an instance goes to its main component, and only after a person ticks
-  that component on the check screen. An instance changed by hand, or whose component is in another file, is skipped.
-- Logos such as Google have no Lucide icon. Icons drawn by hand are not found.
-- Values linked to a style count as linked, even if the style itself holds a raw value.
-
+- Skipped: locked layers, text in a font you do not have, instances changed by hand, and main components in another file.
+- Reported but not linked: gradients, and line height or letter spacing in percent.
+- Not found: icons drawn by hand. Logos such as Google have no Lucide icon.

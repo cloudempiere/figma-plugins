@@ -8,7 +8,8 @@
   "scripts": {
     "check": "npm run check --workspaces --if-present && npm run docs:build",
     "docs": "vitepress dev docs --open",
-    "docs:build": "vitepress build docs"
+    "docs:build": "vitepress build docs && npm run docs:zip",
+    "docs:zip": "D=$PWD/docs/.vitepress/dist && (cd plugins/token-bridge && zip -qr $D/token-bridge.zip manifest.json dist) && (cd plugins/file-audit/plugin && zip -qr $D/file-audit.zip . -x .DS_Store)"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"

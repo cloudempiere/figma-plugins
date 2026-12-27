@@ -1,6 +1,6 @@
 # 9. All plugins and all documentation in one repo
 
-Status: proposal, 2026-12-27
+Status: accepted, 2026-12-27
 
 **Problem.** The knowledge was spread over four web pages, a long log and two folders. Some of it was out of date, and each page had its own link.
 

@@ -25,6 +25,10 @@ You do not have to learn the other’s tool. These words are enough to talk.
 | PrimeNG | The set of parts the shop is built from |
 | Lucide | The icons the shop uses |
 | Tailwind | Short names for spacing, sizes and colors in code |
+| Severity | PrimeNG’s word for what a color means: danger, success, warn |
+| Contrast | How well text stands out from its background. 4.5 or more is easy to read |
+| Manifest | The small file Figma needs to load a plugin |
 | Theme | The file in the code with all colors and sizes of one shop |
 | Nx | The one big folder with the code of all our shops |
-| Demoshop | Our base shop. Others are made from it |
+| Demoshop | Our base shop. Others, such as AquaSeed and TripsyShop, are made from it |
+| `ec-`, `sl-` | Start of our own component names: `ec-` is for shops, `sl-` is shared by all our apps |

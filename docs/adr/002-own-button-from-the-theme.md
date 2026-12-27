@@ -6,6 +6,6 @@ Status: accepted for the Button, 2026-12-27. Open for the other components: draw
 
 **Decision.** The plugin draws the components it needs from the theme in the code. Until both match, code leads and Figma follows; after that, design comes first again. The Button is the first one.
 
-**Consequence.** Figma and shop show the same values, and an update takes one click. Each component we draw is work to build and keep up to date.
+**Consequence.** The Button has the same values in Figma and in the shop theme, and an update takes one click. Each component we draw is work to build and keep up to date.
 
 In the code: `src/plugin/build.ts`, `scripts/make-button.mjs`

@@ -2,12 +2,20 @@
 
 Starts an action. One filled button per area; the others are outlined or text.
 
-<Bridge :before="['Variant: Primary-base', 'Size: Medium', 'Icon: True', 'Icon side: Left']" :after="['severity: primary', 'variant: filled', 'size: normal', 'icon: true', 'iconPos: left']" code='<p-button label="Save" icon="..." />'>
+<Bridge :before="['Variant: Primary-base', 'Size: Medium', 'Icon: True', 'Icon side: Left']" :after="['severity: primary', 'variant: filled', 'size: normal', 'icon: true', 'iconPos: left']" code='<p-button label="Save"> + icon'>
   <template #before><span class="was">Save</span></template>
   <template #after><span class="now">Save</span></template>
 </Bridge>
 
-`primary`, `filled`, `normal` and `left` are PrimeNG’s defaults, so the code leaves them out.
+In code you leave out `primary`, `filled`, `normal` and `left`. `filled` and `normal` are only our names in Figma for “nothing set”; PrimeNG has no such values.
+
+The icon goes inside the button:
+
+```html
+<p-button label="Save">
+  <ec-ui-lucide-icon [icon]="Save" size="sm" aria-hidden="true" />
+</p-button>
+```
 
 ## Settings
 
@@ -40,7 +48,7 @@ From the Demoshop theme, 25 December 2026.
 | Normal | 16 px | 20 px | 10 px |
 | Large | 18 px | 18 px | 14 px |
 
-All sizes: Poppins, semibold (600), corners 6 px, space between icon and text 8 px, no shadow. Height follows from text and padding.
+All sizes: Poppins (set on the page; the theme still says Open Sans), semibold (600), corners 6 px, space between icon and text 8 px, no shadow. Height follows from text and padding.
 
 ## Not done yet
 

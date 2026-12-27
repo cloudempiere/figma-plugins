@@ -1,6 +1,6 @@
 # Values that differ
 
-Figma and the shop code have different values for the same thing. The names come from PrimeNG. Where the values differ, someone has to choose. Read on 25 December 2026.
+Figma and the shop code have different values for the same thing. The names come from PrimeNG. Until [someone chooses](/process#who-decides), the shop code counts. Read on 25 December 2026.
 
 | Meaning | Figma | Shop code | Name | Note |
 |---|---|---|---|---|
@@ -13,7 +13,12 @@ Figma and the shop code have different values for the same thing. The names come
 | Corners | 4 px is most common | 6 px | `border/radius/md` | Figma has no variables for corners of its own |
 | Font | Poppins | Poppins on the page, Open Sans in the theme | `font/family` | Correct the theme |
 
-Heading sizes and screen widths differ too: see [Where we are](/status#not-decided-yet).
+| | Figma | Shop code |
+|---|---|---|
+| Heading sizes | 40, 32, 28, 24, 20, 16 | 36, 30, 24, 20, 18, 16 |
+| Screen widths where the layout changes | 576, 768, 992, 1280 | 640, 768, 1024, 1280 |
+
+Suggestion for both: keep the code.
 
 ## To correct in the theme
 

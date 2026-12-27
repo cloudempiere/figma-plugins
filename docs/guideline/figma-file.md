@@ -24,4 +24,4 @@ The layouts are built well. The problem is that the file is organised for someon
 5  Archive           MDB and old versions, only to look at
 ```
 
-File Audit helps to find these things page by page: see [Plugins](/plugins/).
+File Audit helps to find these things page by page: see [File Audit](/plugins/file-audit/).

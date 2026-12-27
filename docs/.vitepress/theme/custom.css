@@ -15,3 +15,6 @@
 .vp-doc table { display: table; width: 100% }
 .vp-doc p, .vp-doc li { max-width: 90ch }
 @media (max-width: 1100px) { .vp-doc table { display: block } }
+
+/* A table without column names shows no empty bar. */
+.vp-doc thead:not(:has(th:not(:empty))) { display: none }
