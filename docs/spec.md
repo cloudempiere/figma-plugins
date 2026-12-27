@@ -25,7 +25,7 @@ It is reached when:
 | Was kept in | This repo, checked on GitHub at every push | A local folder with zip copies, **no Git** |
 | Tried in real Figma | Button, icons, replacing one or a few. Not: shadows, variables, undo | Yes, with a designer |
 
-Both use the same words. A contract for passing work from one to the other is a draft, and neither plugin follows it yet.
+Both use the same words. The rules they share are in [one list](./plugins/contract.md). Passing work from one to the other is a draft, and neither plugin does it yet.
 
 ### What was made in this project
 

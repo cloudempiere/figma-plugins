@@ -1,6 +1,6 @@
-# Contract between File Audit and Token Bridge
+# Draft: a note that File Audit and Token Bridge pass to each other
 
-**Status: draft 2, 26 December 2026. The owner has agreed to the direction, not to the final text. Neither plugin follows it yet.**
+**Status: draft 2, 26 December 2026. Neither plugin does this yet. On 27 December 2026 the owner agreed to wait until a screen needs it.** The rules that already count are in `docs/plugins/contract.md`; when the two differ, that page is right.
 
 ## Who does what
 File Audit finds and explains. It only reads. Token Bridge changes the file. Figma keeps their saved data apart, so they hand each other a note by copy and paste.
@@ -39,7 +39,7 @@ A component without an instance in this file is not proven unused. It can be use
 
 ## Rules
 - **Never override an instance.** Change plain layers, or the main component after a second check. Replacing a whole instance is allowed, if text and settings stay.
-- A change in a main component reaches every copy, on other pages too. Say how many before it is made.
+- A change in a main component reaches every instance, on other pages too. Say how many before it is made.
 - Replace parts first, then colours and text. Then make a new note, because layers inside a replaced part can be new.
 - After a replacement, compare the part as one unit: the outer layer, its component, texts, place and size.
 - If a text or setting would be lost, do not replace. Report it as `skipped`, with the reason.
@@ -51,7 +51,7 @@ A component without an instance in this file is not proven unused. It can be use
 - Nothing is left out silently. An unknown `kind` is shown and not carried out.
 
 ## The note
-Example, before and after: [`list.example.json`](contract/list.example.json), [`result.example.json`](contract/result.example.json)
+Example, before and after: [`note.example.json`](note.example.json), [`note-returned.example.json`](note-returned.example.json)
 
 | Field | Meaning |
 |---|---|
@@ -86,7 +86,6 @@ Parts inside other parts go to `open`, with the bigger part, its page, and wheth
 - Token Bridge: read the note, return it with a `status`.
 
 ## Open for the owner
-- Which names colour rules should point to in files that move to PrimeNG.
 - Figma leads the meaning of colours and states, and the code follows. The names come from PrimeNG. The designer asked for the first half; the second half is a proposal.
 
 ## Changing this contract

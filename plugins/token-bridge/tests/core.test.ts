@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { baseEvidence } from '../src/core/basesize';
 import { fromHex } from '../src/core/color';
 import { tokensJson } from '../src/core/export';
-import { checkHealth, codeName } from '../src/core/health';
+import { checkHealth } from '../src/core/health';
+import { codeName } from '../src/core/names';
 import { buildRows, hintsOf, suggest } from '../src/core/match';
 import { semanticTokens, standardTokens } from '../src/core/standard';
 import type { Kind, Usage, Value, VarInfo } from '../src/core/types';
@@ -68,6 +69,10 @@ describe('suggest', () => {
     const s = suggest(use('padding', 16), [variable('space/a', 16), variable('space/b', 16)], std);
     expect(s.target).toBeNull();
     expect(s.alternatives).toHaveLength(2);
+  });
+  it('takes the name that code can use when the rest is equal', () => {
+    const c = fromHex('#5260ff');
+    expect(nameOf(suggest(use('fill', c), [variable('Primary/500', c), variable('primary/500', c)], std))).toBe('primary/500');
   });
   it('never offers a font size or radius for padding', () => {
     const vars = [variable('font/size/base', 16), variable('radius/xl', 16), variable('container/width', 16)];

@@ -1,6 +1,7 @@
 /** Finds the variable that fits a value, and says how sure that is. The heart of the Scan tab. */
 
-import { colorDistance, isColor, oklab, sameValue, showValue } from './color';
+import { colorDistance, isColor, NOTICEABLE, oklab, sameValue, showValue } from './color';
+import { isCodeName } from './names';
 import { paletteTokens, standardTokens } from './standard';
 import type { Kind, Rgba, Row, Suggestion, Token, Usage, Value, VarInfo } from './types';
 
@@ -114,8 +115,6 @@ const difference = (kind: Kind, from: Value, to: Value) => {
   return `${showValue(kind, from)} → ${showValue(kind, to)}, changes the look`;
 };
 
-const NOTICEABLE = 2;
-
 /** How far two values are apart. Colors with another transparency never match. */
 function distance(a: Value, b: Value): number {
   if (isColor(a) && isColor(b)) return Math.abs(a.a - b.a) > 0.005 ? Infinity : colorDistance(a, b);
@@ -139,8 +138,10 @@ export function suggest(u: Usage, vars: VarInfo[], tokens: Token[]): Suggestion 
     const score = (x: (typeof inContext)[number]) => (x.fit === 'yes' ? 1000 : 0) + level(x.v) * 100 + x.need.length;
     const best = Math.max(...inContext.map(score));
     const top = inContext.filter(x => score(x) === best);
-    if (top.length > 1) return none(`${top.length} variables match equally well; choose one`);
-    const { v, fit } = top[0];
+    // Two that fit equally well: the one with a name for code. When that does not decide it, a person does.
+    const pick = top.length === 1 ? top : top.filter(x => isCodeName(x.v.name));
+    if (pick.length !== 1) return none(`${top.length} variables match equally well; choose one`);
+    const { v, fit } = pick[0];
     return {
       target: { type: 'existing', id: v.id, name: v.name }, exact: true, confident: fit === 'yes',
       note: fit === 'yes' ? 'Exact match' : 'Exact value, but the name does not say what it is for', alternatives,

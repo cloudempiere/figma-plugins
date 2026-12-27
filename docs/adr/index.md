@@ -13,3 +13,4 @@ Why things are the way they are. Each page is short: the problem, the decision, 
 | 7 | [A person approves, one Undo takes it back](./007-a-person-approves) | Accepted |
 | 8 | [The rules do not know Figma, and every line is tested](./008-rules-without-figma) | Accepted |
 | 9 | [All plugins and all documentation in one repo](./009-one-place-for-docs) | Accepted |
+| 10 | [Both plugins follow the same rules, written as examples](./010-shared-rules-as-examples) | Accepted |

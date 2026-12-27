@@ -33,7 +33,10 @@ export function oklab(c: Rgba): [number, number, number] {
   ];
 }
 
-/** Perceived difference; about 2 is where people start to notice side by side. */
+/** From here people start to see a difference side by side. A rule shared with File Audit, see data/contract/rules.json. */
+export const NOTICEABLE = 2;
+
+/** Perceived difference, see NOTICEABLE. */
 export function colorDistance(a: Rgba, b: Rgba): number {
   const x = oklab(a), y = oklab(b);
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
