@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demoshop design alignment</title>
+<meta name="claude:search" content="A plan and audit for moving a shop design from MDB to PrimeNG in Figma and Nx. It covers why, safety rules, the checks each component must pass, phases and milestones, and when Figma leads the code again. The evidence compares design values, maps every deprecated MDB component to PrimeNG and Nx, and reviews how the Figma file is organised. Split blue and orange opening, decisions to pick and copy. Also: design governance, migration guide.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15151b);--ink:light-dark(#25252e,#f1f1f5);--soft:light-dark(#5c5c68,#b4b4c2);--line:light-dark(#dcdce4,#34343f);--tint:light-dark(#eef0ff,#20223a);--blue:#5260ff;--link:light-dark(#3a47d6,#a9b0ff);--orange:#f58220;--warm:light-dark(#fff1e4,#33220f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:600;margin:0 0 16px;text-wrap:balance;max-width:19ch}
+h2{font-size:clamp(25px,3vw,36px);line-height:1.15;font-weight:600;margin:0 0 12px;text-wrap:balance;max-width:26ch}
+h3{font-size:18px;line-height:1.35;font-weight:600;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}.soft{color:var(--soft)}small{font-size:14px;color:var(--soft)}
+code{font:500 14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+a{color:var(--link)}
+.scroll{overflow-x:auto}
+nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav .scroll{display:flex;gap:20px;padding-inline:max(5vw,16px)}
+nav a{flex:none;padding:13px 0;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--link)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.split>div{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.split .f{background:var(--blue);color:#fff}.split .n{background:var(--orange);color:#2a0e02}
+.split h2{margin-bottom:22px}.split dl{margin:0;display:grid;gap:14px}.split dt{font-size:14px}.split dd{margin:0;font-weight:600;font-size:clamp(18px,2.3vw,28px);line-height:1.2}
+.btn{display:inline-block;border-radius:6px;padding:10px 20px;font-weight:600;font-size:16px;margin-bottom:26px}
+.f .btn{background:#fff;color:#3440d9;border-radius:4px;font-weight:500}.n .btn{background:#431407;color:#fff}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0}
+.path div{padding:20px 22px}.path b{display:block;font-size:20px;line-height:1.3;margin-bottom:6px}
+.path .a{background:var(--tint)}.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:14px;border:1px solid var(--line)}.tag.figma{background:var(--blue);border-color:var(--blue);color:#fff}.tag.nx{background:var(--orange);border-color:var(--orange);color:#2a0e02}.path .b{background:var(--ink);color:var(--bg)}.path .c{background:var(--warm)}
+.path p{margin:0;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+input[type=search],select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:8px 14px}
+input[type=search]{flex:1 1 240px}button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);font-size:15px}
+th{font-weight:600}td b{font-weight:500}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);vertical-align:-4px;margin-inline-end:7px}
+.no{background:var(--warm);padding:1px 7px;border-radius:4px;font-size:14px;display:inline-block}
+.bars{display:grid;gap:22px;margin-top:24px}
+.grp{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 18px;border-top:1px solid var(--line);padding-top:16px}
+.grp h3{grid-row:span 3}.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;background:var(--line);position:relative}.bar i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--blue)}
+.bar.low b{color:light-dark(#a84700,#ffb070)}.bar b{text-align:end;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:26px;border-top:2px solid var(--ink)}
+.opts>div{padding:20px 22px 20px 0}.opts>div+div{padding-inline-start:22px;border-inline-start:1px solid var(--line)}
+.opts .pick{background:var(--blue);color:#fff;padding-inline:22px}.opts p{font-size:15px}.opts .pick+div{border:0}
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px;margin-top:22px}.finds b.k{display:block;font-size:34px;line-height:1.1;font-weight:600;color:var(--link)}.finds p{margin:4px 0 0;font-size:15px}
+ol.steps{list-style:none;counter-reset:s;margin:22px 0 0;padding:0}ol.steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:6px 28px;padding:16px 0;border-top:1px solid var(--line)}ol.steps li p{margin:0;font-size:15px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0;display:grid;gap:4px 14px}legend{float:inline-start;width:100%;padding:0;font-weight:600;font-size:18px}
+fieldset p{font-size:15px;color:var(--soft);margin:0 0 6px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer}label.o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:22px}.why p{font-size:15px;margin:0}@media(max-width:760px){.why{grid-template-columns:minmax(0,1fr)}}ol.n{padding-inline-start:22px;margin:16px 0 0}.pair{display:flex;flex-wrap:wrap;gap:28px 72px;margin:14px 0}.pair p{margin:0 0 10px}.pair .soft{font-size:14px;margin-top:10px}.qs{display:inline-flex;height:34px;background:#fff;font-size:16px;line-height:32px;text-align:center;border:1px solid}.qs>*{display:block;padding:0;min-height:0;border:0;border-radius:0;background:#fff;height:32px;font:inherit}.qf{border-color:#e0e0e0;border-radius:3px;color:#25252e}.qf>*{width:24px;border-radius:3px}.qf>:nth-child(2){width:38px;border-inline:1px solid #e0e0e0;border-radius:0}.qn{border-color:#c9d1d8;border-radius:6px}.qn button{width:32px;border-radius:6px;color:var(--q,#b2bcc7);font-size:18px}.qn output{width:42px;border-inline:1px solid #c9d1d8;color:#4b566b;font-size:14px;font-weight:500}.tg{background:var(--bg);color:var(--ink);border-color:var(--soft)}.tg[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}@media(max-width:760px){#example .why{grid-template-columns:minmax(0,1fr)!important}}.tintband{background:var(--tint)}pre{margin:8px 0 16px;font:500 14px/1.7 ui-monospace,Menlo,Consolas,monospace;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;width:max-content;min-width:100%}
+ul{padding-inline-start:20px;margin:0}li{margin-bottom:8px;max-width:72ch}ol.steps li{max-width:none;margin:0}
+@media(min-width:900px){nav{position:sticky;top:0}}
+@media(max-width:760px){.path,.opts,.finds{grid-template-columns:minmax(0,1fr)}.opts>div,.opts>div+div{padding:18px 0;border-inline:0;border-bottom:1px solid var(--line)}.opts .pick{padding-inline:18px!important}ol.steps li{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.grp h3{grid-row:auto}.bar{grid-template-columns:110px minmax(0,1fr) 44px}}
+@media(max-width:600px){.split>div{padding-inline:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:500;font-size:13px;color:var(--soft)}.stack td:empty{display:none}}
+</style></head><body>
+<header class="band" style="padding-bottom:clamp(24px,3vw,40px)"><div class="in">
+<h1>Demoshop is blue in Figma and orange in code</h1>
+<p style="font-size:18px">The code has already left MDB. The Figma file has not: it still holds 119 deprecated MDB components, and its colors, type and breakpoints differ from the app. Agree on one set of names and values first, then replace MDB in Figma using the mapping rules the Nx repo already has.</p>
+<p>The first half of this page is the plan: why, how to do it safely, and when Figma leads again. The second half is the evidence behind it.</p>
+</div></header>
+<section class="split" aria-label="The same shop in Figma and in code">
+<div class="f"><h2>Figma</h2><span class="btn">Add to cart</span><dl>
+<div><dt>Primary color</dt><dd>#5260ff</dd></div><div><dt>Heading 1</dt><dd>40px, Poppins Medium</dd></div><div><dt>Small text</dt><dd>14px</dd></div><div><dt>Large breakpoint</dt><dd>992px</dd></div><div><dt>Base components</dt><dd>MDB</dd></div></dl></div>
+<div class="n"><h2>Nx code</h2><span class="btn">Add to cart</span><dl>
+<div><dt>Primary color</dt><dd>#f58220</dd></div><div><dt>Heading 1</dt><dd>36px, weight 500</dd></div><div><dt>Body text</dt><dd>14px</dd></div><div><dt>Large breakpoint</dt><dd>1024px</dd></div><div><dt>Base components</dt><dd>PrimeNG 22</dd></div></dl></div>
+</section>
+<nav aria-label="Sections"><div class="scroll"><a href="#why">Why</a><a href="#options">Options</a><a href="#safe">Safety</a><a href="#gate">Gate</a><a href="#example">Example</a><a href="#kit">Kit</a><a href="#phases">Phases</a><a href="#master">Figma as master</a><a href="#decide">Decisions</a><a href="#map">MDB mapping</a><a href="#shop">Shop components</a><a href="#values">Values</a><a href="#audit">Design audit</a></div></nav>
+
+<section class="band" id="why"><div class="in"><h2>Why change a Figma file that works?</h2>
+<div class="why">
+<div><h3>The design uses parts that no longer exist</h3><p>The code has no MDB components left. When a screen uses an MDB button, the developer has to guess the PrimeNG version, and the result differs from the design.</p></div>
+<div><h3>Design decisions do not reach the shop</h3><p>Primary is blue in Figma and orange in code. Headings, greys and breakpoints differ too. Nobody can say which one is right.</p></div>
+<div><h3>Shared names give design control back</h3><p>When a value has the same name on both sides, changing it in Figma becomes a clear change in the shop, with no new interpretation.</p></div>
+</div>
+<p style="margin-top:26px"><b>What does not change:</b> the designer still decides how the shop looks. PrimeNG gives us the parts and their names, not the style.</p></div></section>
+
+<section class="band tintband" id="options"><div class="in">
+<h2>Three ways to bring them in line</h2>
+<div class="opts">
+<div><h3>Code leads</h3><p>Copy the PrimeNG theme values into Figma variables and relink the design.</p><p><b>For:</b> fastest, and the shop itself does not change.</p><p><b>Against:</b> keeps code mistakes such as the faint muted text, and the designer inherits choices nobody reviewed.</p></div>
+<div class="pick"><h3>Shared names, chosen values (recommended)</h3><p>Use PrimeNG names on both sides. Go through the values once and pick the better one for each.</p><p><b>For:</b> fixes both sides once, and AquaSeed can reuse the same names with its own values.</p><p><b>Against:</b> needs a designer and a developer to decide together before work starts.</p></div>
+<div><h3>Figma leads</h3><p>Clean up the Figma variables, then change the code theme to match.</p><p><b>For:</b> design stays in control.</p><p><b>Against:</b> the shop changes from orange to blue, and MDB-era sizes come back into code.</p></div>
+</div></div></section>
+
+<section class="band" id="safe"><div class="in"><h2>Seven rules that keep the design safe</h2>
+<ol class="n">
+<li><b>Work on a copy.</b> The current file stays untouched until a phase is approved.</li>
+<li><b>Name a version before each step.</b> If something goes wrong, go back to it.</li>
+<li><b>One component family at a time.</b> Never replace everything in one go.</li>
+<li><b>Add first, remove last.</b> The new component is ready and approved before the old one is archived. Nothing is deleted.</li>
+<li><b>Try it on one screen.</b> Compare before and after, then continue.</li>
+<li><b>Tools suggest, the designer decides.</b> Scripts and AI list and prepare changes. The designer accepts or refuses them.</li>
+<li><b>A failed check stops the step.</b> Restore the version, fix the cause, try again.</li>
+</ol></div></section>
+
+<section class="band tintband" id="gate"><div class="in"><h2>Every component passes the same gate</h2>
+<p>A component counts as migrated only when all six checks pass. Four are done by tools, two need people.</p>
+<table class="stack"><thead><tr><th style=width:20%>Check</th><th style=width:30%>How</th><th style=width:22%>Who or what checks</th><th>Passes when</th></tr></thead><tbody><tr><td data-l="Check"><b>It has a match</b></td><td data-l="How">Its row exists in <code>component-mapping.md</code></td><td data-l="Who or what checks">Script</td><td data-l="Passes when">Figma name, PrimeNG name and Nx name are all filled in</td></tr><tr><td data-l="Check"><b>Its options exist in PrimeNG</b></td><td data-l="How">Compare Figma properties with PrimeNG inputs</td><td data-l="Who or what checks">PrimeNG MCP</td><td data-l="Passes when">No invalid names</td></tr><tr><td data-l="Check"><b>Its values are linked</b></td><td data-l="How">Scan colors, padding, gaps, corners and text</td><td data-l="Who or what checks">Figma MCP or our plugin</td><td data-l="Passes when">No loose values, or each exception is explained</td></tr><tr><td data-l="Check"><b>Its values are the same in code</b></td><td data-l="How">Compare Figma variables with the Nx theme file</td><td data-l="Who or what checks">Script</td><td data-l="Passes when">No unexplained difference</td></tr><tr><td data-l="Check"><b>It can be read and used</b></td><td data-l="How">Contrast, focus, hover, disabled, error, loading</td><td data-l="Who or what checks">Designer, with a contrast check</td><td data-l="Passes when">Normal text reaches 4.5:1 and every needed state exists</td></tr><tr><td data-l="Check"><b>It looks right</b></td><td data-l="How">Figma beside the running component</td><td data-l="Who or what checks">Designer and developer</td><td data-l="Passes when">Both approve</td></tr></tbody></table>
+<p style="margin-top:16px"><b>What the PrimeNG tool can and cannot do.</b> We tested it: it accepted <code>severity</code>, <code>size</code> and <code>rounded</code> on a button and rejected an invented <code>colour</code>. It also lists the real theme values of each component. It cannot see Figma, judge how something looks, or check our own shop components.</p>
+<p>The side-by-side check needs a page where each component runs on its own. The Nx repo has few of these for the shop today, so developers add one as part of each migration.</p></div></section>
+
+<section class="band" id="example"><div class="in"><h2>One real component: the quantity selector</h2>
+<p>This is how Figma and code work together, shown on a part used in the cart, on product cards and on the product page. Think of fitting a kitchen: there is a drawing, a standard cabinet, a list of finishes, and the cabinet installed in your home.</p>
+<table class="stack"><thead><tr><th style="width:14%">Layer</th><th style="width:28%">In a kitchen</th><th style="width:26%">In our shop</th><th>Decides</th></tr></thead><tbody><tr><td data-l="Layer"><b>Figma</b></td><td data-l="In a kitchen">The designer's drawing</td><td data-l="In our shop"><code>Qty button</code></td><td data-l="Decides">How it should look</td></tr><tr><td data-l="Layer"><b>PrimeNG</b></td><td data-l="In a kitchen">The standard cabinet from the factory</td><td data-l="In our shop"><code>p-inputnumber</code></td><td data-l="Decides">Which parts and options exist</td></tr><tr><td data-l="Layer"><b>Theme</b></td><td data-l="In a kitchen">The agreed list of colors and finishes</td><td data-l="In our shop"><code>primeng-preset.ts</code></td><td data-l="Decides">Which color, corner and size each part gets</td></tr><tr><td data-l="Layer"><b>Nx component</b></td><td data-l="In a kitchen">The cabinet installed in your kitchen</td><td data-l="In our shop"><code>ec-ui-quantity-selector</code></td><td data-l="Decides">How it behaves: stock limits, steps, errors</td></tr></tbody></table>
+<h3 style="margin-top:36px">The same component on both sides</h3>
+<div class="pair"><div><p><b>Figma</b> <code>Qty button</code></p><div class="qs qf" aria-hidden="true"><span>−</span><span>10</span><span>+</span></div><p class="soft">88 × 34px, corners 3px</p></div>
+<div><p><b>Nx</b> <code>ec-ui-quantity-selector</code></p><div class="qs qn" id="qn"><button type="button" aria-label="Less" data-d="-1">−</button><output id="qv">10</output><button type="button" aria-label="More" data-d="1">+</button></div><p class="soft">Built on <code>p-inputnumber</code>, 34px high, corners 6px</p></div></div>
+<p><b>Try it:</b> change one theme value and watch the Nx version follow. The component itself is not edited.</p>
+<div class="tools" role="group" aria-label="Value of inputnumber.button.color"><button type="button" class="tg" data-c="#b2bcc7" aria-pressed="true">Code today #b2bcc7</button><button type="button" class="tg" data-c="#25252e" aria-pressed="false">Figma value #25252e</button></div>
+<p class="soft" id="qm" role="status">inputnumber.button.color is #b2bcc7. The signs are hard to see.</p>
+<p><small>Both are drawn here from the measured values. They are not screenshots of Figma or the shop.</small></p>
+<h3 style="margin-top:36px">Options: the names should match</h3>
+<table class="stack"><thead><tr><th style="width:19%">Situation</th><th style="width:27%">Figma</th><th style="width:27%">PrimeNG</th><th>Nx</th></tr></thead><tbody><tr><td data-l="Situation"><b>Buttons left and right</b></td><td data-l="Figma"><code>Type=Small</code>, 88 × 34px</td><td data-l="PrimeNG"><code>buttonLayout="horizontal"</code></td><td data-l="Nx"><code>layout: 'Between'</code>, 34px high</td></tr><tr><td data-l="Situation"><b>Large version</b></td><td data-l="Figma"><code>Type=Big</code>, 320 × 44px</td><td data-l="PrimeNG">Same, with a larger box</td><td data-l="Nx"><code>boxSize="40"</code>, 40px high</td></tr><tr><td data-l="Situation"><b>Buttons stacked</b></td><td data-l="Figma"><code>Type=Side buttons</code>, 79 × 36px</td><td data-l="PrimeNG"><code>buttonLayout="stacked"</code></td><td data-l="Nx"><code>layout: 'RightSide'</code></td></tr><tr><td data-l="Situation"><b>Smaller versions</b></td><td data-l="Figma"><span class="no">Not drawn</span></td><td data-l="PrimeNG"></td><td data-l="Nx"><code>boxSize</code> 28 and 30, and 32, which shrinks from 34 to 28px</td></tr><tr><td data-l="Situation"><b>Limit reached</b></td><td data-l="Figma"><span class="no">Not drawn</span></td><td data-l="PrimeNG"><code>min</code>, <code>max</code></td><td data-l="Nx">Fades the button at the lowest or highest amount</td></tr><tr><td data-l="Situation"><b>Out of stock</b></td><td data-l="Figma"><span class="no">Not drawn</span></td><td data-l="PrimeNG"><code>disabled</code></td><td data-l="Nx">Set when the product is sold out</td></tr><tr><td data-l="Situation"><b>Wrong amount</b></td><td data-l="Figma"><span class="no">Not drawn</span></td><td data-l="PrimeNG"><code>invalid</code></td><td data-l="Nx">Shows an error text</td></tr></tbody></table>
+<h3 style="margin-top:36px">Values: the name is the bridge</h3>
+<table class="stack"><thead><tr><th style="width:16%">Value</th><th style="width:28%">Figma today</th><th style="width:28%">Name in PrimeNG</th><th>Demoshop code today</th></tr></thead><tbody><tr><td data-l="Value"><b>Plus and minus</b></td><td data-l="Figma today"><span class="sw" style="background:#25252e"></span><code>#25252e</code><br>contrast 15.2:1</td><td data-l="Name in PrimeNG"><code>inputnumber.button.color</code></td><td data-l="Demoshop code today"><span class="sw" style="background:#b2bcc7"></span><code>#b2bcc7</code><br><span class="no">contrast 1.9:1, too faint</span></td></tr><tr><td data-l="Value"><b>Number</b></td><td data-l="Figma today"><span class="sw" style="background:#25252e"></span><code>#25252e</code></td><td data-l="Name in PrimeNG"><code>form.field.color</code></td><td data-l="Demoshop code today"><span class="sw" style="background:#4b566b"></span><code>#4b566b</code></td></tr><tr><td data-l="Value"><b>Border</b></td><td data-l="Figma today"><span class="sw" style="background:#e0e0e0"></span><code>#e0e0e0</code></td><td data-l="Name in PrimeNG"><code>form.field.border.color</code></td><td data-l="Demoshop code today"><span class="sw" style="background:#c9d1d8"></span><code>#c9d1d8</code></td></tr><tr><td data-l="Value"><b>Corners</b></td><td data-l="Figma today">3px, not linked to a variable</td><td data-l="Name in PrimeNG"><code>form.field.border.radius</code></td><td data-l="Demoshop code today">6px</td></tr><tr><td data-l="Value"><b>Number size</b></td><td data-l="Figma today">16px</td><td data-l="Name in PrimeNG">Not a PrimeNG value</td><td data-l="Demoshop code today">14px</td></tr><tr><td data-l="Value"><b>Height</b></td><td data-l="Figma today">34px</td><td data-l="Name in PrimeNG">Not a PrimeNG value</td><td data-l="Demoshop code today">34px, the same</td></tr><tr><td data-l="Value"><b>Button width</b></td><td data-l="Figma today">25px</td><td data-l="Name in PrimeNG"><code>inputnumber.button.width</code></td><td data-l="Demoshop code today">32px, set in Nx</td></tr></tbody></table>
+<h3 style="margin-top:36px">How one change travels</h3>
+<ol class="n">
+<li><b>Figma:</b> the designer sets the plus and minus color in a variable named <code>inputnumber/button/color</code>.</li>
+<li><b>Theme:</b> the new value is proposed for <code>primeng-preset.ts</code>.</li>
+<li><b>PrimeNG:</b> <code>p-inputnumber</code> takes its color from the theme.</li>
+<li><b>Nx:</b> <code>ec-ui-quantity-selector</code> changes in the cart, on product cards and on the product page. Nobody edits it.</li>
+<li><b>Check:</b> the contrast is measured, and the designer approves the look.</li>
+</ol>
+<div class="scroll"><pre>// primeng-preset.ts (example, not applied)
+components: {
+  inputnumber: { button: { color: '#25252e' } }
+}</pre></div>
+<p>The theme change reaches every number field in Demoshop, not only this one. That is the benefit, and the reason for the check.</p>
+<h3 style="margin-top:36px">Would it pass the gate today?</h3>
+<table class="stack"><thead><tr><th style="width:28%">Check</th><th style="width:14%">Result</th><th>Why</th></tr></thead><tbody><tr><td data-l="Check"><b>It has a match</b></td><td data-l="Result">Not yet</td><td data-l="Why">No row for it in <code>component-mapping.md</code></td></tr><tr><td data-l="Check"><b>Its options exist in PrimeNG</b></td><td data-l="Result">Not yet</td><td data-l="Why">The PrimeNG tool rejects <code>Type</code>. The real names are <code>buttonLayout</code> and <code>size</code></td></tr><tr><td data-l="Check"><b>Its values are linked</b></td><td data-l="Result">Partly</td><td data-l="Why">Colors are linked. Corners and some padding are not</td></tr><tr><td data-l="Check"><b>Its values are the same in code</b></td><td data-l="Result">Not yet</td><td data-l="Why">Only the height matches</td></tr><tr><td data-l="Check"><b>It can be read and used</b></td><td data-l="Result">Not yet</td><td data-l="Why">Figma has only the normal state. In code, plus and minus are too faint</td></tr><tr><td data-l="Check"><b>It looks right</b></td><td data-l="Result">Waiting</td><td data-l="Why">Compared after the others pass</td></tr></tbody></table>
+<div class="why" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><h3>To do in Figma</h3><p>Rename <code>Type</code> to <code>buttonLayout</code> and <code>size</code>. Add limit, disabled, error and focus states. Link the corners. Write the description with the Nx and PrimeNG names.</p></div>
+<div><h3>To do in Nx</h3><p>Make plus and minus darker in the theme. Agree which of the five <code>boxSize</code> settings (28, 30, 32, 34, 40) are real design sizes. Fix the number field: a note in the code says it shows about 127px wide instead of 40px.</p></div></div>
+</div></section>
+
+<section class="band tintband" id="kit"><div class="in"><h2>Where the PrimeNG components in Figma come from</h2>
+<p>PrimeNG's makers sell an official Figma kit called PrimeOne. The file we have a link to, "Preview | PrimeOne | 4.0.0", is their public preview.</p>
+<table class="stack"><thead><tr><th style=width:20%>Way</th><th>What you get</th><th>Limits</th></tr></thead><tbody><tr><td data-l="Way"><b>Preview file</b></td><td data-l="What you get">Look at components, names and variables</td><td data-l="Limits">View-only. It cannot be published as a library. Good as a reference</td></tr><tr><td data-l="Way"><b>Buy PrimeOne 4</b></td><td data-l="What you get">The editable file: components, variants and native variables. $249 for one designer, $990 for up to five, paid once</td><td data-l="Limits">Its base size is 14px. It follows PrimeNG with a delay. Sharing it as a library needs a paid Figma plan</td></tr><tr><td data-l="Way"><b>Build our own small set</b></td><td data-l="What you get">Only the components the shops use, under PrimeNG names</td><td data-l="Limits">More design work, and we keep it up to date ourselves</td></tr></tbody></table>
+<p style="margin-top:16px"><b>Recommendation:</b> study the preview during preparation. Buy one licence if Button, Input and Dialog fit our needs, because it already has the right names. Keep our own values in a separate collection, as the kit's guide advises, so updates stay possible.</p>
+<p><b>Base size:</b> the kit starts at 14px and has scale variables to change it, though not every value follows them. 16px is preferred here, so test it on Button before deciding.</p></div></section>
+
+<section class="band" id="phases"><div class="in"><h2>Eight phases, each with a milestone</h2>
+<p>A phase starts only when the milestone before it is reached.</p><ol class="steps"><li><h3>0. Prepare</h3><p>Get a kit you can edit, or decide to work without one. Agree the shared values. Make a copy of the Demoshop file. <b>In Nx:</b> settle the conflicting mapping rules and add the 28 missing ones.</p><p><b>Milestone:</b> values agreed in writing</p></li><li><h3>1. Foundations</h3><p>Set up colors, spacing, corners and type under PrimeNG names, with scopes and code names. No screen changes yet. <b>In Nx:</b> fix the theme: grey order, chip settings, muted text, base size.</p><p><b>Milestone:</b> Figma and the Nx theme hold the same values</p></li><li><h3>2. Pilot: Button</h3><p>Take one component through every check and use it on one copied screen. Improve the process, not only the button. <b>In Nx:</b> build the check scripts and point the AI skills to PrimeNG.</p><p><b>Milestone:</b> one family fully passed</p></li><li><h3>3. Base components</h3><p>Input, select, checkbox, badge, dialog and the rest, one family at a time.</p><p><b>Milestone:</b> no MDB left in the base set</p></li><li><h3>4. Shop components</h3><p>Product card, cart line, filters, order summary. Built only from phase 3. <b>In Nx:</b> confirm the 61 shop matches and add them to the mapping file.</p><p><b>Milestone:</b> each one names its Nx component</p></li><li><h3>5. Screens</h3><p>Cart first, then catalog, then account. Swap components, compare before and after. <b>In Nx:</b> clean raw colors, plain buttons and overrides on the same pages.</p><p><b>Milestone:</b> no MDB on current screens</p></li><li><h3>6. Handover</h3><p>Move MDB to the archive. Turn on the weekly comparison between Figma and Nx.</p><p><b>Milestone:</b> Figma is the master for design</p></li><li><h3>7. AquaSeed</h3><p>Same components, different brand values. Anything new and useful goes back to the shared set.</p><p><b>Milestone:</b> two shops, one system</p></li></ol></div></section>
+
+<section class="band tintband" id="master"><div class="in"><h2>When is Figma the master again?</h2>
+<p>Not on one big day. Figma leads for each component family as soon as that family passes the gate. It leads for the whole design when all of these are true:</p>
+<ul>
+<li>Figma and the Nx theme hold the same values, checked by script.</li>
+<li>No current screen uses an MDB component.</li>
+<li>Every component names its PrimeNG and Nx partner.</li>
+<li>One real change has gone from Figma to the shop through the steps below.</li>
+</ul>
+<p style="margin-top:16px">Until then, the code is right for families that have not passed, and nobody copies old Figma values into it.</p>
+<h3 style="margin-top:30px">Who decides what after that</h3><table class="stack"><thead><tr><th style=width:16%>Source</th><th>Decides</th><th>Example</th></tr></thead><tbody><tr><td data-l="Source"><b>Figma</b></td><td data-l="Decides">How it looks: values, variants, layout, states</td><td data-l="Example">Which grey is used for muted text</td></tr><tr><td data-l="Source"><b>PrimeNG</b></td><td data-l="Decides">What parts are called and which options exist</td><td data-l="Example">The button option is <code>severity</code>, not "type"</td></tr><tr><td data-l="Source"><b>Nx code</b></td><td data-l="Decides">How it works: behavior, data, speed</td><td data-l="Example">What happens when an item sells out</td></tr></tbody></table>
+<h3 style="margin-top:34px">How a Figma change reaches the shop</h3>
+<ol class="n">
+<li>The designer changes a variable or component and names the version.</li>
+<li>The new values are exported and proposed as a change to the Nx theme.</li>
+<li>Automatic checks compare names, values and contrast.</li>
+<li>The designer approves the look, a developer approves the code.</li>
+<li>It is released. A weekly comparison reports any difference that slips in later.</li>
+</ol>
+<p style="margin-top:16px">If a developer needs a new value or variant, it starts as a request to the designer, not as a quick fix in code. That is how Figma governs Nx.</p><p style="margin-top:20px"><small>Sources: <a href="https://primeng.dev/uikit/guide/v4">PrimeOne 4 guide</a>, <a href="https://primeng.dev/uikit">PrimeOne prices</a>, <a href="https://help.figma.com/hc/en-us/articles/360040328273">Figma plans</a>. Prices read on 25 December 2026. The scripts for the checks, the export and the weekly comparison still have to be built, mostly in phases 1 and 2.</small></p></div></section>
+
+<section class="band" id="decide"><div class="in">
+<h2>Seven decisions unblock the work</h2>
+<p>Pick an answer for each, then copy the result into the chat. Choices are remembered in this browser only.</p>
+<h3 style="margin-top:22px">Input needed from the designer</h3>
+<ul><li>Look at Button, Input and Dialog in the PrimeOne preview and note what is missing.</li><li>Mark which screens in the Demoshop file are current and which are old.</li><li>Choose one simple screen for the Button pilot.</li></ul>
+<h3 style="margin-top:28px">Decisions for the team</h3>
+<form id="f"></form>
+<div class="tools"><button type="button" id="copy">Copy my decisions</button><span id="msg" role="status" style="align-self:center"></span></div>
+</div></section>
+
+<section class="band tintband" id="map"><div class="in">
+<h2>MDB is deprecated, and most of the way out is already documented</h2>
+<p>Every MDB component in the Figma file maps through your existing rules to what the apps use today. The rules cover 91 of the 119 components. The other 28 have no written rule yet, so the targets shown for them are proposals.</p>
+<div class="path">
+<div class="a"><b>A. Original MDB</b><p>The "MDB Components" page in Figma. Deprecated. Kept only as a reference until its replacements are in place.</p></div>
+<div class="b"><b>B. Nx docs bridge</b><p>The mapping rules in the Nx repo: <code>mdb-to-primeng-migration/ references/component-mapping.md</code>, plus ADR-221.</p></div>
+<div class="c"><b>C. PrimeNG and Nx components</b><p>The PrimeNG component, and the shared Nx component that already wraps or uses it where one exists.</p></div>
+</div>
+<div class="tools"><input type="search" id="q" placeholder="Search a component, such as modal" aria-label="Search the mapping"><select id="grp" aria-label="Group"><option value="">All groups</option></select><select id="st" aria-label="Rule status"><option value="">All rules</option><option value="1">Rule exists</option><option value="0">Proposal, no rule yet</option></select></div>
+<p class="soft" id="cnt" role="status"></p>
+<table class="stack" id="t"><thead><tr><th style="width:36%">A. MDB in Figma</th><th style="width:20%">B. Rule in Nx docs</th><th style="width:18%">C. PrimeNG</th><th style="width:18%">Nx component</th><th>Uses in code</th></tr></thead><tbody></tbody></table>
+<p style="margin-top:14px"><small>Numbers after a name are its Figma variants. "Uses in code" counts template tags for the PrimeNG component, or for the Nx component where there is no PrimeNG one. Nx components were matched by name and purpose, not by a visual check.</small></p>
+<h3 style="margin-top:34px">Fix these rules before relying on them</h3>
+<ul>
+<li><b>Dropdown has two answers.</b> The Nx repo maps it to <code>p-menu</code>; the shared angular-tools guide says <code>p-select</code>. This page follows the Nx repo: menus use <code>p-menu</code>, form fields use <code>p-select</code>.</li>
+<li><b>Collapse has two answers.</b> The Nx repo says <code>p-panel</code>; the shared guide says <code>p-accordion</code>. No app uses <code>p-panel</code> today.</li>
+<li><b>The shared guide teaches fixed colors.</b> It turns <code>text-muted</code> into <code>text-gray-500</code> and <code>bg-primary</code> into <code>bg-blue-600</code>, while the same guide's review checklist forbids grays like these. Use <code>text-muted-color</code> and <code>bg-primary</code>.</li>
+<li><b>Outdated name.</b> <code>pInputTextarea</code> is now <code>pTextarea</code>.</li>
+</ul></div></section>
+
+<section class="band" id="shop"><div class="in">
+<h2>Shop components: what exists on each side</h2>
+<p>The table above covers the MDB base parts. This one compares the shop's own components, grouped by topic: 61 topics exist on both sides, 11 only in Figma and 19 only in Nx.</p>
+<p><b>The bridge is mostly missing here.</b> For 13 of the 61 shared topics an Nx decision record covers the subject, but only one, ADR-241 for customer requests, links to a Figma design. No Figma Code Connect files were found in the repo. Until a rule is written, the pairs below are matches by name and purpose.</p>
+<div class="tools"><input type="search" id="xq" placeholder="Search, such as cart or filter" aria-label="Search shop components"><select id="xs" aria-label="Where it exists"><option value="">Everywhere</option><option value="both">On both sides</option><option value="figma">Only in Figma</option><option value="nx">Only in Nx</option></select><select id="xa" aria-label="Area"><option value="">All areas</option></select></div>
+<p class="soft" id="xc" role="status"></p>
+<table class="stack" id="x"><thead><tr><th style="width:17%">Topic</th><th style="width:11%">Where</th><th style="width:27%">Figma</th><th style="width:18%">Bridge in Nx docs</th><th>Nx code</th></tr></thead><tbody></tbody></table>
+<p style="margin-top:14px"><small>"Only in Figma" means no matching component was found in the shared and ecommerce libraries. "Only in Nx" means no matching Figma component was found, even if a screen shows it. Left out: Figma annotations, archived items and three unnamed parts; in Nx, small base components and technical ones such as editors and form fields.</small></p>
+<h3 style="margin-top:34px">The old bridge still points to MDB</h3>
+<p>The Nx repo keeps a skill called <code>figma-to-mdb-angular</code>, which turns Figma designs into MDB components, and three more design skills that teach MDB. Retire or rewrite them for PrimeNG, or new work can bring MDB back. Details are in the design audit.</p>
+</div></section>
+
+<section class="band tintband" id="values"><div class="in">
+<h2>One name per value, so Figma and code can match</h2>
+<p>The shared name follows PrimeNG, because the code already uses it. Where the two values differ, someone has to choose.</p>
+<table class="stack" id="v"><thead><tr><th>Meaning</th><th>Figma today</th><th>Code today</th><th>Shared name</th><th>Note</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="band" id="figma"><div class="in">
+<h2>In Figma, components are half linked and pages are barely linked</h2>
+<p>Share of values linked to a variable or style, on three pages measured. An unlinked value will not follow when the theme changes.</p>
+<div class="bars" id="bars"></div>
+<p style="margin-top:22px">On the cart page the most common unlinked padding is 10px, used 265 times, and 10 is not a step on the file's own spacing scale. The file has 263 color variables, including three different values for success green, and 91 text styles, several with sizes such as 14.4 or 12.48px, probably carried over from MDB.</p>
+</div></section>
+
+<section class="band tintband" id="code"><div class="in">
+<h2>In code, PrimeNG is in place but often bypassed</h2>
+<div class="finds">
+<div><b class="k">482</b><h3>Hardcoded text sizes</h3><p>Such as <code>text-[11px]</code>. 404 of them are in the ops portal, so this is mainly one app's problem.</p></div>
+<div><b class="k">356</b><h3>Raw Tailwind colors</h3><p>Mostly reds and greens for status. 114 sit in one diagnostics dashboard. Theme colors are used 1,965 times, so the right habit is already the common one.</p></div>
+<div><b class="k">181</b><h3><code>::ng-deep</code> overrides</h3><p>66 are in one editor, where some are justified. Start with the checkout stepper, product layout and range filter.</p></div>
+<div><b class="k">167</b><h3>Plain <code>&lt;button&gt;</code> elements</h3><p>Beside 285 PrimeNG buttons. 146 carry their own styling.</p></div>
+<div><b class="k">2.4:1</b><h3>Muted text is too faint</h3><p>Demoshop's muted text is <code>#9da8b7</code> on white. The accessibility minimum for normal text is 4.5:1. Figma's <code>#757575</code> reaches 4.6:1.</p></div>
+<div><b class="k">1 app</b><h3>Sets the 14px base the theme expects</h3><p>The PrimeNG preset is the version sized for a 14px root. Only AquaSeed sets that root, so PrimeNG components in the other web apps render about 14% larger than that preset intends.</p></div>
+</div>
+<h3 style="margin-top:34px">Two bugs in the shared theme</h3>
+<ul><li>In the Demoshop greys, step 800 (<code>#5f6674</code>) is lighter than step 700 (<code>#4b566b</code>), so hover text gets lighter instead of darker.</li><li>The chip sets <code>padding</code> and <code>fontSize</code>, which PrimeNG's chip does not read. It needs <code>paddingX</code>, <code>paddingY</code> and <code>label.fontSize</code>.</li></ul>
+</div></section>
+
+<section class="band" id="audit"><div class="in">
+<h2>Audit for the UX designer: good layouts, weak labels</h2>
+<p>The layouts are built well. The problem is that the file is organised for a person who already knows it. A new colleague, a developer or an MCP tool cannot tell what is current, what a component is called in code, or which color to use.</p>
+<p><b>Keep doing this:</b> 85 to 92% of the frames with several items use auto layout on the four pages checked. Most catalog and cart text uses styles. Pages follow the customer's journey, and nearly all top-level frames have real names.</p>
+<table class="stack" style="margin-top:22px"><thead><tr><th style="width:24%">Criticism</th><th style="width:36%">Evidence</th><th>Do this</th></tr></thead><tbody><tr><td data-l="Criticism"><b>Components explain nothing</b></td><td data-l="Evidence">None of the 360 components on the four pages checked has a description or a link.</td><td data-l="Do this">Write three lines in every component: the Nx selector, the PrimeNG base and when to use it.</td></tr><tr><td data-l="Criticism"><b>Variables can be used anywhere and have no code name</b></td><td data-l="Evidence">All 283 variables are offered in every picker. None has a description or a code name.</td><td data-l="Do this">Limit each variable to its job, such as text color or gap. Set its web code name to the PrimeNG one, such as <code>var(--p-primary-color)</code>.</td></tr><tr><td data-l="Criticism"><b>Raw values and meanings are mixed</b></td><td data-l="Evidence">Only 15 of 283 variables point to another variable. 263 sit in one color collection.</td><td data-l="Do this">Use two layers: raw colors, then meanings such as "muted text" that point to them. Screens use only the meanings.</td></tr><tr><td data-l="Criticism"><b>Text styles are not linked to variables</b></td><td data-l="Evidence">1 of 91 text styles uses a variable.</td><td data-l="Do this">Create size and font variables, link the styles to them, and cut the list to the sizes you keep.</td></tr><tr><td data-l="Criticism"><b>Variants do the work of properties</b></td><td data-l="Evidence">In the component library, 129 of 235 components have only variants, and 31 also use text, on/off or swap properties. MDB Button has 842 variants.</td><td data-l="Do this">Use variants for looks and sizes. Use properties for label, icon and showing or hiding parts.</td></tr><tr><td data-l="Criticism"><b>Properties are called "Property 1"</b></td><td data-l="Evidence">24 components kept the default property name, including Order summary and Switch price.</td><td data-l="Do this">Name them as the code does: <code>size</code>, <code>severity</code>, <code>disabled</code>.</td></tr><tr><td data-l="Criticism"><b>Layers keep default names</b></td><td data-l="Evidence">31% of frames and groups in the component library are called "Frame 12" or similar. 852 are plain groups.</td><td data-l="Do this">Name layers by purpose. Turn groups into auto layout frames.</td></tr><tr><td data-l="Criticism"><b>Names carry numbers instead of meaning</b></td><td data-l="Evidence">Navbar 1 to 18, Footer 1 to 5, Cart header 1 to 3, OrderlineList/cart 1 to 4.</td><td data-l="Do this">Say what differs, such as <code>Navbar / mega menu</code>. Archive those nobody uses.</td></tr><tr><td data-l="Criticism"><b>Finished and unfinished work look the same</b></td><td data-l="Evidence">Four pages are called "Page". There are also "Legacy pages", "CLEAN PAGES", an Archive section and a component named "to delete". No ready-for-development marks were found.</td><td data-l="Do this">Give every page one status: draft, ready or archived. Keep experiments in a separate file.</td></tr><tr><td data-l="Criticism"><b>One page holds too much</b></td><td data-l="Evidence">The component library has 235 components on one page, with one frame 25,822px tall. The MDB page has one of 38,336px.</td><td data-l="Do this">One page per component family. Large selections make MCP reads slow or incomplete.</td></tr></tbody></table>
+<h3 style="margin-top:38px">A better structure: separate the system from the shops</h3>
+<div class="scroll"><pre>1  Foundations         colors, type, spacing, radius (PrimeNG names)
+2  Base components     button, input, dialog (PrimeNG)   one page per family
+3  Shop components     product card, cart line, filters  one page per family
+4  Demoshop screens    uses 1 to 3, no components of its own
+5  AquaSeed screens    uses 1 to 3, changes only brand values
+6  Archive             MDB components and old versions, read only</pre></div>
+<p>With a paid plan, parts 1 to 3 become one published library file and each shop gets its own file. Without one, keep them as clearly separated page groups in the Demoshop file. A component that starts in one shop moves to part 3 when the second shop needs it.</p>
+<h3 style="margin-top:34px">What to write in each component</h3>
+<div class="scroll"><pre style="white-space:pre-wrap;width:auto">Nx: sl-ui-breadcrumb
+PrimeNG: p-breadcrumb
+Use for: the path above page titles. Not for checkout steps.
+Status: ready</pre></div>
+<h3 style="margin-top:34px">Figma features to use</h3>
+<table class="stack"><thead><tr><th style="width:22%">Feature</th><th style="width:20%">Today</th><th>Use it for</th><th style="width:20%">Figma plan</th></tr></thead><tbody><tr><td data-l="Feature"><b>Component description</b></td><td data-l="Today">Empty</td><td data-l="Use it for">The bridge itself. It works on every plan and MCP can read it.</td><td data-l="Figma plan">Any</td></tr><tr><td data-l="Feature"><b>Variable scopes and code names</b></td><td data-l="Today">Not set</td><td data-l="Use it for">Stops wrong picks and gives MCP the real CSS name.</td><td data-l="Figma plan">Variables are on every plan; code names not confirmed</td></tr><tr><td data-l="Feature"><b>Component properties</b></td><td data-l="Today">Rare</td><td data-l="Use it for">One component instead of dozens of variants, with the same inputs as the code.</td><td data-l="Figma plan">Any</td></tr><tr><td data-l="Feature"><b>Published library</b></td><td data-l="Today">34 of 228 used components come from one</td><td data-l="Use it for">One source for Demoshop and AquaSeed.</td><td data-l="Figma plan">Professional or higher</td></tr><tr><td data-l="Feature"><b>Code Connect</b></td><td data-l="Today">No files in the repo</td><td data-l="Use it for">MCP returns your real Nx component instead of new markup.</td><td data-l="Figma plan">Professional or higher, Full or Dev seat</td></tr><tr><td data-l="Feature"><b>Annotations</b></td><td data-l="Today">None found</td><td data-l="Use it for">Notes for behavior a picture cannot show, such as loading or empty states.</td><td data-l="Figma plan">Check your plan</td></tr><tr><td data-l="Feature"><b>Branches</b></td><td data-l="Today">Not checked</td><td data-l="Use it for">Review a change to the library before it goes live.</td><td data-l="Figma plan">Organization or higher</td></tr></tbody></table>
+<h3 style="margin-top:34px">The documents need tidying too</h3>
+<ul>
+<li><b>Keep one mapping file.</b> Make <code>component-mapping.md</code> the only one, extend it with the shop components, and have the shared guide link to it.</li>
+<li><b>Stop teaching MDB to the AI tools.</b> Four design skills in the Nx repo still give MDB instructions and never mention PrimeNG: <code>figma-to-mdb-angular</code>, <code>mdb-component-patterns</code>, <code>design-implementation</code> and <code>designer-workflow</code>. <code>CLAUDE.md</code> sends UI work to three of them. The commands <code>/designer</code>, <code>/figma-implement</code> and <code>/new-component</code> do the same. This does not change existing screens, but fix it before new ones are built from Figma, because the AI tools would start from the wrong library.</li>
+<li><b>Link both ways.</b> Each component's description names its Nx selector, and its mapping row links back to the Figma component.</li>
+<li><b>Cite decision records by full file name.</b> 109 of 280 numbers appear on more than one file, sometimes on unrelated subjects. ADR-243, for example, is on four files.</li>
+</ul>
+<h3 style="margin-top:34px">Rules for working through MCP</h3>
+<ul>
+<li><b>Read small.</b> List a page first, then fetch one component or section. Never select a whole page.</li>
+<li><b>Save what you read.</b> Keep the component and variable lists in the repo, so nobody spends reads on the same data. The free plan allows up to 20 a month.</li>
+<li><b>Write in small steps.</b> Work on a copy or a branch, one component family at a time. Look at the result before the next step.</li>
+<li><b>A person approves.</b> MCP proposes names, links and values. The designer accepts them.</li>
+<li><b>Check by script.</b> Repeat this audit after each round. Aim for no components without a description, no variables without a code name and no default property names.</li>
+</ul>
+<h3 style="margin-top:34px">Where to start</h3>
+<p>Do one family completely before touching the rest: Button. Link its variables, replace variants with properties, write its description and add its mapping row. Then use it as the pattern for input, select, checkbox and badge.</p>
+<p><small>Based on Figma's guides to <a href="https://developers.figma.com/docs/figma-mcp-server/structure-figma-file/">structuring files for MCP</a>, <a href="https://developers.figma.com/docs/figma-mcp-server/avoid-large-frames/">avoiding large frames</a>, <a href="https://developers.figma.com/docs/figma-mcp-server/code-connect-integration/">Code Connect</a> and its <a href="https://help.figma.com/hc/en-us/articles/360040328273">plan comparison</a>. The counts cover the component library, MDB, cart and product catalog pages, without the insides of component instances.</small></p>
+</div></section>
+
+<section class="band tintband" id="limits"><div class="in">
+<h2>What this page does not know yet</h2>
+<ul>
+<li>The Figma data comes from a file marked as a copy of Demoshop, read on 25 December 2026. Whether it is the current seed is not confirmed.</li>
+<li>AquaSeed's Figma project has not been read. Its code theme is built separately from Demoshop's, so changes to Demoshop's own theme do not reach it.</li>
+<li>Linked shares cover three Figma pages and leave out layers inside component instances.</li>
+<li>The design audit judges how the file is organised, not how the screens look or how easy they are to use.</li>
+<li>Code counts come from text patterns. Some of the matches will be legitimate.</li>
+<li>No component was compared visually between Figma and the running shop.</li>
+</ul></div></section>
+
+<section class="band" id="made"><div class="in">
+<h2>How this page was made</h2>
+<p>Claude Code collected the data, did the comparison and wrote the page in one working session on 25 December 2026. The team supplied the direction: Demoshop is the seed, AquaSeed is a separate Figma project, MDB is deprecated, and the mapping runs from original MDB through the Nx docs to PrimeNG. Figma and the Nx repo were only read, never changed.</p>
+<ol class="steps">
+<li><h3>Scanned the code</h3><p>A script searched 4,241 HTML, CSS, SCSS and TypeScript files in <code>apps</code> and <code>libs</code> for colors, spacing, text sizes, buttons and overrides. Theme values were read from the shared preset and the installed PrimeNG theme package.</p><p class="soft">Local <code>main</code> at <code>367eb8f65f</code>, 7 commits behind the remote</p></li>
+<li><h3>Read the Figma file</h3><p>Six read-only scripts ran through Figma's MCP connector: an overview, the component pages, all other pages, then variables, text styles and the share of linked values, the structure audit, and the quantity selector for the example.</p><p class="soft">Few, large reads, because the free Figma plan allows up to 20 a month</p></li>
+<li><h3>Mapped MDB to PrimeNG</h3><p>A script matched each of the 119 MDB components to a target, using the rules in the Nx docs first. It was set to stop if any component had no target. It then counted PrimeNG use in the templates and checked that every Nx component named here exists.</p><p class="soft"><code>component-mapping.md</code>, ADR-221, ADR-224</p></li>
+<li><h3>Matched the shop components</h3><p>279 Figma components and 290 Nx components were grouped by topic, using names and purpose. A script checked that every one was either placed or deliberately left out.</p><p class="soft">Matches to be confirmed by the team</p></li>
+<li><h3>Compared the values</h3><p>Figma variables and text styles were set beside the Demoshop theme values. Contrast was calculated with the WCAG formula.</p><p class="soft">Demoshop only</p></li>
+<li><h3>Built and checked the page</h3><p>The first version was opened in a browser at desktop and phone width, in light and dark, to check the layout, the search and that choices are remembered.</p><p class="soft">One HTML file, no build step</p></li>
+</ol>
+<h3 style="margin-top:34px">What is measured and what is judgement</h3>
+<ul>
+<li><b>Measured:</b> the counts, variable values, linked shares, contrast and Figma component names.</li>
+<li><b>Judgement by Claude, to be reviewed:</b> the 28 targets without a rule, which Nx component matches which design, the advice in the design audit, the shared names, the recommended option, the order of work and who does what.</li>
+<li><b>Left to the team:</b> the seven decisions. Nothing is applied until someone makes them.</li>
+</ul>
+<p style="margin-top:16px">The numbers are a snapshot and do not update by themselves. After changes in Figma or code, the scans have to be run again.</p>
+</div></section>
+<script>
+{
+const R=[{"k":"Forms","a":[["Autocomplete",16]],"v":16,"b":"mdb-autocomplete","c":"p-autocomplete","nx":"ec-ft-catalog-search","u":3},
+{"k":"Forms","a":[["Toggle buttons",8],["Toggle buttons",8]],"v":8,"b":"","c":"p-selectbutton","nx":"","u":8},
+{"k":"Forms","a":[["Checkbox validation",16],["Inline group checkboxes",4],["Checkbox",12]],"v":32,"b":"mdb-checkbox","c":"p-checkbox","nx":"ec-ui-filter-checkbox, sl-ui-filter-checkbox-list","u":6},
+{"k":"Forms","a":[["Datepicker different buttons on hover",5],["Datepicker select year and month",6],["Datepicker modal container",4],["Datepicker input",8],["Inline Datetimepicker main view",9],["Inline DateTimepicker select year and month",8],["Inline Datetimepicker main view",4],["DateTimepicker Timepicker different buttons on hover",6],["DateTimepicker choose hour and minutes",5],["DateTimepicker Datepicker different buttons on hover",5],["DateTimepicker select year and month",6],["DateTimepicker modal container",5],["DateTimepicker Input",8],["Timepicker different buttons on hover",6],["Timepicker choose hour and minutes",4],["Timpicker input",8]],"v":97,"b":"mdb-datepicker, mdb-timepicker","c":"p-datepicker","nx":"sl-ui-field-date-editor","u":7},
+{"k":"Forms","a":[["File validation",18],["File",18]],"v":36,"b":"mdb-file-input","c":"p-fileupload","nx":"sl-ui-drag-and-drop-attachment","u":0},
+{"k":"Forms","a":[["Input validation",18],["Readonly input",12],["Input",90]],"v":120,"b":"mdb-form-control + mdbInput","c":"p-floatlabel + pInputText","nx":"sl-ui-field-string-editor","u":60},
+{"k":"Forms","a":[["Input group validation",18],["Input group",144]],"v":162,"b":"mdb-input-group","c":"p-inputgroup","nx":"","u":1},
+{"k":"Forms","a":[["Multi-range",4],["Range",4]],"v":8,"b":"mdb-range","c":"p-slider","nx":"sl-ui-filter-range-slider","u":2},
+{"k":"Forms","a":[["Search input",15]],"v":15,"b":"","c":"p-iconfield + pInputText","nx":"","u":4},
+{"k":"Forms","a":[["Select",15]],"v":15,"b":"mdb-select","c":"p-select","nx":"sl-ui-field-lookup-editor","u":34},
+{"k":"Forms","a":[["Switch",12]],"v":12,"b":"mdb-switch","c":"p-toggleswitch","nx":"sl-ui-field-yes-no-editor","u":8},
+{"k":"Forms","a":[["Inline group radio",4],["Radio validation",16],["Radio",12]],"v":32,"b":"mdb-radio","c":"p-radiobutton","nx":"sl-ui-radio-box-item","u":4},
+{"k":"Forms","a":[["Code input",1]],"v":1,"b":"","c":"p-inputotp","nx":"","u":0},
+{"k":"Styleguide","a":[["Icon",236]],"v":236,"b":"Icon decision, ADR-224","c":"Lucide icon","nx":"ec-ui-lucide-icon","u":268},
+{"k":"Styleguide","a":[["Display",6],["Heading",6],["Paragraph",5]],"v":17,"b":"","c":"Text style","nx":"","u":null},
+{"k":"Styleguide","a":[["Link",40]],"v":40,"b":"","c":"Text style + link color","nx":"","u":null},
+{"k":"Styleguide","a":[["_Swatch base",1],["Design note",4],["_Spacing",1],["Spacer",34],["Container spacer",4],["_Container",1]],"v":45,"b":"","c":"Remove, use variables","nx":"","u":null},
+{"k":"Components","a":[["Accordion",16]],"v":16,"b":"mdb-accordion","c":"p-accordion","nx":"","u":8},
+{"k":"Components","a":[["Alert",48]],"v":48,"b":"mdb-alert","c":"p-message","nx":"sl-ui-alert","u":53},
+{"k":"Components","a":[["Alternative badges",11]],"v":11,"b":"","c":"p-tag","nx":"sl-ui-tag, ec-ui-order-status-tag","u":39},
+{"k":"Components","a":[["Badge",96]],"v":96,"b":"mdb-badge","c":"p-badge","nx":"","u":5},
+{"k":"Components","a":[["Social button",70]],"v":70,"b":"","c":"p-button + brand icon","nx":"sl-ui-brand-icon, sl-ui-share-buttons","u":null},
+{"k":"Components","a":[["Button-floating",241]],"v":241,"b":"mdbBtn rounded","c":"p-button, rounded","nx":"sl-ui-scroll-to-top","u":null},
+{"k":"Components","a":[["Button",842]],"v":842,"b":"mdbBtn","c":"p-button","nx":"sl-ui-action-bar","u":285},
+{"k":"Components","a":[["Button group vertical",1],["Button group",288]],"v":289,"b":"mdb-btn-group","c":"p-buttongroup","nx":"","u":0},
+{"k":"Components","a":[["Toolbar",3]],"v":3,"b":"","c":"p-toolbar","nx":"ec-ft-toolbar","u":4},
+{"k":"Components","a":[["Cards groups",2],["Cards styles",16],["Card",16]],"v":34,"b":"mdb-card","c":"p-card","nx":"sl-ft-content-card-simple","u":8},
+{"k":"Components","a":[["Chip basic",9],["Chip select",6],["Chip outline",24]],"v":39,"b":"mdb-chip","c":"p-chip","nx":"sl-ui-label-pill-list","u":4},
+{"k":"Components","a":[["Chips within input",1]],"v":1,"b":"","c":"p-autocomplete, multiple","nx":"","u":null},
+{"k":"Components","a":[["Collapse basic",9]],"v":9,"b":"mdbCollapse","c":"p-panel, toggleable","nx":"","u":0},
+{"k":"Components","a":[["Multi carousel",4],["Carousel",24],["Carousel arrow",12]],"v":40,"b":"mdb-carousel","c":"p-carousel","nx":"sl-ft-promo-carousel","u":2},
+{"k":"Components","a":[["Dropdown",108]],"v":108,"b":"mdbDropdown","c":"p-menu","nx":"","u":17},
+{"k":"Components","a":[["Lightbox",6]],"v":6,"b":"mdb-lightbox","c":"p-galleria","nx":"sl-ui-image-gallery","u":2},
+{"k":"Components","a":[["List group animated",10],["List group active item and hovered items contextual classes",40],["List group",17],["List group item/Address",1]],"v":68,"b":"","c":"sl-ui-list-row","nx":"sl-ui-list-row","u":3},
+{"k":"Components","a":[["Modal large with login and register forms",2],["Modal frame",4],["Modal side",4],["Modal various types",5]],"v":15,"b":"mdb-modal","c":"p-dialog","nx":"sl-ft-modal, sl-ui-confirm-modal","u":7},
+{"k":"Components","a":[["Placeholder button",8],["Placeholder",72],["Placeholder card",1]],"v":81,"b":"mdb-placeholder","c":"p-skeleton","nx":"sl-ui-skeleton-loader","u":219},
+{"k":"Components","a":[["Popconfirm basic",72]],"v":72,"b":"mdb-popconfirm","c":"p-confirmpopup","nx":"","u":0},
+{"k":"Components","a":[["Popover",576]],"v":576,"b":"mdbPopover","c":"p-popover","nx":"sl-ui-disclosure-popover","u":8},
+{"k":"Components","a":[["Progress bar predefined values",100]],"v":100,"b":"mdb-progress","c":"p-progressbar","nx":"","u":1},
+{"k":"Components","a":[["Rating static",18],["Rating animated",18]],"v":36,"b":"mdb-rating","c":"p-rating","nx":"","u":0},
+{"k":"Components","a":[["Spinner basic animated",36],["Spinner basic",27]],"v":63,"b":"mdb-spinner","c":"p-progressspinner","nx":"sl-ft-loading-screen","u":15},
+{"k":"Components","a":[["Linear stepper with validation",9],["Stepper with buttons",9],["Stepper basic",16]],"v":34,"b":"mdb-stepper","c":"p-stepper","nx":"ec-ui-checkout-stepper","u":1},
+{"k":"Components","a":[["Toast",18]],"v":18,"b":"mdb-toast","c":"p-toast","nx":"sl-ui-toast, sl-ft-toast-host","u":4},
+{"k":"Components","a":[["Tooltip within button",48],["Tooltip within link",8]],"v":56,"b":"mdbTooltip","c":"pTooltip","nx":"","u":36},
+{"k":"Components","a":[["Overlay",1]],"v":1,"b":"","c":"Part of p-dialog","nx":"","u":null},
+{"k":"Navigation","a":[["Breadcrumb in header",4],["Bradcrumb in navbar",4],["Breadcrumb",12]],"v":20,"b":"mdb-breadcrumb","c":"p-breadcrumb","nx":"sl-ui-breadcrumb","u":1},
+{"k":"Navigation","a":[["Footer",26]],"v":26,"b":"","c":"sl-ft-ecommerce-footer","nx":"sl-ft-ecommerce-footer, sl-ft-simple-footer","u":2},
+{"k":"Navigation","a":[["Header",9]],"v":9,"b":"","c":"sl-ft-page-hero","nx":"sl-ft-page-hero","u":5},
+{"k":"Navigation","a":[["Navbar",73]],"v":73,"b":"mdb-navbar","c":"p-menubar","nx":"ec-ft-navbar, sl-ft-megamenu-host","u":1},
+{"k":"Navigation","a":[["Pagination",60]],"v":60,"b":"mdb-pagination","c":"p-paginator","nx":"sl-ft-pagination","u":3},
+{"k":"Navigation","a":[["Pills",12],["Tabs",12]],"v":24,"b":"mdb-tabs, mdb-pills","c":"p-tabs","nx":"ec-ui-nested-tabs","u":5},
+{"k":"Navigation","a":[["Scrollspy",1]],"v":1,"b":"","c":"No match, build only if used","nx":"","u":null},
+{"k":"Navigation","a":[["MDB Navigation",1],["Label",1]],"v":2,"b":"","c":"Remove after check","nx":"","u":null},
+{"k":"Navigation","a":[["Sidenav-small-with-categories",2],["Sidenav-slim",2],["Sidenav-variations",3],["Sidenav-colors",25]],"v":32,"b":"mdb-sidenav","c":"p-drawer","nx":"","u":3},
+{"k":"Data","a":[["Datatable",35],["Table",45]],"v":80,"b":"mdb-table, mdbDatatable","c":"p-table","nx":"sl-ui-list-table","u":7},
+{"k":"Data","a":[["Bar chart data",14],["Bar horizontal chart data",14],["Chart",9],["Chart advanced",7]],"v":44,"b":"mdb-chart","c":"p-chart","nx":"","u":1}];
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const c=s=>s?s.split(', ').map(x=>'<code>'+e(x)+'</code>').join('<br>'):'';
+$('grp').insertAdjacentHTML('beforeend',[...new Set(R.map(r=>r.k))].map(k=>`<option>${e(k)}</option>`).join(''));
+const L=['A. MDB in Figma','B. Rule in Nx','C. PrimeNG','Nx component','Uses in code'];
+const draw=()=>{const q=$('q').value.trim().toLowerCase(),g=$('grp').value,s=$('st').value;
+const x=R.filter(r=>(!g||r.k===g)&&(s===''||(s==='1')===!!r.b)&&(!q||[r.k,r.b,r.c,r.nx,...r.a.map(a=>a[0])].join(' ').toLowerCase().includes(q)));
+$('t').tBodies[0].innerHTML=x.map(r=>{const nxOnly=/^sl-/.test(r.c),code=/^p[-A-Z]/.test(r.c);
+return '<tr>'+[r.a.map(a=>`${e(a[0])}${a[1]>1?` <span class="soft">${a[1]}</span>`:''}`).join(', '),r.b?c(r.b):'<span class="no">No rule yet</span>',nxOnly?'None':code?`<code>${e(r.c)}</code>`:e(r.c),r.nx?c(r.nx):'<span class="soft">None found</span>',r.u===null?'<span class="soft">Not counted</span>':r.u].map((d,i)=>`<td data-l="${L[i]}">${d}</td>`).join('')+'</tr>'}).join('');
+const n=x.reduce((a,r)=>a+r.a.length,0);$('cnt').textContent=x.length?`${x.length} of ${R.length} targets shown, replacing ${n} MDB components.`:'Nothing matches. Try a shorter word or clear the filters.'};
+for(const i of['q','grp','st'])$(i).addEventListener('input',draw);draw();
+
+const X=[{"a":"Cart","t":"Cart reservation and allocation","s":"both","f":["Allocation info component","Cart reservation"],"n":["ec-ui-cart-expiration-notice","ec-ui-cart-line-expiry","ec-ui-cart-changed-notice"],"d":"ADR-377 cart lifecycle","o":""},
+{"a":"Cart","t":"Motivational item in cart","s":"figma","f":["Motivational item in cart"],"n":[],"d":"","o":""},
+{"a":"Cart","t":"Cart selector","s":"both","f":["Cart selector/1","Cart selector/2"],"n":["ec-ft-cart-tabs","ec-ui-cart-picker-panel"],"d":"ADR-206 multiple carts","o":""},
+{"a":"Product","t":"Unit of measure selector","s":"both","f":["Cart UOM","UOM selector","Expanded UOM selector 1","Expanded UOM selector 2"],"n":["sl-ui-uom-convert-select","ec-ui-uom-order-box","ec-ui-uom-price-row","ec-ui-sales-unit","ec-ui-su-list-cart","ec-ui-su-list-cart-cascade","ec-ui-su-order-total","ec-ui-su-rows-cascade","ec-ui-su-rows-total","ec-ui-su-tiles","ec-ui-su-validation"],"d":"ADR-286 unit of measure selection","o":""},
+{"a":"Account","t":"Watchlist","s":"both","f":["ProductList/watchdog","My account / Watchdog","Watchdog modal dialog - advanced"],"n":["ec-ft-product-watchdog-modal","ec-ui-product-watchlist-unsubscription-modal","page:product-watchlist"],"d":"","o":""},
+{"a":"Account","t":"Order detail","s":"both","f":["OrderlineList/order detail","Order summary /order page","My account /Order detail","My account /Order detail/Advanced","Header - order","Order detail - minimal"],"n":["page:order-detail"],"d":"","o":""},
+{"a":"Cart","t":"Cart line","s":"both","f":["Cart line total","Total qty","Cart line/Total discount","button-icon based","OrderlineList/cart 4","OrderlineList/cart 2","OrderlineList/cart 1","OrderlineList/cart 3","OrderlineList/checkout","Itemcounter","Cart line"],"n":["ec-ui-cart-line"],"d":"","o":""},
+{"a":"Cart","t":"Cart table","s":"both","f":["table header","Table cell","Table header cell"],"n":["sl-ui-list-table"],"d":"","o":""},
+{"a":"Navigation","t":"Mini cart","s":"both","f":["Nav link / 10 / cart","Product list - mini cart"],"n":["ec-ft-mini-cart","ec-ui-mini-cart"],"d":"ADR-369 mini cart","o":""},
+{"a":"Cart","t":"Cart page, header and summary","s":"both","f":["Cart header / 1","Cart header / 2","Cart header / 3","Cart summary / B2B my cart page","Cart summary / B2C my cart page","Cart bottom actions","Cart page"],"n":["ec-ui-cart-items-panel","page:cart"],"d":"ADR-362 cart page templating","o":""},
+{"a":"Checkout","t":"Order summary","s":"both","f":["Order summary card / B2C","Order summary card / B2B","Section order summary","Order summary card"],"n":["ec-ui-checkout-sales-summary","ec-ui-checkout-order-overview","ec-ui-checkout-line-item"],"d":"","o":""},
+{"a":"Other","t":"E-mail templates","s":"figma","f":["E-mail header","E-mail footer","E-mail template"],"n":[],"d":"","o":"E-mails may be produced outside this repo"},
+{"a":"Navigation","t":"Header and mega menu","s":"both","f":["Navbar / 5 / megamenu","Navbar / 7 / megamenu","Navbar / 4 / product catalog in regular dropdown and megamenu","Navbar / 6 / megamenu","Navbar / 8 / megamenu","Navbar / 9 / megamenu brands","Navbar / 3 / regular dropdown","Navbar / 1","Navbar / 16","Navbar / 17","Navbar / 14","Navbar / 15","Navbar / 18"],"n":["ec-ft-ecommerce-header","ec-ft-navbar","ec-ft-toolbar","sl-ft-megamenu-host","sl-ft-megamenu-default-panel","sl-ft-megamenu-flat-links-panel","sl-ft-megamenu-brand-cards-panel","sl-ft-simple-header"],"d":"","o":""},
+{"a":"Navigation","t":"Footer","s":"both","f":["Footer /1","Footer / 2","Footer / 3","Footer / 4","Footer / 5"],"n":["sl-ft-ecommerce-footer","sl-ft-simple-footer"],"d":"","o":""},
+{"a":"Navigation","t":"Account menu","s":"both","f":["My account menu"],"n":["ec-ft-user-navigation"],"d":"","o":""},
+{"a":"Navigation","t":"Menu links","s":"both","f":["Nav link / 9 / my account","Nav link / 8 /  product catalog","Nav link / 1","Nav link / 1 back mobile","Nav link / 3","Nav link / 2","Group menu / 1","Nav link / 5","Nav link / 4","Group menu / 2"],"n":["sl-ft-menu","sl-ft-menu-item","sl-ft-menu-templates"],"d":"","o":""},
+{"a":"Navigation","t":"Sidebar","s":"both","f":["Sidebar - product collections"],"n":["sl-ft-sidebar","sl-ft-sidebar-panelmenu"],"d":"","o":""},
+{"a":"Navigation","t":"Prices with or without VAT switch","s":"figma","f":["Switch price(with)out VAT"],"n":[],"d":"","o":""},
+{"a":"Navigation","t":"Language switch","s":"both","f":["Language select"],"n":["sl-ft-language-switch"],"d":"","o":""},
+{"a":"Navigation","t":"Country switch","s":"figma","f":["Country select"],"n":[],"d":"","o":""},
+{"a":"Navigation","t":"Mobile tab bar","s":"figma","f":["TabBar"],"n":[],"d":"","o":""},
+{"a":"Navigation","t":"Breadcrumb","s":"both","f":["Breadcrumb"],"n":["sl-ui-breadcrumb","ec-ft-zone-breadcrumb"],"d":"","o":""},
+{"a":"Content","t":"Banners and campaigns","s":"both","f":["Banner - product catalog - mobile","Banner - product catalog - desktop","Banner","Banner / 2","Banner / 3","Banner / 1","Banner / 4","Section-campaign banners /1","Section-campaign banners / 2","Section - main banner","Banner-campaign","Section - banner grid"],"n":["sl-ft-promo-banner","sl-ft-promo-carousel","sl-ft-promo-grid","sl-ft-promo-slide","sl-ft-promo-container","sl-ft-promo-cover-link","sl-ft-page-hero","ec-ft-catalog-hero","ec-ft-zone-promo"],"d":"","o":""},
+{"a":"Content","t":"Downloadable documents","s":"both","f":["Section - Downloadable docs"],"n":["sl-ui-document-gallery"],"d":"","o":""},
+{"a":"Content","t":"Benefits and product features","s":"figma","f":["Section - Benefits","Section- product features /2","Section- product features / 1","Section- product features / 3","Benefit","Benefits / 2","Benefits / 3","Benefits/4","Benefits"],"n":[],"d":"","o":"May be made as CMS content"},
+{"a":"Content","t":"Social proof","s":"figma","f":["Social proof section"],"n":[],"d":"","o":"May be made as CMS content"},
+{"a":"Content","t":"Testimonials","s":"both","f":["Section - testimonials"],"n":["sl-ui-testimonials"],"d":"","o":""},
+{"a":"Content","t":"Team section","s":"figma","f":["Section - team"],"n":[],"d":"","o":"May be made as CMS content"},
+{"a":"Content","t":"Contact details and map","s":"both","f":["Map","Section - contact details"],"n":["sl-ui-leaflet-map"],"d":"","o":"Only the map was found in code"},
+{"a":"Content","t":"Blog","s":"both","f":["Cart / Blog post","Blog image","Section - blog / 01","Section - blog / 3","Section - blog / 4","Section - blog / 5","Section - blog / 2","Section / Blog header","Section / Blog thumbnail image","Section / Blog content"],"n":["sl-ft-blog-teaser","sl-blog-post","sl-collection-feed","sl-content-blog","sl-content-entry-article","sl-content-entry-detail-page","sl-content-entry-hero","sl-content-entry-paper"],"d":"","o":""},
+{"a":"Content","t":"Brands and logos","s":"both","f":["Section/brand","Brand","Logo images","Brand card","Logo"],"n":["sl-ui-logo-card","sl-ui-logo-scroller","ec-ft-catalog-brand"],"d":"","o":""},
+{"a":"Content","t":"Page heading","s":"both","f":["Page heading","Page header"],"n":["ec-ft-zone-content-header"],"d":"","o":""},
+{"a":"Content","t":"Home and content pages","s":"both","f":["About / 1","Homepage / mobile - viewport","Homepage – simple - XL","Homepage – simple - XL -  viewport 1","Homepage – simple - XL -  viewport 2","Page template/Home"],"n":["ec-ft-home-base","ec-ft-composition-page","sl-ft-page-composition"],"d":"","o":""},
+{"a":"Content","t":"PDF catalogs","s":"both","f":["Catalogue card"],"n":["page:catalogues"],"d":"","o":""},
+{"a":"Product","t":"Categories","s":"both","f":["Section / Product categories","List group / categories","Category card"],"n":["ec-ui-categories-component","ec-ft-categories","ec-ui-category-box","ec-ui-category-placeholder","ec-ui-alphabetical-category-grid","sl-ui-category-image"],"d":"ADR-019 category tree","o":""},
+{"a":"Product","t":"Product collections","s":"both","f":["Section / Product collection","Collection description","Section - collection header"],"n":["ec-ft-product-collection-swiper","ec-ft-featured-products","ec-ft-product-section-grid","ec-ui-product-section-header","ec-ft-recently-viewed","ec-ft-related-product","ec-ui-related-product-list","ec-ft-zone-product-grid"],"d":"","o":""},
+{"a":"Product","t":"Search","s":"both","f":["Search","Search products dropdown","Product in search dropdown"],"n":["ec-ft-catalog-search-bar","ec-ft-catalog-search","ec-ft-product-search","ec-ui-search-result-item","ec-ui-search-result-list","page:search-result"],"d":"ADR-087 search result display","o":""},
+{"a":"Product","t":"Scan to search","s":"both","f":["scan aria"],"n":["sl-ft-qr-code-scan","page:product-scan"],"d":"","o":""},
+{"a":"Product","t":"Order quantity summary","s":"both","f":["Order line summary"],"n":["ec-ui-order-qty-summary"],"d":"","o":""},
+{"a":"Product","t":"Scarcity message","s":"figma","f":["Scarcity - advertisement elements"],"n":[],"d":"","o":"Only a shop setting mentions it"},
+{"a":"Product","t":"Availability","s":"both","f":["Availability info"],"n":["ec-ui-stock-status","ec-ui-inventory-by-source","ec-ui-supplier-stock-badge"],"d":"","o":""},
+{"a":"Product","t":"Image and gallery","s":"both","f":["Image","Image gallery","Product card-image"],"n":["sl-ui-image-gallery","sl-ui-optimized-product-image"],"d":"","o":""},
+{"a":"Product","t":"Add to cart","s":"both","f":["Add to cart button"],"n":["ec-ui-add-to-cart-button","ec-ui-catalog-cart-controls"],"d":"","o":""},
+{"a":"Product","t":"Quantity selector","s":"both","f":["Qty button"],"n":["ec-ui-quantity-selector"],"d":"","o":""},
+{"a":"Product","t":"Product labels","s":"both","f":["Product labels (badge)"],"n":["sl-ui-tag","sl-ui-label-pill-list"],"d":"ADR-358 labels and badges","o":""},
+{"a":"Product","t":"Discount","s":"both","f":["Discount amount"],"n":["ec-ui-discount-pills"],"d":"","o":""},
+{"a":"Product","t":"Price","s":"both","f":["Price/cart page","Price/product page/B2B shop","Price/product page/B2C shop","Price/listed","Price/main","VAT"],"n":["sl-ui-price"],"d":"ADR-381 sales unit prices","o":""},
+{"a":"Product","t":"Filters","s":"both","f":["Section - Filters and sorting panel","Filter types"],"n":["ec-ui-product-filter","ec-ui-filter-checkbox","ec-ui-filter-range-input","ec-ui-filter-slider","ec-ui-filter-list-horizontal","ec-ui-filter-list-sidebar","ec-ft-filter-list-horizontal","ec-ft-filter-list-sidebar","ec-ft-filter-modal","ec-ft-filter-modal-detail","ec-ft-responsive-product-attribute-filter","ec-ft-collection-facet","ec-ui-collection-facet","sl-ui-filter-checkbox-list","sl-ui-filter-range-slider","sl-ft-labels-filter"],"d":"ADR-230 product filters","o":""},
+{"a":"Product","t":"Pagination","s":"both","f":["Pagination"],"n":["sl-ft-pagination","ec-ui-mini-pager"],"d":"","o":""},
+{"a":"Product","t":"Product detail page","s":"both","f":["Product detail L / 1/Full page","Product detail L / 2","Product summary","Product action bar","Section  - Product header/ B2B 2 Hidden price","Section  - Product header/B2B 2","Section  - Product header/B2B 1"],"n":["ec-ft-product-detail-page","ec-ft-product-detail-display","ec-ui-product-detail"],"d":"","o":""},
+{"a":"Product","t":"Product card","s":"both","f":["SKU number","Link - Product name","Link - Bold (experiment)","Actions on product","Product card for catalog","Product - Details","Product - Card-body/Default","Product - Actions"],"n":["ec-ui-product-card"],"d":"ADR-364 product card, ADR-085 card slots","o":""},
+{"a":"Product","t":"Product listing","s":"both","f":["Section - product grid","List group product / catalog","Grid","Product catalog - all categories - XS","Page - product catalog - collection"],"n":["ec-ft-product-catalog-page","ec-ft-product-catalog-grid","ec-ft-product-catalog-with-filters","ec-ft-catalog-base","ec-ft-catalog-landing","ec-ui-product-layout","ec-ui-product-listing-view","ec-ui-data-grid","ec-ui-listing-toolbar","sl-ui-sorting-and-rpp"],"d":"","o":""},
+{"a":"Checkout","t":"Payment methods","s":"both","f":["Selection card /card","Selection card / list","Selection card group","Form / use e-wallet","Form / pay on credit","Payment Logos","Form / pay by card"],"n":["ec-ui-checkout-payment-methods","ec-ui-tender-type-selector","ec-ui-wallet-balance-validator","ec-ui-credit-status-validator","sl-ui-radio-box-item"],"d":"ADR-363 checkout payment","o":""},
+{"a":"Checkout","t":"Billing","s":"both","f":["Accordion item/billing info/signed in","Accordion item/billing info/guest","Form/billing info/disabled","Form/billing info/default"],"n":["ec-ui-checkout-billing-info"],"d":"","o":""},
+{"a":"Checkout","t":"Delivery and shipping","s":"both","f":["Shipment Logos","Form / checkout","Accordion item/shipping info/existing address","Accordion item/shipping info/new address","Accordion item/shipping info/guest","Section/Add note"],"n":["ec-ui-checkout-delivery-options","ec-ft-checkout-shipping-form"],"d":"","o":""},
+{"a":"Other","t":"Confirm dialog","s":"both","f":["Confirm delete modal"],"n":["sl-ui-confirm-modal"],"d":"","o":""},
+{"a":"Account","t":"Addresses","s":"both","f":["Form/address","Section - Addresses","List group item / info","My account / Settings / Addresses / Default","My account / Settings / Addresses / Edit address","My account / Settings / Addresses / Empty state","My account / Settings / Addresses / New address"],"n":["sl-ft-bpartner-location-form"],"d":"","o":""},
+{"a":"Other","t":"Empty states","s":"both","f":["Empty state","Empty state Image"],"n":["sl-ft-empty-state","sl-ui-nothing-to-show","ec-ui-catalog-empty-state","ec-ui-checkout-empty-state"],"d":"","o":"Four versions in code"},
+{"a":"Checkout","t":"Order completed","s":"both","f":["Order completed / payment success","Order completed / not paid"],"n":["ec-ui-order-confirmation","ec-ui-payment-status","ec-ft-confirm-payment-page","page:checkout-complete"],"d":"","o":""},
+{"a":"Account","t":"Account statistics","s":"figma","f":["Section - Statistics"],"n":[],"d":"","o":"No account statistics component found"},
+{"a":"Account","t":"Loyalty card","s":"figma","f":["Card - loyalty"],"n":[],"d":"","o":""},
+{"a":"Account","t":"Profile","s":"both","f":["Section - Profile information"],"n":["page:user-profile"],"d":"","o":""},
+{"a":"Account","t":"Attachments","s":"both","f":["Add attachment/Attachment","Add attachment"],"n":["sl-ui-drag-and-drop-attachment","sl-ui-read-attachments-abstract","sl-ui-read-attachments-box","sl-ui-read-attachments-line"],"d":"","o":""},
+{"a":"Account","t":"Requests","s":"both","f":["Card/request detail","Modal/new request","My account / Support requests / Empty state","My account / Support requests / Support requests list","My account / Support requests / Request detail","Datatable/support requests"],"n":["ec-ft-request-form-modal","page:user-requests","page:user-request-detail"],"d":"ADR-241 request pages","o":""},
+{"a":"Account","t":"Sign in","s":"both","f":["Login modal","Login form"],"n":["sl-ft-cognito-login-modal","sl-ft-login-form","sl-ft-auth-entry","sl-ft-auth-error-alert"],"d":"","o":""},
+{"a":"Account","t":"Reset and set password","s":"both","f":["Modal/enter code","Modal / set password"],"n":["sl-ft-reset-password-modal","sl-ft-password-policy-checklist","page:set-password"],"d":"","o":""},
+{"a":"Account","t":"Social sign-in","s":"both","f":["Social button groups"],"n":["sl-ft-social-login-buttons"],"d":"","o":""},
+{"a":"Account","t":"Invoices","s":"both","f":["Alert/invoice status"],"n":["ec-ui-doc-status-tag","page:user-invoices"],"d":"","o":""},
+{"a":"Account","t":"E-wallet","s":"both","f":["Main-e-wallet","Payment transactions table","Transfer amount modal"],"n":["ec-ft-charge-e-wallet-modal","ec-ui-leave-checkout-e-wallet-modal","page:e-wallet"],"d":"","o":""},
+{"a":"Account","t":"Wishlist and product lists","s":"both","f":["modal/Wishlist edit/new"],"n":["ec-ft-add-to-wishlist-modal","ec-ft-add-to-productlist","ec-ft-user-productlist"],"d":"","o":""},
+{"a":"Account","t":"Orders list","s":"both","f":["Account / Order history","Orderist","Show more/Order status history","My account page template / Order history / Datatable version"],"n":["ec-ui-order-status-tag","page:user-orders"],"d":"","o":""},
+{"a":"Account","t":"Account overview","s":"both","f":["Account page template","Account / My account onepager","Page template / Account"],"n":["ec-ft-account-shell","page:user-account"],"d":"","o":""},
+{"a":"Cart","t":"Cart validation messages","s":"nx","f":[],"n":["ec-ft-cart-validation-banner","ec-ft-cart-validation-info","ec-ft-cart-validation-status","ec-ft-cart-conditions-popover","ec-ft-condition-value"],"d":"ADR-243 cart validation","o":"Drawn on the Figma cart screens, but not as a component"},
+{"a":"Checkout","t":"Checkout steps and buttons","s":"nx","f":[],"n":["ec-ui-checkout-stepper","ec-ui-checkout-actions"],"d":"","o":"The Checkout page in Figma is empty"},
+{"a":"Checkout","t":"Payment retry and order on hold","s":"nx","f":[],"n":["ec-ft-payment-retry","ec-ft-checkout-on-hold-page"],"d":"","o":""},
+{"a":"Checkout","t":"Shipping date countdown","s":"nx","f":[],"n":["sl-ft-ship-date-countdown"],"d":"","o":""},
+{"a":"Product","t":"Price explainer","s":"nx","f":[],"n":["ec-ui-price-explainer","ec-ui-price-layers","ec-ui-price-checks"],"d":"ADR-379 price explainer","o":""},
+{"a":"Product","t":"Configurable product (BOM)","s":"nx","f":[],"n":["ec-ui-product-bom-config"],"d":"","o":""},
+{"a":"Product","t":"Product data tabs and tables","s":"nx","f":[],"n":["ec-ui-nested-tabs","ec-ui-product-attributes-table","ec-ui-product-statistics-table","sl-ui-sales-history-bp"],"d":"","o":""},
+{"a":"Account","t":"Packaging account","s":"nx","f":[],"n":["ec-ft-pack-type-account-page","ec-ft-pack-type-movement-history","ec-ft-pack-type-movement-tag"],"d":"","o":""},
+{"a":"Account","t":"Notifications","s":"nx","f":[],"n":["ec-ft-notifications-page","ec-ft-notification-settings","sl-ft-notice-bell","sl-ft-notice-panel"],"d":"","o":""},
+{"a":"Content","t":"Promo pop-up, news and announcement bar","s":"nx","f":[],"n":["sl-ft-promo-popup","sl-ft-promo-news-list","sl-ft-promo-announcement-bar"],"d":"","o":""},
+{"a":"Content","t":"Content cards and lists","s":"nx","f":[],"n":["sl-ft-content-card-excerpt","sl-ft-content-card-extend","sl-ft-content-card-row","sl-ft-content-card-simple","sl-ft-content-list","sl-ft-read-more-link","sl-ft-cta","sl-ft-related-component","sl-ft-changelog-item-container"],"d":"","o":""},
+{"a":"Content","t":"Page building blocks","s":"nx","f":[],"n":["ec-ft-zone-children-cards","ec-ft-zone-content-accordion","ec-ft-zone-elements","ec-ft-zone-featured-image","ec-ft-zone-markdown-content"],"d":"","o":""},
+{"a":"Content","t":"Share buttons and brand icons","s":"nx","f":[],"n":["sl-ui-share-buttons","sl-ui-brand-icon"],"d":"","o":""},
+{"a":"Other","t":"Cookie consent","s":"nx","f":[],"n":["sl-ft-consent-banner","sl-ft-consent-preferences","sl-ft-consent-reopen"],"d":"","o":""},
+{"a":"Other","t":"Chat","s":"nx","f":[],"n":["sl-ui-chat-panel"],"d":"","o":""},
+{"a":"Other","t":"Forms built from data","s":"nx","f":[],"n":["sl-ft-web-form","sl-ft-web-form-field","sl-ft-web-form-section"],"d":"ADR-324 reactive web form","o":""},
+{"a":"Other","t":"Error and session pages","s":"nx","f":[],"n":["ec-ft-error-page","ec-ft-session-fallback","sl-ft-error-boundary"],"d":"","o":"Drawn as Figma screens, but not as a component"},
+{"a":"Other","t":"Edit cart and text prompt dialogs","s":"nx","f":[],"n":["sl-ft-edit-cart-modal","sl-ui-text-prompt-modal"],"d":"","o":""},
+{"a":"Other","t":"Theme switch","s":"nx","f":[],"n":["sl-ui-theme-selector"],"d":"","o":"Figma is light mode only"}];
+const W={both:'Both sides',figma:'Only in Figma',nx:'Only in Nx'},XL=['Topic','Where','Figma','Bridge in Nx','Nx code'];
+$('xa').insertAdjacentHTML('beforeend',[...new Set(X.map(r=>r.a))].map(k=>`<option>${e(k)}</option>`).join(''));
+const xd=()=>{const q=$('xq').value.trim().toLowerCase(),s=$('xs').value,a=$('xa').value;
+const x=X.filter(r=>(!s||r.s===s)&&(!a||r.a===a)&&(!q||[r.a,r.t,r.d,r.o,...r.f,...r.n].join(' ').toLowerCase().includes(q)));
+$('x').tBodies[0].innerHTML=x.map(r=>'<tr>'+[`<b>${e(r.t)}</b><br><span class="soft">${r.a}</span>`,`<span class="tag ${r.s}">${W[r.s]}</span>`,r.f.length?r.f.map(e).join(', '):'<span class="soft">None found</span>',(r.d?e(r.d):'<span class="no">None</span>')+(r.o?`<br><span class="soft">${e(r.o)}</span>`:''),r.n.length?r.n.map(n=>n.startsWith('page:')?`<code>${e(n.slice(5))}</code> page`:`<code>${e(n)}</code>`).join('<br>'):'<span class="soft">None found</span>'].map((d,i)=>`<td data-l="${XL[i]}">${d}</td>`).join('')+'</tr>').join('');
+$('xc').textContent=x.length?`${x.length} of ${X.length} topics shown.`:'Nothing matches. Try a shorter word or clear the filters.'};
+for(const i of['xq','xs','xa'])$(i).addEventListener('input',xd);xd();
+
+for(const b of $('qn').querySelectorAll('button'))b.addEventListener('click',()=>{$('qv').textContent=Math.min(99,Math.max(1,+$('qv').textContent+ +b.dataset.d))});
+const T=document.querySelectorAll('.tg');for(const b of T)b.addEventListener('click',()=>{for(const x of T)x.setAttribute('aria-pressed',x===b);$('qn').style.setProperty('--q',b.dataset.c);$('qm').textContent=`inputnumber.button.color is ${b.dataset.c}. `+(b.dataset.c==='#25252e'?'The signs are clear, and match Figma.':'The signs are hard to see.')});
+
+const w=h=>`<span class="sw" style="background:${h}"></span><code>${h}</code>`;
+const V=[
+['Primary color',w('#5260ff'),w('#f58220'),'primary/color','Brand choice. Figma also stores this blue under three names.'],
+['Main text',w('#25252e'),w('#4b566b'),'text/color','Figma is darker'],
+['Muted text',w('#757575'),w('#9da8b7'),'text/muted/color','Use Figma: the code value is too faint'],
+['Border',w('#e0e0e0'),w('#dee3e7'),'content/border/color','Nearly the same'],
+['Success',w('#18a04c')+'<br>'+w('#14a44d')+'<br>'+w('#129445'),w('#22c55e'),'green/500','Merge the Figma greens first'],
+['Danger',w('#dc4c64'),w('#ef4444'),'red/500','MDB red against the PrimeNG default'],
+['Spacing 16px','<code>Spacing/lg 1rem</code>','<code>p-4</code>','spacing/4','Same value, different name. Figma counts 16px as 1rem.'],
+['Corner radius','4px is most common','6px','border/radius/md','Figma has no radius variables of its own'],
+['Font','Poppins','Poppins on the page, Open Sans in the theme','font/family','Correct the theme'],
+['Headings 1 to 6','40, 32, 28, 24, 20, 16','36, 30, 24, 20, 18, 16','text styles','Code sizes match the Tailwind scale'],
+['Breakpoints','576, 768, 992, 1280','Tailwind: 640, 768, 1024, 1280','Tailwind sm to xl','Figma still uses Bootstrap steps']];
+const VL=['Meaning','Figma today','Code today','Shared name','Note'];
+$('v').tBodies[0].innerHTML=V.map(r=>'<tr>'+r.map((d,i)=>`<td data-l="${VL[i]}">${i===0?`<b>${d}</b>`:i===3?`<code>${d}</code>`:d}</td>`).join('')+'</tr>').join('');
+
+const P=['Component library','Product catalog','Cart'],B=[['Colors',70,49,51],['Text',60,91,76],['Padding',47,5,0],['Gaps',47,18,3],['Corners',38,0,0]];
+$('bars').innerHTML=B.map(b=>`<div class="grp"><h3>${b[0]}</h3>${P.map((p,i)=>`<div class="bar${b[i+1]<20?' low':''}"><span>${p}</span><i style="--w:${b[i+1]}%"></i><b>${b[i+1]}%</b></div>`).join('')}</div>`).join('');
+
+const Q=[
+['route','Which way of working?','Shared names let both sides keep what they do well.',['Shared names, chosen values','Code leads','Figma leads'],0],
+['primary','What is Demoshop\'s primary color?','Only you can answer this. The code uses orange today.',['Orange #f58220','Blue #5260ff','Another color'],-1],
+['base','What is the base size?','Figma\'s spacing names already count 16px as 1rem. Choosing 16 means switching the PrimeNG preset to its 16px version. The PrimeOne kit starts at 14px, so test 16px on Button first.',['16px','14px'],0],
+['kit','Where do the PrimeNG components in Figma come from?','The preview is view-only. Buy the kit if Button, Input and Dialog fit your shops.',['Buy PrimeOne 4','Build our own small set'],0],
+['heads','Which heading sizes?','The code sizes are standard Tailwind steps.',['Code: 36, 30, 24, 20, 18, 16','Figma: 40, 32, 28, 24, 20, 16'],0],
+['bp','Which breakpoints?','PrimeNG layouts here are built with Tailwind.',['Tailwind: 640, 768, 1024, 1280','Bootstrap: 576, 768, 992, 1280'],0],
+['aqua','How should AquaSeed\'s theme relate to Demoshop?','Building on the seed means shared fixes reach both shops.',['Build on Demoshop, change only brand values','Keep it separate'],0]];
+const K='demoshop-alignment-decisions';let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch{}
+$('f').innerHTML=Q.map(q=>`<fieldset><legend>${e(q[1])}</legend><p>${e(q[2])}</p>${q[3].map((o,i)=>`<label class="o"><input type="radio" id="${q[0]}-${i}" name="${q[0]}" value="${i}"${String(S[q[0]])===String(i)?' checked':''}><span>${e(o)}${i===q[4]?' <span class="soft">(recommended)</span>':''}</span></label>`).join('')}</fieldset>`).join('');
+$('f').addEventListener('submit',v=>v.preventDefault());
+$('f').addEventListener('change',v=>{S[v.target.name]=v.target.value;try{localStorage.setItem(K,JSON.stringify(S))}catch{}});
+$('copy').addEventListener('click',async()=>{const t='Demoshop alignment decisions\n'+Q.map(q=>`- ${q[1]} ${S[q[0]]===undefined?'Not decided':q[3][S[q[0]]]}`).join('\n');
+try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it into the chat.'}catch{$('msg').textContent='Copying was blocked. Select this text instead: '+t}});
+}
+</script></body></html>
