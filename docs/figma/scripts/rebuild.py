@@ -1,5 +1,5 @@
 import re,shutil
-A='/Users/norbertbede/github/figma-plugin/docs/figma/alignment/index.html'
+A='/Users/norbertbede/github/figma-plugin-token-bridge/docs/figma/alignment/index.html'
 S='/private/tmp/claude-501/s/667685547078/scratchpad/'
 import os
 if not os.path.exists(S+'v5.html'): shutil.copy(A,S+'v5.html')
@@ -205,7 +205,7 @@ for rid in ['r-master','r-example','r-figma','r-kit','r-options','r-limits','r-m
 inside=re.sub(r'<p style="margin-top:16px">If a check fails.*?</p>','',inside)
 pl=re.sub(r'<p style="margin-top:18px"><b>Figma leads again</b>.*?</p>','',inn(plan))
 import json
-IC=json.load(open('/Users/norbertbede/github/figma-plugin/docs/figma/data/icons.json'))
+IC=json.load(open('/Users/norbertbede/github/figma-plugin-token-bridge/docs/figma/data/icons.json'))
 svg=lambda x:f'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{x}</svg>'
 tile=lambda q:f'<li>{svg(q["svg"])}<b>{q["name"]}</b><span>was {", ".join(q["mdb"])}</span><span>{q["uses"]:,} uses</span>'+('' if q['inCode'] else '<span class="fx">Not in code yet</span>')+'</li>'
 used=[q for q in IC['rows'] if q['uses']]

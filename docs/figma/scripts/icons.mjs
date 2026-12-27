@@ -13,7 +13,7 @@ for(const v of all){const u=use[v]??0;
   const r=rows.get(k)??{lucide:k,name:m?m[1]:k.replace(/([a-z])([A-Z0-9])/g,'$1-$2').toLowerCase(),inCode:!!m,uses:0,mdb:[],svg:node.map(([t,a])=>`<${t} ${Object.entries(a).filter(([k])=>k!=='key').map(([k,x])=>`${k}="${x}"`).join(' ')}/>`).join('')};r.uses+=u;r.mdb.push(v);rows.set(k,r)}
  else if(v in brands)brand.push({mdb:v,code:brands[v],uses:u});else none.push([v,u])}
 const list=[...rows.values()].sort((a,b)=>b.uses-a.uses);
-const D='/Users/norbertbede/github/figma-plugin/docs/figma/data/icons.json';
+const D='/Users/norbertbede/github/figma-plugin-token-bridge/docs/figma/data/icons.json';
 fs.writeFileSync(D,JSON.stringify({source:'Demoshop Figma, component Icon 2846:135309, read 2026-12-25; lucide 1.59.0 (ISC)',total:Object.values(use).reduce((a,b)=>a+b),rows:list,brand,none},null,1));
 console.log('variants',all.length,'notInAll',Object.keys(use).filter(k=>!all.includes(k)),'total',Object.values(use).reduce((a,b)=>a+b),'lucide',list.length,'inCode',list.filter(r=>r.inCode).length,'used&missing',list.filter(r=>!r.inCode&&r.uses).map(r=>r.name+':'+r.uses).join(' '));console.log('brand',brand.map(b=>b.mdb+b.uses).join(' '),'none',none.map(x=>x.join('')).join(' '));
 console.log('unused',list.filter(r=>!r.uses).map(r=>r.name).join(' '),'| lucide sum',list.reduce((a,r)=>a+r.uses,0));

@@ -1,7 +1,8 @@
 # Token Bridge for PrimeNG & Tailwind
 
 A Figma plugin that finds colors, spacing, corner radius and fonts that are not linked to a variable,
-recommends PrimeNG/Tailwind variables, and links the ones you approve. Light mode only.
+recommends PrimeNG/Tailwind variables, and links the ones you approve. It also replaces MDB components
+with their PrimeNG version, one approved step at a time. Light mode only.
 
 ## Load it in Figma
 
@@ -16,31 +17,31 @@ plugin ID then; add it to `manifest.json` as `"id"`.
 
 Try it on a copy of your file first.
 
-1. **Scan** the selection or the page. Check the base font size suggestion.
-2. **Standard set** creates missing variables. Existing ones with the same value are reused.
-3. Scan again, review the rows, and click **Apply**. Exact matches are ticked; anything that changes
-   the look, or needs a name, is not.
-4. **Replace** swaps the values on selected layers for a variable you choose.
-5. **Variables** lists names, duplicates and scopes to improve.
-
-0. **Start** checks the page and shows the next step.
-10. **External** finds components from other files, and ones whose component was deleted or that were detached.
+1. **Start** checks the page and shows the next step.
+2. **External** finds components from other files, and ones whose component was deleted or that were detached.
    Tick them and replace them with a component from this file, or create the missing one here. Texts, settings and size are
    checked on a copy first; a layer that would lose something is skipped. Detached instances are only connected
    when they still look the same. Links between screens that point at a detached instance have to be set again.
-11. **Duplicates** finds components of this file that may be duplicates, compares two of them variant by variant, and replaces the instances of one with the other.
+3. **Duplicates** finds components of this file that may be duplicates, compares two of them variant by variant, and replaces the instances of one with the other.
    You choose which one stays. Replace one, look at it, then do the rest. Instances inside other components are changed in the
    main component, after you tick it. A component marked OLD or kept in an "Archive" is always the one that goes, and IDEA is left out. The old component stays; archive it when no instances are left and no other file uses it.
-6. **Icons** finds MDB icons in the selection, page or whole file and suggests the Lucide icon the shop uses. Tick the ones you agree with and swap them.
+   For buttons, use this and not Figma's own swap: the plugin keeps the text, the icon and its side, and picks the matching variant.
+   To correct a button that is our Button already, choose our Button on both sides, select the button, then **Correct selected**.
+4. **Scan** the selection or the page. Check the base font size suggestion.
+5. **Standard set** creates missing variables. Existing ones with the same value are reused.
+6. Scan again, review the rows, and click **Apply**. Exact matches are ticked; anything that changes
+   the look, or needs a name, is not.
+7. **Replace** swaps the values on selected layers for a variable you choose.
+8. **Variables** lists names, duplicates and scopes to improve.
+9. **Icons** finds MDB icons in the selection, page or whole file and suggests the Lucide icon the shop uses. Tick the ones you agree with and swap them.
    The "Icon" component this file already has gets the Lucide drawing, after you tick it: size and name stay, and all its
    instances follow. Icons that come from a library are pointed at that component. The plugin never makes a new icon
    component for this; an icon that the file's "Icon" does not have is skipped, with the reason.
    For single uses, the size and color in the design stay.
-
-7. **Shadows** finds shadows and links the ones you approve to a shared style with the shop's values (`shadow/md`).
-8. **Build** draws a PrimeNG Button from the shop theme. Run it again to update. Data: `node scripts/make-button.mjs <path to clde-nx-monorepo>`.
-9. **MDB map** shows the PrimeNG part and shop component for each MDB component, and writes the ones you approve
-   into the component description. Your own text in a description stays. Nothing is swapped.
+10. **Shadows** finds shadows and links the ones you approve to a shared style with the shop's values (`shadow/md`).
+11. **Build** draws a PrimeNG Button from the shop theme. Its settings are PrimeNG's own, such as severity, size, icon and iconPos. Run it again to update. Data: `node scripts/make-button.mjs <path to clde-nx-monorepo>`.
+12. **MDB map** shows the PrimeNG part and shop component for each MDB component, and writes the ones you approve
+    into the component description. Your own text in a description stays. Nothing is swapped.
 
 One Undo in Figma reverts one apply.
 
