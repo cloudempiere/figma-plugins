@@ -1,0 +1,8 @@
+{
+  "name": "figma-file-audit",
+  "private": true,
+  "scripts": {
+    "test": "node test/plugin.test.js",
+    "check": "npm test"
+  }
+}
