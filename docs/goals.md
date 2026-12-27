@@ -56,4 +56,4 @@ File Audit  -->  Token Bridge  -->  Shop design in PrimeNG
 | Goal | Everyone finds out alone what is right and what to do next |
 | Reached when | The rules are agreed, and a new designer can say after five minutes what the problem is and what to do first |
 | Not part of it | A design system for other products |
-| Now | The site is online. 18 rules of the [guideline](/guideline/) are agreed, the others are a draft |
+| Now | The site is online. The [guideline](/guideline/) lists each component with its real names. The designer’s 18 answers are in it, and many values in Figma still have to be read |

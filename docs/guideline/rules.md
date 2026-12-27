@@ -1,12 +1,14 @@
 # Shop design guideline
 
 <!-- Made by scripts/make-guideline.mjs from docs/public/guideline-live.html. Change that page, not this file. -->
-The rules of the [guideline](./) as a list.
+The [guideline](./) as text: first each component with its real names, then the rules for every component.
 
-- Rules and token names are shared by all shops. Each app's theme sets its own values.
-- Values: `libs/shared/ui/theme/src/primeng-preset.ts` in the Nx repo. Never copy a value into a template.
-- Only `agreed` rules may block a change. The shop does not follow them everywhere yet, so they count for new and changed views. All others give a comment at most. `in theme` means the code already works this way.
-- A review finding names the rule, for example "breaks COLOR-2".
+- Token names are shared by all shops. Each app's theme sets its own values, in `libs/shared/ui/theme/src/primeng-preset.ts` of the Nx repo. Never copy a value into a template.
+- Only what is agreed may block a change. The shop does not follow it everywhere yet, so it counts for new and changed views. All else gives a comment at most.
+- **Figma is the master.** Where the designer's answer and Figma differ, the value in Figma counts.
+- "Check Figma first" means nobody has read that value in Figma yet. Do not change the shop before that. **Decide** means an open question.
+- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026.
+- A review finding names the component and the detail, for example "Product card, main price: semibold".
 
 | App | Theme | text-base | Dark mode |
 |---|---|---|---|
@@ -14,70 +16,218 @@ The rules of the [guideline](./) as a list.
 | AquaSeed | `AquaSeedPreset` | 14 px | no |
 | TripsyShop | `TripsyShopPreset` | 16 px | yes |
 
-| ID | Rule | In code | Status |
+## Components
+
+### Order summary
+
+- Figma: Order summary card / B2C
+- Code: `ec-ui-checkout-sales-summary`
+- File: `libs/ecommerce/checkout/ui/src/lib/components/checkout-sales-summary`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Edge | Shadow 0 6 12, black 7%. No line | Shadow only, no line | The same | Fits |
+| Corners | 8 px | One size per shop for all large boxes | 12 px | **Change the shop**: 8 px |
+| Space inside | 24 px, also on the one phone screen we checked | 24 px, and 16 px on a phone | 24 px everywhere | Fits |
+| Title | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+| Final total | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+| Dividing lines | Not read | 1 px | 1 px | Check Figma first |
+
+### Delivery and payment choice
+
+- Figma: Selection card /card
+- Code: `ec-ui-checkout-delivery-options, ec-ui-tender-type-selector`
+- File: `libs/ecommerce/checkout/ui/src/lib/components`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Selected | 2 px, main blue | 2 px line in the main color | 2 px, main color | Fits |
+| Not selected | 2 px, grey | No answer yet | 2 px, grey | Fits |
+| Corners | 8 px | No answer yet | 12 px | **Change the shop**: 8 px |
+| Space inside | 16 px | 16 px | 16 px | Fits |
+| Space between the cards | 8 px | No answer yet | 8 px for delivery | Fits |
+
+### Checkout steps
+
+- Figma: Form / checkout
+- Code: `checkout.page.html`
+- File: `libs/ecommerce/checkout/feature/src/lib/pages/checkout-page`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Boxes | One white form, 550 px wide | Each step has its own box | Steps are divided by a line | Check Figma first: The parts inside the form |
+| Space inside | Not read | 24 px, and 16 px on a phone | 16 to 18 px | Check Figma first: Expected: p-4 md:p-6 |
+| Space between boxes | About 20 px, measured on a picture | 16 px | 16 px | Check Figma first: The exact space |
+| Titles | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+
+### Product card
+
+- Figma: Product card for catalog
+- Code: `ec-ui-product-card`
+- File: `libs/ecommerce/catalog/ui/src/lib/components/product-card`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Edge | No line and no shadow | Shadow only, no line | A light 1 px line, no shadow | **Change the shop**: Remove the line |
+| Mouse over | The style “Card shadow” | A shadow, and it moves up 2 px | A shadow, it does not move | **Change the shop**: hover:-translate-y-0.5 |
+| Corners | 0 on the outer frame | One size per shop for all large boxes | 12 px | Check Figma first: The parts inside the card |
+| Space inside | Not read | 16 px | 16 px | Check Figma first |
+| Main price | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+| Order of image, name, price, stock and button | Not compared | No answer yet |  | Check Figma first: Compare with the shop |
+
+### Cart list and small cart
+
+- Figma: not matched yet
+- Code: `ec-ui-cart-items-panel, ec-ui-mini-cart`
+- File: `libs/ecommerce/cart/ui/src/lib/components`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Dividing lines | 2 px, light grey, measured on a picture | 1 px | 2 px, light grey | Fits |
+| Prices | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+| Corners of the notice | Not read | 6 px | 8 px | Check Figma first: Expected: --p-border-radius-md |
+| Corners of the icon buttons | Not read | 6 px | 4 px | Check Figma first: Expected: --p-border-radius-md |
+| Button text | Capitals in the old MDB buttons | No forced capitals | Forced capitals on the cart page and in the small cart | **Decide**: See “Capital letters” |
+
+### Search panel
+
+- Figma: not matched yet
+- Code: `ec-ft-catalog-search-bar`
+- File: `libs/ecommerce/feature/src/lib/components/catalog-search-bar`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Dividing lines | Not read | 1 px | 2 px | Check Figma first: Expected: border-b, border-t |
+| “Show all” | Capitals, says a note in the code | No forced capitals | Forced capitals | **Decide**: See “Capital letters” |
+| Shadow | Not read | The same as dialogs or dropdowns | Its own shadow | Check Figma first: Expected: Use one of the two |
+
+### Page header and menu
+
+- Figma: not matched yet
+- Code: `ec-ft-ecommerce-header, ec-ft-navbar, sl-ft-megamenu-host`
+- File: `libs/ecommerce/feature/src/lib/components, libs/shared/feature-navigation`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Shadow of the header | Not read | Only after scrolling | Always | Check Figma first |
+| Shadow of the menu panels | Not read | The same as dropdowns | Its own shadow | Check Figma first: Expected: Use the dropdown shadow |
+
+### Dropdowns and dialogs
+
+- Figma: not matched yet
+- Code: `PrimeNG: p-select, p-popover, p-dialog`
+- File: `libs/shared/ui/theme/src/primeng-preset.ts`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Shadow | About 20 shadow styles, not compared | Two strengths: one for dropdowns, one for dialogs | At least three | Check Figma first: Which ones Figma uses here |
+| Space inside a dialog | Not read | 24 px, and 16 px on a phone | 20 px | Check Figma first: Expected: In the theme |
+| Title of a dialog | Not read | Semibold | Semibold | Check Figma first |
+
+### Brand and document cards
+
+- Figma: not matched yet
+- Code: `sl-ui-logo-card, sl-ui-document-gallery`
+- File: `libs/shared/ui/logo-card, libs/shared/ui/document-gallery`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Mouse over | Not read | A stronger shadow, and it moves up 2 px | The same | Check Figma first |
+| Corners | Not read | One size per shop for all large boxes | 16 px for brands, 12 px for documents | Check Figma first: Expected: --p-card-border-radius |
+
+### Account boxes
+
+- Figma: not matched yet
+- Code: `.tw-card`
+- File: `libs/shared/ui/theme/src/utilities.css`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Edge | Not read | Shadow only, no line | A line, and 10 boxes also have a shadow | Check Figma first: Expected: Remove the line in .tw-card |
+| Space between boxes, order detail | Not read | 16 px, and 48 px between sections | 16 and 48 px | Check Figma first |
+
+### Sales unit tiles
+
+- Figma: not matched yet
+- Code: `ec-ui-su-tiles`
+- File: `libs/ecommerce/catalog/ui-deferred/src/lib/components/sales-unit/templates`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Selected | Not read | 2 px line in the main color | 1 px | Check Figma first: Expected: border-2 border-primary |
+
+### Product page
+
+- Figma: not matched yet
+- Code: `ec-ui-product-detail`
+- File: `libs/ecommerce/catalog/ui-deferred/src/lib/components/product-detail`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Main price | Not read | Semibold | Semibold | Check Figma first |
+
+### Product filter
+
+- Figma: not matched yet
+- Code: `ec-ft-filter-modal, product-filter, filter-list-horizontal`
+- File: `libs/ecommerce/catalog`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Titles | Not read | Semibold, no forced capitals | Semibold, forced capitals | Check Figma first: Expected: Remove the class uppercase |
+
+### Buttons, fields and messages
+
+- Figma: Button
+- Code: `PrimeNG: p-button, pInputText, p-message`
+- File: `libs/shared/ui/theme/src/primeng-preset.ts`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+| Corners | Not compared | 6 px | 6 px | Check Figma first |
+| Button text | Capitals in the old MDB buttons | First letter only | First letter only, except where “uppercase” is set | **Decide**: See “Capital letters” |
+
+## Rules for every component
+
+| About | Rule | In code | Status |
 |---|---|---|---|
-| BOX-1 | A box stands out from the page by a shadow only, without a line | No border on the box | agreed |
-| BOX-2 | Each shop picks one corner size for all its large boxes | --p-card-border-radius | agreed |
-| BOX-3 | Buttons, fields, messages and other small parts have 6 px corners | --p-border-radius-md. Not rounded-md, which is 8 px | agreed |
-| BOX-4 | Each checkout step has its own box |  | agreed |
-| LINE-1 | Each shop decides the grey of its dividing lines | --p-content-border-color in the theme | agreed |
-| LINE-2 | A dividing line is always 1 px | border-b, not border-b-2 | agreed |
-| LINE-3 | A selected choice, such as delivery or payment, has a 2 px line in the main color | border-2 border-primary | agreed |
-| LINE-4 | Lines are easy to see in every shop. TripsyShop gets darker ones | --p-content-border-color in the TripsyShop theme | agreed |
-| SHADOW-1 | With the mouse over it, a box you can click gets a shadow and moves up a little | hover:-translate-y-0.5, which is 2 px | agreed |
-| SHADOW-2 | Things that float have two shadow strengths: dropdowns and dialogs |  | agreed |
-| SHADOW-3 | The page header has a shadow only after scrolling |  | agreed |
-| PAD-1 | The space between the edge of a box and its content is 16 px in small boxes and 24 px in large ones | p-4 and p-6 | agreed |
-| PAD-2 | Large boxes have 16 px inside on a phone, and 24 px from tablet up | p-4 md:p-6 | agreed |
-| PAD-3 | There are 16 px between boxes, and 48 px between page sections | gap-4 and gap-12 | agreed |
-| PAD-4 | AquaSeed stays more compact than the other shops, on purpose | The same classes. p-4 is 14 px there, p-6 is 21 px | agreed |
-| WEIGHT-1 | The title of a box is semibold. For TripsyShop see WEIGHT-3 | font-semibold | agreed |
-| WEIGHT-2 | The main price and the final total are semibold | font-semibold | agreed |
-| WEIGHT-3 | In TripsyShop, titles are medium and buttons bold, because its font has no semibold |  | agreed |
-| COLOR-1 | The main color is always “primary”. Each app’s theme sets it | bg-primary, --p-primary-color | in theme |
-| COLOR-2 | Use theme names only. No Tailwind colors, no typed-in values | Don’t: text-red-500, bg-[#F8F3E9]. Do: text-danger, text-success. In Demoshop and TripsyShop these still need to be connected to the theme | suggested |
-| COLOR-3 | Text contrast at least 4.5; large text and icons at least 3 | Fix in the theme, not in a template | suggested |
-| COLOR-4 | Red is only for errors and deleting | severity="danger" | suggested |
-| COLOR-5 | Every view works in light and dark, if the app has dark mode | .app-dark; bg-surface-0, text-color | in theme |
-| TEXT-1 | The font comes from the app. Never set it in a component | Theme and styles.css of the app | suggested |
-| TEXT-2 | Sizes by class. text-xs is the smallest | No text-[10px] or text-[11px] | suggested |
-| TEXT-3 | Which heading size is used where | text-xl to text-4xl | **open** |
-| SPACE-1 | Spacing steps 1, 2, 3, 4, 6, 8 and 12 | p-4, gap-6; no p-[13px] | suggested |
-| SPACE-3 | Corners of images |  | **open** |
-| SPACE-4 | Page width comes from the theme | Demoshop: --p-layout-container-max-width | **open** |
-| COMP-1 | Use the PrimeNG part if there is one. No new MDB | p-button, p-select, p-message | suggested |
-| COMP-2 | Icons are Lucide | @clde/shared/ui/lucide-icon | in theme |
-| COMP-3 | Style PrimeNG with tokens first, then Tailwind classes. No custom CSS on it | Theme, then the pt option | suggested |
-| BUTTON-1 | One filled button per area | variant="outlined" or "text" for the others | suggested |
-| BUTTON-2 | Three button sizes | size="small", none, size="large" | in theme |
-| FORM-1 | Where the label, help and error text go | p-floatlabel is common today | **open** |
-| CARD-1 | Product card: order of image, name, price, stock and button |  | **open** |
-| STATE-1 | Lists and forms have a loading, empty and error state | p-skeleton, p-message | suggested |
-| STATE-2 | Error messages follow the error guide | ERROR_HANDLING_UX_GUIDE.md | in theme |
-| FOCUS-1 | Keyboard focus is always visible | --p-focus-ring-color | suggested |
-| TOUCH-1 | Touch targets at least 44 px on a phone | Check small buttons | suggested |
-| MOBILE-1 | What changes on phone, tablet and desktop | sm, md, lg, xl | **open** |
-| SHOP-1 | An app changes token values, font and logo. Names, components and rules stay | One theme per app in primeng-preset.ts | suggested |
-
-## Agreed, but not everywhere in the shop yet
-
-| ID | In the shop on 26 December 2026 |
-|---|---|
-| BOX-1 | Product cards have a line, the order summary only a shadow, and 10 account boxes have both |
-| BOX-2 | Product cards, order summary and dialogs 12 px, header panels 8 px, brand cards 16 px |
-| BOX-3 | Buttons, fields and messages 6 px, cart icon buttons 4 px, the cart notice 8 px |
-| BOX-4 | Steps are divided by a line |
-| LINE-1 | Three greys: 51 uses of the normal one, 16 lighter, 11 darker |
-| LINE-2 | Eight are 2 px, in the search panel, small cart and cart list |
-| LINE-3 | Delivery and payment 2 px, sales unit tiles 1 px |
-| LINE-4 | TripsyShop uses #F3F5F9, which is almost invisible on white |
-| SHADOW-1 | Product cards get a shadow. Brand and document cards also move up 2 px |
-| SHADOW-2 | At least three: header panels, small popups, and search results with dialogs |
-| SHADOW-3 | Always the same shadow |
-| PAD-1 | Product cards 16 px, checkout steps 16 to 18, dialogs 20, order summary 24 |
-| PAD-2 | One box does this. The order summary is always 24 |
-| PAD-3 | Checkout boxes are 16 px apart. Order detail uses 16 and 48 px |
-| PAD-4 | Already so |
-| WEIGHT-1 | Checkout and order summary titles are medium, filter and dialog titles semibold |
-| WEIGHT-2 | Medium on product cards and in the cart, semibold on the product page, one total bold |
-| WEIGHT-3 | The theme asks for semibold on buttons. Browsers then usually show bold |
+| Figma is the master | If Figma shows another value than a rule here, Figma counts. If Figma shows nothing, the rule counts | The value goes into the theme of the app, not into a template | agreed |
+| Corners of large boxes | Each shop picks one size for all its large boxes | --p-card-border-radius | agreed |
+| Corners of small parts | Buttons, fields, messages and other small parts have 6 px | --p-border-radius-md. Not rounded-md, which is 8 px | agreed |
+| Edge of a box | A box stands out by a shadow only, without a line | No border on the box | agreed |
+| Mouse over a box | A box you can click gets a shadow and moves up 2 px | hover:-translate-y-0.5 | agreed |
+| Shadows of floating parts | Two strengths: dropdowns and dialogs |  | agreed |
+| Space inside a box | 16 px in small boxes, 24 px in large ones. Large boxes have 16 px on a phone, except where Figma shows 24, as in the order summary | p-4, and p-4 md:p-6 | agreed |
+| Space between boxes | 16 px between boxes, 48 px between page sections | gap-4 and gap-12 | agreed |
+| Dividing lines | 1 px, except where Figma shows 2, as in the cart list. Each shop decides its grey, and the line must be easy to see | border-b, --p-content-border-color in the theme | agreed |
+| Selected choice | A 2 px line in the main color | border-2 border-primary | agreed |
+| Titles and prices | The title of a box, the main price and the final total are semibold | font-semibold | agreed |
+| AquaSeed is more compact | All its spacing is about 12% smaller, on purpose | The same classes: p-4 is 14 px there, p-6 is 21 px | agreed |
+| TripsyShop: font weights | Titles are medium and buttons bold, because its font has no semibold |  | agreed |
+| TripsyShop: darker lines | Its lines are almost invisible today (#F3F5F9) | --p-content-border-color in its theme | agreed |
+| Capital letters | Only the first letter is a capital, in buttons, links, titles, labels and messages: “Add to cart”. Names and short forms stay as they are: PrimeNG, VAT, PDF | For buttons, base.css of the theme already says so | suggested |
+| No forced capitals | The text itself is written correctly in the translation files | No uppercase, no capitalize | suggested |
+| Capitals in small captions and promo banners | May these stay in capitals? | e-wallet balance, stock by source, price checks, promo-banner, promo-grid, promo-slide | **open** |
+| Main color | Always “primary”. Each app’s theme sets it | bg-primary, --p-primary-color | in theme |
+| Color names | Use theme names only. No Tailwind colors, no typed-in values | Don’t: text-red-500, bg-[#F8F3E9]. Do: text-danger, text-success. In Demoshop and TripsyShop these still need to be connected to the theme | suggested |
+| Text contrast | At least 4.5; large text and icons at least 3 | Fix in the theme, not in a template | suggested |
+| Red | Only for errors and deleting | severity="danger" | suggested |
+| Dark mode | Every view works in light and dark, if the app has dark mode | .app-dark; bg-surface-0, text-color | in theme |
+| Font | Comes from the app. Never set it in a component | Theme and styles.css of the app | suggested |
+| Text sizes | By class. text-xs is the smallest | No text-[10px] or text-[11px] | suggested |
+| Heading sizes | Which size is used where | text-xl to text-4xl | **open** |
+| Spacing steps | 1, 2, 3, 4, 6, 8 and 12 | p-4, gap-6; no p-[13px] | suggested |
+| Corners of images |  |  | **open** |
+| Page width | Comes from the theme | Demoshop: --p-layout-container-max-width | **open** |
+| PrimeNG first | Use the PrimeNG part if there is one. No new MDB | p-button, p-select, p-message | suggested |
+| Styling PrimeNG | Tokens first, then Tailwind classes. No custom CSS on it | Theme, then the pt option | suggested |
+| Icons | Lucide | @clde/shared/ui/lucide-icon | in theme |
+| Filled buttons | One per area | variant="outlined" or "text" for the others | suggested |
+| Button sizes | Three | size="small", none, size="large" | in theme |
+| Form layout | Where the label, help and error text go | p-floatlabel is common today | **open** |
+| Loading, empty and error | Lists and forms have all three | p-skeleton, p-message | suggested |
+| Error messages | Follow the error guide | ERROR_HANDLING_UX_GUIDE.md | in theme |
+| Keyboard focus | Always visible | --p-focus-ring-color | suggested |
+| Touch targets | At least 44 px on a phone | Check small buttons | suggested |
+| Phone, tablet and desktop | What changes on each | sm, md, lg, xl | **open** |
+| What an app may change | Token values, font and logo. Names, components and rules stay | One theme per app in primeng-preset.ts | suggested |

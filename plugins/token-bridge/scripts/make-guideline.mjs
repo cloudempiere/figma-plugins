@@ -27,30 +27,41 @@ console.log(`${used.length} tokens for ${data.length} apps`);
 // The same rules as a text file, for Claude and for reviews in the code. Do not edit that file by hand.
 const list = name => new Function(`return ${new RegExp(`const ${name}=(\\[[\\s\\S]*?\\]);\\n`).exec(html)[1]}`)();
 const cellOf = s => s.replace(/\|/g, '\\|');
-const status = { open: '**open**' };
+const components = list('C'), rules = list('G');
+const NEXT = { ok: 'Fits', change: '**Change the shop**', decide: '**Decide**', check: 'Check Figma first' };
 const md = `# Shop design guideline
 
 <!-- Made by scripts/make-guideline.mjs from docs/public/guideline-live.html. Change that page, not this file. -->
-The rules of the [guideline](./) as a list.
+The [guideline](./) as text: first each component with its real names, then the rules for every component.
 
-- Rules and token names are shared by all shops. Each app's theme sets its own values.
-- Values: \`libs/shared/ui/theme/src/primeng-preset.ts\` in the Nx repo. Never copy a value into a template.
-- Only \`agreed\` rules may block a change. The shop does not follow them everywhere yet, so they count for new and changed views. All others give a comment at most. \`in theme\` means the code already works this way.
-- A review finding names the rule, for example "breaks COLOR-2".
+- Token names are shared by all shops. Each app's theme sets its own values, in \`libs/shared/ui/theme/src/primeng-preset.ts\` of the Nx repo. Never copy a value into a template.
+- Only what is agreed may block a change. The shop does not follow it everywhere yet, so it counts for new and changed views. All else gives a comment at most.
+- **Figma is the master.** Where the designer's answer and Figma differ, the value in Figma counts.
+- "Check Figma first" means nobody has read that value in Figma yet. Do not change the shop before that. **Decide** means an open question.
+- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026.
+- A review finding names the component and the detail, for example "Product card, main price: semibold".
 
 | App | Theme | text-base | Dark mode |
 |---|---|---|---|
 ${APPS.map(a => `| ${a.name} | \`${a.preset}\` | ${a.root} px | ${a.dark ? 'yes' : 'no'} |`).join('\n')}
 
-| ID | Rule | In code | Status |
+## Components
+${components.map(([name, figma, , nx, file, lines]) => `
+### ${name}
+
+- Figma: ${figma || 'not matched yet'}
+- Code: \`${nx}\`
+- File: \`${file}\`
+
+| Detail | In Figma | Designer's answer | In the shop | Next |
+|---|---|---|---|---|
+${lines.map(([d, a, f, s, st, todo]) => `| ${[d, f, a, s, NEXT[st] + (todo ? `: ${todo}` : '')].map(cellOf).join(' | ')} |`).join('\n')}
+`).join('')}
+## Rules for every component
+
+| About | Rule | In code | Status |
 |---|---|---|---|
-${[...list('D').map(([a, b, c]) => [a, b, c, 'agreed']), ...list('R')].map(([a, b, c, d]) => `| ${a} | ${cellOf(b)} | ${cellOf(c)} | ${status[d] ?? d} |`).join('\n')}
-
-## Agreed, but not everywhere in the shop yet
-
-| ID | In the shop on 26 December 2026 |
-|---|---|
-${list('D').map(([id, , , today]) => `| ${id} | ${cellOf(today)} |`).join('\n')}
+${rules.map(([a, b, c, d]) => `| ${a} | ${cellOf(b)} | ${cellOf(c)} | ${d === 'open' ? '**open**' : d} |`).join('\n')}
 `;
 writeFileSync('../../docs/guideline/rules.md', md);
-console.log(`${list('D').length} agreed rules, ${list('R').length} others`);
+console.log(`${components.length} components, ${rules.length} rules`);
