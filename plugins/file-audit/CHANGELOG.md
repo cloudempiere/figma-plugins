@@ -14,8 +14,15 @@ The version is shown in the plugin's window title.
 | Guide for spacing: confirm one scale, such as 4, 8, 12, 16, 24 | Uneven spacing is only listed today. There is no rule to check it against. |
 | Settle the rules under "Not decided yet" with a designer | Six shop rules are still open, such as heading sizes and the order in a product card. Until then the plugin can't ask about them. |
 | Compare several Figma files | This was the first question: which components exist twice across projects? |
+| Find repeated blocks: the same plain layers in several places, never made into a component. Start with exact copies on one page | The file has many repeats, and neither plugin finds these. A person decides, because equal blocks can have different purposes. Making the component stays a manual step. |
+| One page about the quantity input: its states in Figma and in code, such as a disabled plus and minus | The designer wants complete components. This one is small and shows how to do the next ones. |
+| Check what makes the file slow, such as large images and hidden colours | The designer asked for it. The plugin doesn't check it yet. |
 
 Before any of this, a designer should take Cart through version 22 without help from anyone. What they get stuck on comes first.
+
+Two things to check in that test:
+- **Clicks that did nothing.** A designer reported them on a component page. Version 20 fixed two causes, but nobody has confirmed that these were the ones.
+- **White backgrounds on the "About us" page.** A saved rule would turn four of them into an almost invisible black. Since version 21 the plugin warns about it. Choose the right colour in step 2, Rules.
 
 ## Version 22 (26 December 2026): the same words in both plugins
 
