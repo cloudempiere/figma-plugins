@@ -33,6 +33,7 @@ export default defineConfig({
         { text: 'MDB to PrimeNG: the list', link: '/components/' },
         { text: 'Button', link: '/components/button' },
         { text: 'Icons', link: '/components/icons' },
+        { text: 'The PrimeNG kit for Figma', link: '/components/kit' },
         { text: 'The shop’s own parts', link: '/components/shop' },
       ] },
       { text: 'Design guideline', items: [

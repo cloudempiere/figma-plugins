@@ -15,7 +15,7 @@ The text stays, the look becomes that of the shop, and the settings become the w
 
 | I am | Read first | Then |
 |---|---|---|
-| A designer | [The process](/process) | [The questions in the guideline](/guideline/), [what to fix first in Figma](/guideline/figma-file), and [which plugin for what](/plugins/) |
+| A designer | [How this helps you](/process#for-the-designer-this-is-here-to-help-you) | [The questions in the guideline](/guideline/), [what to fix first in Figma](/guideline/figma-file), and [which plugin for what](/plugins/) |
 | A coder | [The process](/process) | [Your first task](/status#next), and [what replaces what](/components/) |
 | Planning the work | [Where we are](/status) | [The decisions](/adr/) |
 

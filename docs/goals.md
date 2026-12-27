@@ -23,7 +23,7 @@ File Audit  -->  Token Bridge  -->  Shop design in PrimeNG
 | Goal | A component has the same name, settings and values in Figma and in code |
 | Reached when | No current screen uses MDB, and a coder can write a component from its settings in Figma |
 | Not part of it | Changing the shop code, other than its theme. Dark mode |
-| Now | At the Button, the first component: [Where we are](/status) |
+| Now | Phase 1, decide: [Where we are](/status) |
 
 ## 2. Token Bridge
 

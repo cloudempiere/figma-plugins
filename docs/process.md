@@ -2,6 +2,26 @@
 
 One component at a time, on a copy of the Figma file first. This way of working is a proposal until the designer agrees.
 
+## For the designer: this is here to help you
+
+The shop moved from MDB to PrimeNG, and the design has to follow. By hand that means changing every button on every screen. **The plugins do the repeated work of that move. How the design looks stays your decision.**
+
+| You may wonder | The answer |
+|---|---|
+| Will it change my design without asking? | No. Token Bridge changes only what you ticked. File Audit changes nothing |
+| Will I lose my texts? | No. Texts stay as they are. What cannot be replaced safely is skipped, and you see why |
+| What if I do not like the result? | Go back to the version you saved before. We start on a copy, with one button |
+| Is File Audit judging my work? | No. It is a to-do list for an old file that many changes went through |
+| Do I have to learn code? | No. You see a few new names, explained in [Same thing, two words](/words) |
+| We have the PrimeNG kit. Why not just use it? | It has the right names but another look. [What it is good for](/components/kit) is decided together with you |
+| Can I say no? | Yes. This process is a proposal, and it starts only when you agree |
+
+What you get: the same button everywhere, a change made in one place, and fewer questions from the coder.
+
+It is not proven yet: replacing was only tried on single buttons in a copy. So **your first step is small:** replace one button in the copy and say what you think.
+
+## The six steps
+
 <Steps :steps="[
   { who: 'designer', title: 'Decide how it should look', text: 'Start with five questions about boxes, lines, corners, spacing and bold titles. Copy your answers and send them to the coder. Then say which rules you agree with, such as: red is only for errors and deleting.', link: './guideline/', linkText: 'Answer the first five questions' },
   { who: 'coder', title: 'Put the values in the shop theme', text: 'The theme is a file in the shop’s code with all its colors and sizes. Every shop has its own, with the same names.' },
