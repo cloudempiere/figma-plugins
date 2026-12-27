@@ -33,7 +33,7 @@ Both use the same words. The rules they share are in [one list](./plugins/contra
 |---|---|---|
 | MDB to PrimeNG mapping: parts, icons, the shop's own components | Done, except 28 parts that are only a suggestion | Components |
 | PrimeNG Button in Figma, from the shop theme | Works. Info, success, warn and contrast are not built yet | Components > Button |
-| Design guideline with rules | 18 rules agreed, the others are a draft | Design guideline |
+| Design guideline by component | The designer’s 18 answers are in it, many values in Figma still have to be read | Design guideline |
 | Alignment page: plan, decisions, audit of the file | Partly out of date | Where we are, and the pages it covers |
 | First designer guide | Replaced | Archive |
 | Token Bridge guide: problem and process | Proposal, the designer has not agreed yet | Start |

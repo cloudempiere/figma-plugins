@@ -3,10 +3,14 @@ aside: false
 ---
 # Design guideline
 
-**18 rules are agreed:** the designer answered all questions about boxes, lines, corners, shadows, spacing and font weights. The other rules are still a draft. The names are the same for every shop, and each shop’s theme sets its own values.
+**Look up a component by its real name.** Each one shows its name in Figma, its name and file in the code, and what Figma, the designer’s answer and the shop say.
 
-**Designer:** look at “What is still missing” on the page. Four small choices came out of your answers.
+**Figma is the master.** Where the designer’s answer and Figma differ, the value in Figma counts.
 
-The same rules as a list: [Rules](./rules).
+**Designer:** look at the lines marked “Decide”, and at “What is still missing”.
+
+**Developer:** look at the lines marked “Change the shop”. Lines marked “Check Figma first” wait until someone has read the value in Figma.
+
+The same as text: [Rules](./rules).
 
 <LivePage src="/guideline-live.html" title="Shop design guideline" />

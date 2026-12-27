@@ -34,8 +34,8 @@ Three rules:
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
 | Designer | Look at the [button colors that are still hard to read](/components/button#not-done-yet): make them darker, or keep them | Nothing |
-| Designer | Make the four small choices that came out of the answers: “What is still missing” in the [guideline](/guideline/) | Nothing |
-| Coder | Put the [agreed rules](/guideline/rules) into the shop: first what the theme can set, then screen by screen | The four choices, for shadows and TripsyShop’s lines |
+| Designer | Decide about capital letters, and make the four small choices: “What is still missing” in the [guideline](/guideline/) | Nothing |
+| Coder | Put the lines marked “Change the shop” from the [guideline](/guideline/rules) into the shop, and read the values marked “Check Figma first” | The four choices, for shadows and TripsyShop’s lines |
 | Coder | Update the Button in Token Bridge to the blue theme. Then a person checks it in the Figma copy, where it is still orange | Nothing |
 | Coder | Let the green “in stock” text in the shop use the theme’s green | Nothing |
 
@@ -53,7 +53,7 @@ Three rules:
 | Question | Answer | When |
 |---|---|---|
 | Demoshop’s main color | Blue `#5260ff`, and the other theme colors from Figma too. The code had become orange in January 2026, without a stated reason | 27 December 2026 |
-| Boxes, lines, corners, shadows, spacing and font weights | 18 [agreed rules](/guideline/rules). For example: a box has a shadow and no line, and each shop picks its own corners and line grey | 27 December 2026 |
+| Boxes, lines, corners, shadows, spacing and font weights | The designer’s 18 answers are in the [guideline](/guideline/rules), under each component. Where Figma shows another value, Figma counts | 27 December 2026 |
 
 ## What could go wrong
 
