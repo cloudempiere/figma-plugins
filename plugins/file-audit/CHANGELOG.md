@@ -18,18 +18,34 @@ The version is shown in the plugin's window title.
 | One page about the quantity input: its states in Figma and in code, such as a disabled plus and minus | The designer wants complete components. This one is small and shows how to do the next ones. |
 | Check what makes the file slow, such as large images and hidden colours | The designer asked for it. The plugin doesn't check it yet. |
 
-Before any of this, a designer should take Cart through version 22 without help from anyone. What they get stuck on comes first.
+Before any of this, a designer should take Cart through version 23 without help from anyone. What they get stuck on comes first.
 
 Two things to check in that test:
 - **Clicks that did nothing.** A designer reported them on a component page. Version 20 fixed two causes, but nobody has confirmed that these were the ones.
 - **White backgrounds on the "About us" page.** A saved rule would turn four of them into an almost invisible black. Since version 21 the plugin warns about it. Choose the right colour in step 2, Rules.
+
+## Version 23 (27 December 2026): the same rules in both plugins
+
+**Why:** File Audit and Token Bridge used the same words, but gave different answers. One button showed 90 colours "set by hand" that nobody can see.
+
+**Changed**
+- Invisible colours are no longer a problem.
+- Two colours are almost the same only if people can't see the difference side by side. White and `#FAFAFA` are, white and `#F5F5F5` are not.
+- A component is old if it has the label OLD or is kept in an Archive. The name alone doesn't decide any more.
+- When two variables fit equally well, the plugin suggests the name that code can use, such as `primary/500`. The variable used most still comes first.
+- The fix list tells the AI to ask before it changes a main component. It shows the name and how many instances follow, and needs a yes for each component.
+
+**New**
+- "Components with a name that says old", such as "Button (deprecated)". Add the label, or change the name.
+
+The first check after this update reads the whole file again, so it takes longer once.
 
 ## Version 22 (26 December 2026): the same words in both plugins
 
 **Why:** File Audit said "original" and "copy", Token Bridge used other words. A designer uses both, so they must say the same.
 
 **Changed**
-- Main component, instance, detached instance, external component, duplicate components. These are Figma's own words where it has one. Help explains them, and the full list is in `docs/contract.md`.
+- Main component, instance, detached instance, external component, duplicate components. These are Figma's own words where it has one. Help explains them, and the full list is in `docs/words.md`.
 - "Components nobody uses in this file" is now "Components without an instance in this file". Some can still be in use, so it says not to delete them from this list alone.
 
 ## Version 21 (26 December 2026): one list instead of 31 questions

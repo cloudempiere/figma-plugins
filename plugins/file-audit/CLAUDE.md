@@ -39,4 +39,5 @@ There is no build step and there are no dependencies.
 - The checklist is `AREAS` in `plugin/ui.html`. Its questions come from the shop design guideline of this repo (`docs/guideline/rules.md`). Don't change an `id`: answers are saved under it.
 - A status is a label in front of a name (`LABEL`, `statuses` in `code.js`, `STATUS` in `ui.html`). The plugin reads it and never writes it. IDEA and OLD are left out of the check.
 - The component check is `checkComponent` in `code.js`. Its keys are `c:<kind>:<component id>`, its scope is `component:<id>`. The steps for each kind are in `howTo` in `ui.html`.
-- Words for components (main component, instance, detached instance, external component) are agreed with Token Bridge and listed in `docs/contract.md`. Use the same ones.
+- Words for components (main component, instance, detached instance, external component) are agreed with Token Bridge and listed in `docs/words.md` of this repo. Use the same ones.
+- The rules shared with Token Bridge are in one block in `code.js` (`retired`, `seen`, `colorDistance`, `isCodeName`). The test compares them with `data/contract/rules.json`. Don't change them without the owner's yes.

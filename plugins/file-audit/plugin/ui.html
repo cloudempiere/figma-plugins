@@ -135,16 +135,16 @@ const AI_STEPS=['This list was made by File Audit, a Figma plugin. A person chos
  'color: link the paint at index "paint" of the layer’s "property" (fills or strokes) to the variable in "to". Keep the other paints, the opacity and the visibility.',
  'text: apply the text style in "to" to the whole layer. Load the fonts first. If a font is missing, skip the layer.',
  'Find the variable or style by id. If the id is not found, use the exact name. If that is not found or not unique, skip the fix.',
- 'If "changesEveryCopy" is true, the layer is part of a component, so every instance changes. Tell the person before you change it.',
+ 'If "changesEveryCopy" is true, the layer is inside a main component, so every instance changes. Before you change it, show the person the name and the number of instances in "mainComponent". Say that there can be more, inside other components and in other files. Change it only after they say yes to that component. One yes does not count for another component.',
  'If "looksDifferent" is true, the page will look different afterwards. Show the person those layers when you are done.',
  'Do not fix what is in "leftForPeople". Those need a decision.',
- 'Do not change variables, styles or components themselves. Do not add, delete, rename or move layers.',
+ 'Do not change variables or styles, or anything in a component that is not in "fixes". Do not add, delete, rename or move layers.',
  'If something unexpected happens, stop and tell the person.',
  'At the end, list what you changed and what you skipped, with the reason. Then ask the person to open File Audit in the same file you changed, choose this page and press Check the AI’s work.'];
 function fixGroups(findings,liveOf){const g=new Map();
  findings.forEach(f=>liveOf(f).forEach(i=>{const t=i.todo;if(!t)return;const k=[t.kind,t.prop,t.from,t.uses,t.to.id].join('|');
   if(!g.has(k))g.set(k,{key:k,kind:t.kind,property:t.prop||'textStyle',from:t.from,uses:t.uses,to:t.to,looksDifferent:t.from!=t.to.value,layers:[]});
-  const l={id:i.id,name:i.name};if(t.kind=='color')l.paint=t.paint;if(t.shared)l.changesEveryCopy=true;g.get(k).layers.push(l)}));
+  const l={id:i.id,name:i.name};if(t.kind=='color')l.paint=t.paint;if(t.shared){l.changesEveryCopy=true;l.mainComponent=t.shared}g.get(k).layers.push(l)}));
  return [...g.values()].sort((a,b)=>b.layers.length-a.layers.length)}
 let aiOff=new Set(),SNAP=null,pending=null;
 // The page is recorded first. The list is saved only when that worked.
@@ -197,7 +197,7 @@ function aiPanel(b){const all=fixGroups(R.findings,live),sum=l=>l.reduce((n,g)=>
  b.append(el('h2','','What the AI should do'),el('p','m','Untick what should stay as it is. This plugin never changes the design; the AI works outside it.'));
  const go=btn('',()=>askSave(all.filter(g=>!aiOff.has(g.key))),'main'),upd=()=>{const n=sum(all.filter(g=>!aiOff.has(g.key)));go.textContent='Copy fix list ('+n+')';go.disabled=!n};
  all.forEach(g=>{const l=el('label','opt'),c=el('input'),t=el('span','t'),n=g.layers.length,every=g.layers.filter(x=>x.changesEveryCopy).length;c.type='checkbox';c.checked=!aiOff.has(g.key);c.onchange=()=>{c.checked?aiOff.delete(g.key):aiOff.add(g.key);if(LIST){LIST=null;draw()}else upd()};
-  t.append(el('span','',g.from+' → '+g.to.name),el('span','m',[n+(n>1?' layers':' layer'),g.uses?'now '+g.uses:'',g.looksDifferent?'will look different':'looks the same',every?every+' inside a component, so every instance changes':''].filter(Boolean).join(', ')));
+  t.append(el('span','',g.from+' → '+g.to.name),el('span','m',[n+(n>1?' layers':' layer'),g.uses?'now '+g.uses:'',g.looksDifferent?'will look different':'looks the same',every?every+' inside a component, so every instance changes. The AI must ask you first':''].filter(Boolean).join(', ')));
   if(g.kind=='color'){const w=el('span','sw');w.style.background=g.to.value.split('/')[0];l.append(c,w,t)}else l.append(c,t);b.append(l)});
  upd();const e=el('div','end');if(LIST&&LIST.page==R.scope){const x=el('div','do');x.style.marginTop='14px';x.append(el('strong','','The list with '+LIST.n+(LIST.n>1?' changes':' change')+' is ready'),el('p','m','Paste it into your AI chat with Cmd+V or Ctrl+V. For a very long list, attach it as a file instead.'));e.append(btn('Copy again',copyList),btn('Save as a file',()=>{file(LIST.data,'figma-fix-list-'+clean(R.title).replace(/[^\p{L}\d]+/gu,'-')+'.json');$('note').textContent='Fix list saved.'}));e.style.marginTop='8px';x.append(e);b.append(x)}else{if(saved)go.className='';e.append(go);b.append(e)}const w=el('p','m','Check that you may share this with an AI: the list contains the names of your layers, and a text layer is often named after its text.');w.style.marginTop='8px';b.append(w,el('h2','','Then'));
  const how=el('ol','todo');['Make a copy of the Figma file.','Paste the list into the chat of an AI that can edit Figma, such as Claude, and add the link to the copy. Ask a developer if you don’t have one set up.','When it’s done, open File Audit in the copy, choose this page and go to step 4, Check.'].forEach(t=>how.append(el('li','',t)));b.append(how);
@@ -265,7 +265,7 @@ function setRules(m){send({type:'rule',rules:m})}
 function apart(a,b){const p=h=>{const [c,o]=h.slice(1).split('/');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).concat(o?parseFloat(o)/100:1)},x=p(a),y=p(b);return Math.max(...x.map((v,i)=>Math.abs(v-y[i])))}
 const farOff=(d,x)=>d.kind=='color'&&!!x&&!!x.h&&apart(d.h,x.h)>.15;
 // Obvious: one good match that looks the same or almost the same. Everything else needs a person to look.
-const obvious=d=>!d.rule&&d.sure&&!d.low&&d.options.length>0&&(d.kind=='text'||apart(d.h,d.options[0].h)<=.05);
+const obvious=d=>!d.rule&&d.sure&&!d.low&&d.options.length>0&&(d.kind=='text'||d.options[0].close);
 function sortRules(all){const same=all.filter(obvious),look=all.filter(d=>d.rule?farOff(d,d.rule):!obvious(d)).sort((a,b)=>!!b.rule-!!a.rule);return {same,look,done:all.filter(d=>d.rule&&!look.includes(d))}}
 let RULE={skip:new Set(),open:'',more:false,done:false};
 const swatch=h=>{const w=el('span','sw');w.style.background=h.split('/')[0];return w};
