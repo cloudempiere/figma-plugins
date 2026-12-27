@@ -18,3 +18,8 @@
 
 /* A table without column names shows no empty bar. */
 .vp-doc thead:not(:has(th:not(:empty))) { display: none }
+
+/* The box next to a color code. The double line keeps white and black visible in light and dark. */
+.color { white-space: nowrap }
+.color i { display: inline-block; width: 26px; height: 26px; margin-right: 6px; border-radius: 4px; vertical-align: middle; border: 1px solid #fff; box-shadow: 0 0 0 1px #8a8a94 }
+.vp-doc td .color { display: inline-block; margin: 3px 0 }
