@@ -2,8 +2,7 @@ name: site
 # Puts the documentation online: https://cloudempiere.github.io/figma-plugins/
 on:
   push:
-    # The second branch can go after it is merged.
-    branches: [main, nx-1034-token-bridge-plugin]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
