@@ -11,6 +11,38 @@ One component at a time, on a copy of the Figma file first. This way of working 
   { who: 'both', title: 'Check it together', text: 'The component is done when all six checks below pass and both say yes.' },
 ]" />
 
+## It is a loop, not a line
+
+Figma and the shop code (Nx) keep feeding each other. The six steps are one round.
+
+```
+        FIGMA                                       SHOP CODE (Nx)
+  +------------------+    what it is for,     +------------------+
+  | designer decides | -- how it looks -----> | coder sets the   |
+  |                  |                        | value in theme   |
+  |                  |                        |                  |
+  | design shows the | <- names, settings, -- | theme holds the  |
+  | shop's values    |    exact values        | value            |
+  +------------------+    (Token Bridge)      +------------------+
+            \                                      /
+             +--- compare: the same? next one ----+
+                  different? one more round
+```
+
+| Direction | What travels | How |
+|---|---|---|
+| Figma to code | What a color is for, how something should look, a new variant | The designer's answers and the finished component. The coder changes the theme |
+| Code to Figma | Names, settings and exact values | A new version of Token Bridge with the new values, then **Update Button** or **Scan** |
+| Both | What still differs | [Values that differ](/guideline/values) |
+
+Three rules keep the loop from going in circles:
+
+1. **A value lives in one place: the theme of the shop.** Figma shows it, and does not keep its own.
+2. **One side changes at a time.** The other follows before the next change.
+3. **A round ends when both are the same**, or when the difference is written down with who decides it.
+
+For example, the outlined button: the designer says its text must be easy to read. The coder makes it darker in the theme and puts the new value in a new version of Token Bridge. The designer installs it and clicks Update Button, and Figma shows the new color. Both compare, and it is done.
+
 ## Six checks before a component is done
 
 | Check | It passes when | Who |

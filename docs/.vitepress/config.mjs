@@ -8,6 +8,16 @@ export default defineConfig({
   srcExclude: ['archive/**', 'spec.md', '**/_*.md'],
   cleanUrls: true,
   vite: { server: { fs: { allow: ['..'] } } },
+  markdown: {
+    // A color code such as `#f58220` gets a box in that color next to it, on every page.
+    config(md) {
+      const code = md.renderer.rules.code_inline;
+      md.renderer.rules.code_inline = (tokens, i, ...rest) => {
+        const html = code(tokens, i, ...rest), c = tokens[i].content;
+        return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? `<span class="color"><i style="background:${c}"></i>${html}</span>` : html;
+      };
+    },
+  },
   themeConfig: {
     search: { provider: 'local' },
     outline: { label: 'On this page' },
