@@ -1,3 +1,5 @@
+/** Everything the panel and the plugin say to each other. They run apart, so these messages are the only connection. */
+
 import type { BaseEvidence } from './core/basesize';
 import type { Candidate } from './core/candidates';
 import type { Level } from './core/level';
@@ -26,13 +28,17 @@ export interface UiPair { id: string; name: string; to: string; uses: number; re
 export interface UiCompared { from: string; to: string; toName: string; fromName: string; pairs: UiPair[]; variants: { id: string; name: string }[]; settings: string[]; warn: string; left: number; nested: number; inMains: number; tried: boolean }
 /** Archived or OLD, still used, and nothing similar outside the archive. */
 export interface UiLeftover { id: string; uses: number; old: '' | 'OLD' | 'Archive' }
+/** Two components that may be duplicates. `uses` counts the instances that would move. */
 export type UiCandidate = Candidate & { uses: number; match: number; children: Children; old: '' | 'OLD' | 'Archive' };
 /** `mdb` is the PrimeNG part for a component of an MDB page, empty when there is none; null for your own components. */
 export interface UiLocal { id: string; name: string; page: string; old: '' | 'OLD' | 'Archive'; mdb: string | null; level?: Level }
 /** What the Start screen shows about a page. */
 export interface Checked { where: string; icons: number; iconsOpen: number; variables: number; values: number; ready: number; shadows: number }
+/** Where to look. Some searches also take the whole file. */
 export type Where = 'selection' | 'page';
+/** One row a person ticked, and the variable they chose. */
 export interface Pick { rowId: string; target: Target }
+/** Layers that were skipped for the same reason. */
 export interface SkipGroup { reason: string; count: number; nodeIds: string[] }
 
 /** Requests that can change main components. Without `mains`, the plugin first asks which ones a person approves. */
@@ -40,6 +46,7 @@ export type Change = Extract<ToPlugin, { mains?: string[] }>;
 /** One main component on the check screen. `copies` is null when there were too many to count. */
 export interface UiMain { id: string; name: string; page: string; layers: number; copies: number | null; what: string[] }
 
+/** From the panel to the plugin. */
 export type ToPlugin =
   | { type: 'ready' }
   | { type: 'scan'; where: Where; hidden: boolean; libraries: boolean }
@@ -75,6 +82,7 @@ export type ToPlugin =
   | { type: 'fix'; keys: string[] }
   | { type: 'export'; format: 'markdown' | 'json' | 'tokens' };
 
+/** From the plugin to the panel. `idle` always ends a request, also after a failure. */
 export type ToUi =
   | { type: 'selection'; count: number }
   | { type: 'busy'; text: string; cancellable: boolean }

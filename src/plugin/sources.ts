@@ -1,13 +1,18 @@
+/** Finds components that are not in this file, and swaps them without losing text, settings, icon or size. */
+
 import { pairTexts, pickVariant, sameName, settingName, type Origin, type Settings } from '../core/sources';
 import type { Skip, Step } from './apply';
 import { homeFrame } from './home';
 import { guard, onPage, spotOf } from './mains';
-import { pacer } from './pace';
+import { pacer, reasonOf } from './pace';
 import { isLocked } from './scan';
 import { keepSettings } from './settings';
 
+/** A component, or the set it is a variant of. */
 export type Owner = ComponentNode | ComponentSetNode;
+/** One place where a component from outside is used. */
 export interface SourceUse { nodeId: string; nodeName: string; nested: boolean; locked: boolean }
+/** One component from outside, with every place it is used. */
 export interface SourceGroup {
   key: string; name: string; origin: Origin;
   /** The component outside this file. Null when Figma no longer knows it, and for detached instances. */
@@ -16,15 +21,20 @@ export interface SourceGroup {
   mains: Map<string, ComponentNode>;
   uses: SourceUse[];
 }
+/** A component of this file and the name of its page. */
 export interface Local { node: Owner; page: string }
+/** A search that can go on with the next page. */
 export interface Found { groups: Map<string, SourceGroup>; seen: Set<string> }
+/** The start of a search. */
 export const nothingFound = (): Found => ({ groups: new Map(), seen: new Set() });
 
 const BATCH = 100;
 /** Larger sets, such as icons, only get the variants that are used. */
 const WHOLE_SET = 100;
+/** The set of a variant, or the component itself. */
 export const ownerOf = (c: ComponentNode): Owner => (c.parent?.type === 'COMPONENT_SET' ? c.parent : c);
 
+/** True for a layer inside an instance. */
 export const isNested = (node: SceneNode) => {
   for (let n: any = node.parent; n && n.type !== 'PAGE'; n = n.parent) if (n.type === 'INSTANCE') return true;
   return false;
@@ -87,10 +97,12 @@ export async function localComponents(progress: (page: number, pages: number) =>
 
 // ---- Choosing the component in this file
 
+/** The settings of a variant, such as { Size: "Large" }. */
 export function settingsOf(c: ComponentNode): Settings {
   // Figma throws when a set has two equal variants.
   try { return c.variantProperties ?? {}; } catch { return {}; }
 }
+/** All variants, the default one first. */
 export function variantsOf(owner: Owner): ComponentNode[] {
   if (owner.type === 'COMPONENT') return [owner];
   const all = owner.children.filter((c): c is ComponentNode => c.type === 'COMPONENT');
@@ -98,6 +110,7 @@ export function variantsOf(owner: Owner): ComponentNode[] {
   try { first = owner.defaultVariant; } catch { /* same reason as above */ }
   return first ? [first, ...all.filter(c => c.id !== first!.id)] : all;
 }
+/** The variant that keeps most settings of the old one, and what would be lost. */
 export function variantFor(main: ComponentNode | null, owner: Owner): { component: ComponentNode; lost: string[] } {
   const variants = variantsOf(owner);
   if (!main) return { component: variants[0], lost: [] };
@@ -109,6 +122,7 @@ const lostIn = (g: SourceGroup, owner: Owner) => [...new Set([...g.mains.values(
 
 const SPACE = 'token_bridge', KEY = 'copies', HOME = 'Components from libraries';
 type Known = { home?: string; ids: Record<string, string> };
+/** Which copies the plugin made earlier. Damaged notes count as none. */
 function known(): Known {
   try { return { ids: {}, ...JSON.parse(figma.root.getSharedPluginData(SPACE, KEY) || '{}') }; } catch { return { ids: {} }; }
 }
@@ -122,7 +136,7 @@ export function suggestLocal(g: SourceGroup, locals: Local[]): { to: string; not
   const fit = named.filter(l => !lostIn(g, l.node).length);
   const shared = (l: Local) => {
     const own = new Set([...g.mains.values()].flatMap(m => Object.keys(settingsOf(m)).map(settingName)));
-    return Object.keys(settingsOf(variantsOf(l.node)[0] ?? ({} as ComponentNode))).filter(k => own.has(settingName(k))).length;
+    return Object.keys(settingsOf(variantsOf(l.node)[0])).filter(k => own.has(settingName(k))).length;
   };
   const best = fit.sort((a, b) => shared(b) - shared(a))[0];
   if (best) return { to: best.node.id, note: fit.length > 1 ? `${fit.length} components in this file have this name` : '' };
@@ -148,6 +162,7 @@ function copyOne(main: ComponentNode): ComponentNode {
   } catch (e) { if (!frame.removed) frame.remove(); throw e; }
 }
 
+/** Copies a set with all its variants, or only the used ones when it is very large. */
 function copySet(set: ComponentSetNode, used: ComponentNode[], home: FrameNode): ComponentSetNode {
   if (set.children.length <= WHOLE_SET) {
     let copy: ComponentSetNode | null = null;
@@ -181,6 +196,7 @@ function copySet(set: ComponentSetNode, used: ComponentNode[], home: FrameNode):
   } catch (e) { for (const p of parts) if (!p.removed) p.remove(); throw e; }
 }
 
+/** Brings a component into this file, with its settings. */
 async function createLocal(g: SourceGroup): Promise<Owner> {
   const made = await makeLocal(g);
   // Every copied variant next to the one it came from.
@@ -193,6 +209,7 @@ async function createLocal(g: SourceGroup): Promise<Owner> {
   return made;
 }
 
+/** Uses the copy made earlier when there is one, else makes it. */
 async function makeLocal(g: SourceGroup): Promise<Owner> {
   const k = known();
   const old = k.ids[g.key] ? await figma.getNodeByIdAsync(k.ids[g.key]) : null;
@@ -233,12 +250,14 @@ async function makeLocal(g: SourceGroup): Promise<Owner> {
 // ---- Replacing, without losing content
 
 type Box = InstanceNode | FrameNode;
+/** The texts that show. Hidden ones cannot be lost. */
 function textsOf(node: Box): TextNode[] {
   const shown = (t: SceneNode) => { for (let n: any = t; n && n.id !== node.id; n = n.parent) if (n.visible === false) return false; return true; };
   return node.findAllWithCriteria({ types: ['TEXT'] }).filter(shown);
 }
 const readTexts = (node: Box) => textsOf(node).map(t => ({ name: t.name, text: t.characters }));
 
+/** Figma refuses to change a text before its fonts are loaded. */
 async function loadFonts(t: TextNode) {
   if (t.hasMissingFont) throw new Error('Its font is not installed');
   await Promise.all(t.getStyledTextSegments(['fontName']).map(s => figma.loadFontAsync(s.fontName)));
@@ -329,6 +348,7 @@ function iconLikeText(node: InstanceNode) {
   }
 }
 
+/** Swaps and puts everything back that belongs to the design. Throws when something has no place. */
 async function exchange(node: InstanceNode, to: ComponentNode, b: Before, usual: Record<string, unknown>, show: Record<string, boolean>) {
   node.swapComponent(to);
   const now = Object.entries(propsOf(node));
@@ -374,6 +394,7 @@ export async function tidy(node: InstanceNode, to: ComponentNode) {
   await ownSpacing(node, to);
 }
 
+/** Swaps to the variant that fits best, and refuses when a setting would be lost. */
 async function swapOne(node: InstanceNode, owner: Owner) {
   const main = await node.getMainComponentAsync();
   const { component, lost } = variantFor(main, owner);
@@ -394,6 +415,9 @@ export async function swapTo(node: InstanceNode, main: ComponentNode | null, to:
 const LOOK = ['visible', 'opacity', 'fills', 'strokes', 'strokeWeight', 'effects', 'cornerRadius', 'fontSize', 'fontName', 'layoutMode', 'itemSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom'];
 const lookOf = (n: any) => JSON.stringify(LOOK.map(k => (typeof n[k] === 'symbol' ? 'mixed' : n[k])));
 
+/** The size of a text depends on its words, which may differ. */
+const samePlace = (a: any, b: any) => (a.type === 'TEXT' ? ['x', 'y'] : ['x', 'y', 'width', 'height']).every(k => Math.abs(a[k] - b[k]) < 0.5);
+
 /** Same layers with the same look, so connecting again changes nothing but what the component changes later. */
 async function sameBuild(a: any, b: any, top = true): Promise<boolean> {
   if (!top && (a.type !== b.type || (a.type !== 'TEXT' && a.name !== b.name) || a.reactions?.length)) return false;
@@ -401,11 +425,17 @@ async function sameBuild(a: any, b: any, top = true): Promise<boolean> {
   if (a.type === 'INSTANCE' && (await a.getMainComponentAsync())?.id !== (await b.getMainComponentAsync())?.id) return false;
   const [x, y] = [a.children ?? [], b.children ?? []];
   if (x.length !== y.length) return false;
-  for (let i = 0; i < x.length; i++) if (!(await sameBuild(x[i], y[i], false))) return false;
+  // Only here does a person place the layers: auto layout does it by itself, and another size moves them along.
+  const placed = a.layoutMode === 'NONE' && Math.abs(a.width - b.width) < 0.5 && Math.abs(a.height - b.height) < 0.5;
+  for (let i = 0; i < x.length; i++) {
+    if (Math.abs((x[i].rotation ?? 0) - (y[i].rotation ?? 0)) > 0.1 || (placed && !samePlace(x[i], y[i]))) return false;
+    if (!(await sameBuild(x[i], y[i], false))) return false;
+  }
   return true;
 }
 const pick = (n: any) => Object.fromEntries(LOOK.map(k => [k, n[k]]));
 
+/** Puts an instance in the place of a detached one, but only when both look the same. */
 async function reconnect(frame: FrameNode, owner: Owner) {
   let to: ComponentNode | null = null;
   for (const c of variantsOf(owner)) if (await sameBuild(frame, c)) { to = c; break; }
@@ -452,7 +482,9 @@ export function seen(root: Box): string {
   return JSON.stringify(out);
 }
 
+/** What a person chose for one component. */
 export interface SourcePick { group: SourceGroup; to: string | null }
+/** What happened. `resized` and `restyled` are the ones a person should look at. */
 export interface Replaced { done: number; created: string[]; followed: number; resized: string[]; restyled: string[]; skipped: Skip[]; stopped: boolean }
 
 /** `to` is a component in this file, or null to create it. One found inside an instance is replaced in the main component, if that was ticked. */
@@ -466,7 +498,7 @@ export async function replaceSources(picks: SourcePick[], mains: ReadonlySet<str
       if (!node || node.removed || (node.type !== 'COMPONENT' && node.type !== 'COMPONENT_SET')) throw new Error('The chosen component no longer exists');
       owners.set(group.key, node);
       if (to === null) out.created.push(node.id);
-    } catch (e) { owners.set(group.key, e instanceof Error ? e : new Error(String(e))); }
+    } catch (e) { owners.set(group.key, new Error(reasonOf(e))); }
     if (await step(0)) return { ...out, stopped: true };
   }
   for (const nested of [false, true]) for (const { group } of picks) {
@@ -492,7 +524,7 @@ export async function replaceSources(picks: SourcePick[], mains: ReadonlySet<str
           if (seen(result) !== look) out.restyled.push(result.id);
           out.done++;
         }
-      } catch (e) { out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: e instanceof Error ? e.message : String(e) }); }
+      } catch (e) { out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: reasonOf(e) }); }
       if (await step(1)) return { ...out, stopped: true };
     }
   }

@@ -1,3 +1,5 @@
+/** Search by name in the Duplicates tab. */
+
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** The items whose name has every typed word, in any order. Capitals and accents do not matter. Names that start with the text come first. */

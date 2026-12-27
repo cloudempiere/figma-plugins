@@ -1,9 +1,12 @@
+/** Which variables of the standard set the file still needs. */
+
 import { isColor, sameValue, toHex } from './color';
 import { categoryOf } from './match';
 import { paletteTokens, scaleTokens, semanticTokens, WHITE } from './standard';
 import { PALETTES } from './palette';
 import type { Token, VarInfo } from './types';
 
+/** One standard variable and whether the file has it. `by` is the variable that does its job. */
 export interface PlanItem { group: string; token: Token; status: 'missing' | 'covered' | 'conflict'; by?: string }
 
 /** Palettes already in the file, such as brand/50 … brand/950. */
@@ -30,6 +33,7 @@ const GROUPS: [string, RegExp][] = [
   ['Line heights', /^font\/leading\//], ['Font weights', /^font\/weight\//],
 ];
 
+/** The whole standard set for these palettes, compared with the file. */
 export function standardPlan(vars: VarInfo[], base: number, primary: string, surface: string): PlanItem[] {
   const mine = filePalettes(vars);
   const palettes = [...new Set([surface, primary, 'red'])].filter(p => PALETTES[p] && !mine[p]);

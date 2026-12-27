@@ -1,3 +1,5 @@
+/** The variables of the file and of its libraries: reading, creating and improving them. */
+
 import { sameValue } from '../core/color';
 import { coveredBy } from '../core/plan';
 import type { Token, Usage, Value, VarInfo, VarType } from '../core/types';
@@ -6,6 +8,7 @@ import type { Fix } from '../core/health';
 const TYPES = ['COLOR', 'FLOAT', 'STRING'];
 const isAlias = (v: unknown): v is VariableAlias => typeof v === 'object' && v !== null && (v as VariableAlias).type === 'VARIABLE_ALIAS';
 
+/** Figma's value as the rules use it: every color has a transparency. */
 export const plain = (v: unknown): Value => {
   if (typeof v === 'object' && v !== null) { const c = v as RGBA; return { r: c.r, g: c.g, b: c.b, a: c.a ?? 1 }; }
   return v as Value;
@@ -36,6 +39,7 @@ export class VariableStore {
     return this.resolve(next, depth + 1);
   }
 
+  /** Takes in one variable. Types and values the plugin cannot use are left out. */
   async add(v: Variable): Promise<void> {
     if (this.live.has(v.id) || !TYPES.includes(v.resolvedType)) return;
     const value = await this.resolve(v);
@@ -65,6 +69,7 @@ export class VariableStore {
     }
   }
 
+  /** Loads the variables of the libraries the file uses. Slow, so only when asked. */
   async addLibraries(progress: (done: number, total: number) => void): Promise<{ count: number; failed: number }> {
     const keys: string[] = [];
     for (const c of await figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync())
@@ -115,6 +120,7 @@ export class VariableStore {
     return v;
   }
 
+  /** Improves one variable. Everything linked to it stays linked. */
   async fix(f: Fix): Promise<void> {
     const v = this.live.get(f.id);
     if (!v) throw new Error('Variable no longer exists');

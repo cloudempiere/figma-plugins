@@ -1,3 +1,5 @@
+/** Finds components that may be duplicates, by a checksum of their content. Names never count. */
+
 import type { Snap } from './compare';
 
 /** Checksums of one component or variant, like a Git tree: each layer's code contains the codes of the layers inside it. */
@@ -5,6 +7,7 @@ import type { Snap } from './compare';
 export interface Code { build: string; full: string; layers: number; parts: string[]; blocks: string[] }
 /** `codes` has one entry per variant, and is empty for sets that are too large to read. */
 export interface Entry { id: string; variants: number; uses: number; /** Marked OLD or in an archive, so it is always the one that goes. */ old?: boolean; codes: Code[] }
+/** Why two components are listed: all variants equal, some equal, same build, or only a part in common. */
 export type Reason = 'identical' | 'some' | 'build' | 'part';
 /** `same` of `of` variants are identical; for `part`, `same` is the percentage of layers that match. */
 export interface Candidate { from: string; to: string; reason: Reason; same: number; of: number }

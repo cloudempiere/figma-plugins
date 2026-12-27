@@ -1,10 +1,14 @@
+/** Finds shadows and links them to shared styles with the values of the shop. */
+
 import { NO_SHADOW, shadowCss, shadowNamed, styleName, type ShadowLayer } from '../core/shadows';
 import type { Skip, Step } from './apply';
 import { guard, spotOf } from './mains';
-import { pacer } from './pace';
+import { pacer, reasonOf } from './pace';
 import { placeOf } from './scan';
 
+/** One layer with a shadow. */
 export interface ShadowUse { nodeId: string; nodeName: string; instance: boolean; locked: boolean }
+/** Layers with the same shadow. */
 export interface ShadowGroup { css: string; layers: ShadowLayer[]; style: string; uses: ShadowUse[] }
 
 const TYPES = ['FRAME', 'COMPONENT', 'INSTANCE', 'GROUP', 'RECTANGLE', 'ELLIPSE', 'POLYGON', 'STAR', 'VECTOR', 'LINE', 'BOOLEAN_OPERATION', 'TEXT'] as const;
@@ -25,6 +29,7 @@ const isOurs = (name: string, css: string) => {
   return !!shop && shadowCss(shop.layers) === css;
 };
 
+/** Finds shadows that are not one of the shop's styles yet. */
 export async function findShadows(roots: readonly SceneNode[], progress: (found: number) => void, cancelled: () => boolean): Promise<{ groups: ShadowGroup[]; cancelled: boolean }> {
   const groups = new Map<string, ShadowGroup>();
   const styles = new Map<string, string>();
@@ -78,7 +83,7 @@ export async function linkShadows(picks: { group: ShadowGroup; to: string }[], m
   for (const instance of [false, true]) for (const { group, to } of picks) {
     const uses = group.uses.filter(u => u.instance === instance);
     if (!uses.length) continue;
-    if (!ids.has(to)) ids.set(to, to === NO_SHADOW ? '' : await styleFor(to).catch(e => (e instanceof Error ? e : new Error(String(e)))));
+    if (!ids.has(to)) ids.set(to, to === NO_SHADOW ? '' : await styleFor(to).catch(e => new Error(reasonOf(e))));
     const id = ids.get(to)!;
     for (const u of uses) {
       try {
@@ -86,10 +91,11 @@ export async function linkShadows(picks: { group: ShadowGroup; to: string }[], m
         const found = await figma.getNodeByIdAsync(u.nodeId) as SceneNode | null;
         const node = instance && found && !found.removed ? (await spotOf(found, false)).node : found;
         const effects = node && !node.removed && 'effects' in node ? shown(node) : null;
+        if (!effects) throw new Error('Layer no longer exists');
         // Its main component may have been changed a moment ago.
         const already = instance && !!id && (node as BlendMixin).effectStyleId === id;
-        if (already || !effects || shadowCss(layersOf(effects)) !== group.css) {
-          if (!instance) throw new Error(effects ? 'Changed since the search' : 'Layer no longer exists');
+        if (already || shadowCss(layersOf(effects)) !== group.css) {
+          if (!instance) throw new Error('Changed since the search');
           out.followed++;
         } else {
           guard(node!, false, mains);
@@ -101,7 +107,7 @@ export async function linkShadows(picks: { group: ShadowGroup; to: string }[], m
           if (!id) n.effects = [];
           out.done++;
         }
-      } catch (e) { out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: e instanceof Error ? e.message : String(e) }); }
+      } catch (e) { out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: reasonOf(e) }); }
       if (await step(1)) return { ...out, stopped: true };
     }
   }

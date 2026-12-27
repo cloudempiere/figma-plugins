@@ -1,19 +1,23 @@
 {
   "name": "token-bridge-figma-plugin",
-  "version": "0.28.1",
+  "version": "0.28.2",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "check:shop": "node scripts/check-shop.mjs",
     "check": "node scripts/version.mjs && npm run typecheck && npm test && npm run build && node scripts/version.mjs --save"
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.143.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

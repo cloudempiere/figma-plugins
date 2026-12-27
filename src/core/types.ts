@@ -1,10 +1,16 @@
+/** The words the rules share: a value found in a design, a variable, a token, and a suggestion. */
+
+/** What a value is used for. */
 export type Kind =
   | 'text-color' | 'fill' | 'stroke'
   | 'padding' | 'gap' | 'radius'
   | 'font-family' | 'font-size' | 'font-weight' | 'line-height' | 'letter-spacing';
 
+/** A color with parts from 0 to 1, as in Figma. */
 export interface Rgba { r: number; g: number; b: number; a: number }
+/** A color, a number in px, or a font name. */
 export type Value = number | string | Rgba;
+/** Figma's name for the type of a variable. */
 export type VarType = 'COLOR' | 'FLOAT' | 'STRING';
 
 /** One place in the document that holds a value. */
@@ -33,6 +39,7 @@ export interface Usage {
 /** Something found that the plugin cannot link, shown for information. */
 export interface Notice { nodeId: string; nodeName: string; message: string }
 
+/** A variable as the rules need it. */
 export interface VarInfo {
   id: string;
   name: string;
@@ -47,6 +54,7 @@ export interface VarInfo {
   codeSyntax?: string;
 }
 
+/** A variable of the standard set, which may not exist in the file yet. */
 export interface Token {
   name: string;
   type: VarType;
@@ -58,10 +66,12 @@ export interface Token {
   tier: 'primitive' | 'semantic';
 }
 
+/** The variable a value will point at: one that exists, or one to create. */
 export type Target =
   | { type: 'existing'; id: string; name: string }
   | { type: 'create'; token: Token };
 
+/** The answer for one value. `exact` means that linking does not change the look. */
 export interface Suggestion {
   target: Target | null;
   exact: boolean;
@@ -71,6 +81,7 @@ export interface Suggestion {
   alternatives: { id: string; name: string }[];
 }
 
+/** Equal values with the same suggestion, shown as one line. */
 export interface Row extends Suggestion {
   id: string;
   kind: Kind;

@@ -1,13 +1,17 @@
+/** Checks the variables of the file: names, scopes, links between variables, and doubles. */
+
 import { sameValue, showValue } from './color';
 import { categoryOf } from './match';
 import { standardTokens } from './standard';
 import type { VarInfo } from './types';
 
+/** What the plugin can do about a problem by itself. */
 export type Fix =
   | { type: 'rename'; id: string; to: string }
   | { type: 'alias'; id: string; targetId: string; targetName: string }
   | { type: 'scopes'; id: string; scopes: string[] };
 
+/** One problem with a variable. Without `fix`, a person has to solve it. */
 export interface HealthIssue { key: string; variable: string; problem: string; advice: string; fix?: Fix }
 
 /** Turns "Primary Color/Blue-500" into a path PrimeNG and CSS can use. */
@@ -27,6 +31,7 @@ const PREFIX: Record<string, string> = {
 };
 const ROLE = /(^|\/)(text|content|form|overlay|highlight|navigation|surface|primary|secondary|semantic)(\/|$)/;
 
+/** Lists the problems of the variables in this file. Library variables are left out: they can only change in their own file. */
 export function checkHealth(vars: VarInfo[], base: number): HealthIssue[] {
   const issues: HealthIssue[] = [];
   const local = vars.filter(v => !v.remote);

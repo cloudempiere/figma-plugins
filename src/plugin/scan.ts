@@ -1,23 +1,31 @@
+/** Reads the values of layers: colors, spacing, corners and fonts. Changes nothing. */
+
 import { isColor } from '../core/color';
 import { hintsOf } from '../core/match';
 import type { Kind, Notice, Usage, Value } from '../core/types';
 import { pacer } from './pace';
 
+/** What to read: hidden layers, values that are linked already, and the layers inside. */
 export interface ScanOptions { hidden: boolean; linked: boolean; deep: boolean }
+/** Everything read, and the ids of the layers seen. */
 export interface ScanResult { usages: Usage[]; notices: Notice[]; layers: number; ids: Set<string>; cancelled: boolean }
 
 const PADDING = ['paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom'] as const;
 const CORNERS = ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'] as const;
+/** What is read of a text. It can have several styles, so it is read in pieces. */
 export const SEGMENT_FIELDS = [
   'fontName', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'fills', 'textStyleId', 'fillStyleId', 'boundVariables',
 ] as const;
 const FRAME_LIKE = ['FRAME', 'COMPONENT', 'INSTANCE', 'SECTION', 'COMPONENT_SET'];
 
+/** The pieces of a text with one style each. */
 export const segmentsOf = (node: TextNode, start?: number, end?: number) =>
   start === undefined ? node.getStyledTextSegments([...SEGMENT_FIELDS]) : node.getStyledTextSegments([...SEGMENT_FIELDS], start, end);
 
+/** A paint's color, with its opacity as transparency. */
 export const paintValue = (p: SolidPaint): Value => ({ r: p.color.r, g: p.color.g, b: p.color.b, a: p.opacity ?? 1 });
 
+/** True when the layer or anything around it is locked. */
 export function isLocked(node: BaseNode | null): boolean {
   for (let n: any = node; n && n.type !== 'PAGE'; n = n.parent) if (n.locked) return true;
   return false;
@@ -41,6 +49,7 @@ export function placeOf(node: SceneNode): Place {
   return path.reduceRight((place, n) => within(n, place), TOP);
 }
 
+/** Adds the values of one layer to the lists, and says what cannot be linked. */
 export function readNode(node: SceneNode, opt: ScanOptions, usages: Usage[], notices: Notice[], place: Place = placeOf(node)): void {
   // A component set's dashed frame is Figma's own decoration.
   if (node.type === 'COMPONENT_SET') return;
@@ -110,6 +119,7 @@ export function readNode(node: SceneNode, opt: ScanOptions, usages: Usage[], not
   for (const message of reasons) notices.push({ nodeId: base.nodeId, nodeName: base.nodeName, message });
 }
 
+/** Reads layers and everything in them, in short slices. */
 export async function scan(
   roots: readonly SceneNode[], opt: ScanOptions, progress: (layers: number) => void, cancelled: () => boolean,
 ): Promise<ScanResult> {

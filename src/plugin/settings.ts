@@ -1,3 +1,5 @@
+/** Keeps the settings of a component when it has to be rebuilt in this file. */
+
 import { settingName } from '../core/sources';
 import type { Owner } from './sources';
 

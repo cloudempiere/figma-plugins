@@ -1,9 +1,11 @@
+/** Reads a component into plain data, so that two of them can be compared without Figma. */
+
 import type { Snap } from '../core/compare';
 import { settingName } from '../core/sources';
 
 const plain = (v: unknown) => (typeof v === 'symbol' ? 'mixed' : v ?? null);
 const round = (v: unknown) => (typeof v === 'number' ? Math.round(v * 100) / 100 : plain(v));
-const json = (v: unknown) => JSON.stringify(v, (_, x) => (typeof x === 'symbol' ? 'mixed' : typeof x === 'number' ? Math.round(x * 1000) / 1000 : x));
+const json = (v: unknown) => JSON.stringify(v, (_, x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x));
 const TEXT = ['fontName', 'fontSize', 'lineHeight', 'letterSpacing', 'textCase', 'textDecoration', 'fills'] as const;
 
 /** Paints as they look. Links to variables are compared apart, and pictures count as content. */
@@ -35,7 +37,7 @@ export async function snap(n: any, parent: any = null, own: ReadonlyMap<string, 
   const set = (k: string, v: unknown, none: unknown) => { const s = json(v); if (s !== json(none)) look[k] = s; };
   if (isText) {
     // The styles in use, not where they start and end: that depends on the sample text.
-    const parts = n.getStyledTextSegments([...TEXT]).map((s: any) => ({ ...Object.fromEntries(TEXT.map(k => [k, plain(s[k])])), fills: paints(s.fills ?? n.fills ?? []) }));
+    const parts = n.getStyledTextSegments([...TEXT]).map((s: any) => ({ ...Object.fromEntries(TEXT.map(k => [k, plain(s[k])])), fills: paints(s.fills ?? n.fills) }));
     look['text style or color'] = [...new Set(parts.map(json))].sort().join();
     set('text alignment', [n.textAlignHorizontal ?? 'LEFT', n.textAlignVertical ?? 'TOP', n.textTruncation ?? 'DISABLED', n.maxLines ?? null], ['LEFT', 'TOP', 'DISABLED', null]);
   } else set('color', paints(n.fills ?? []), []);

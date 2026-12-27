@@ -1,14 +1,18 @@
+/** Finds MDB icons and gives the "Icon" component of the file its Lucide drawing. Never makes a new icon component for a swap. */
+
 import { drawnAs, iconSvg, isDrawn, lucide, mdbIcon } from '../core/icons';
 import type { Skip, Step } from './apply';
 import { homeFrame } from './home';
 import { guard, onPage, spotOf } from './mains';
-import { pacer } from './pace';
+import { pacer, reasonOf } from './pace';
 import { isLocked } from './scan';
 import { type Owner, variantsOf } from './sources';
 
 /** `main` is the icon's own component; anything else is a copy of it. */
 export interface IconUse { nodeId: string; nodeName: string; main: boolean; nested: boolean; locked: boolean }
+/** All places of one MDB icon. */
 export interface IconGroup { mdb: string; uses: IconUse[]; preview: string }
+/** The icons found, most used first. */
 export interface IconScan { groups: IconGroup[]; cancelled: boolean }
 
 const BATCH = 100;
@@ -19,6 +23,7 @@ type IconNode = InstanceNode | ComponentNode;
 
 const nameOf = (main: ComponentNode) => mdbIcon(main.parent?.type === 'COMPONENT_SET' ? main.parent.name : null, main.name);
 
+/** The MDB icon a layer shows, or null when it is none or was redrawn already. */
 async function iconOf(node: IconNode): Promise<string | null> {
   const main = node.type === 'COMPONENT' ? node : await node.getMainComponentAsync();
   return !main || isDrawn(main.description) ? null : nameOf(main);
@@ -96,6 +101,7 @@ export async function stillMdb(groups: IconGroup[], changed: Set<string>, rest: 
 const SPACE = 'token_bridge', KEY = 'lucide', HOME = 'Icons (Lucide)';
 type Known = { home?: string; ids: Record<string, string> };
 
+/** What the plugin remembers in the file. Damaged notes count as none. */
 function known(): Known {
   try { return { ids: {}, ...JSON.parse(figma.root.getSharedPluginData(SPACE, KEY) || '{}') }; } catch { return { ids: {} }; }
 }
@@ -105,6 +111,7 @@ const alive = async (id: string | undefined) => {
   return n && !n.removed ? n : null;
 };
 
+/** The frame for icons that Build needs. */
 async function home(k: Known): Promise<FrameNode> {
   const frame = await homeFrame(k.home, HOME, 440);
   k.home = frame.id;
@@ -171,6 +178,7 @@ export async function lucideComponent(name: string): Promise<ComponentNode> {
 
 /** The variants of the file's own "Icon" component, by MDB icon name. */
 export type FileIcons = Map<string, ComponentNode[]>;
+/** Collects them from the components of the file. */
 export function fileIcons(owners: Owner[]): FileIcons {
   const out: FileIcons = new Map();
   for (const o of owners) {
@@ -197,6 +205,7 @@ export const ownIcon = (file: FileIcons) => (icon: ComponentNode): ComponentNode
   return mdb ? homeOf(icon, mdb, file) : null;
 };
 
+/** One icon component that gets a new drawing. */
 export interface Redraw { id: string; name: string; mdb: string; to: string }
 /** What will change, so the check screen can show it first: icon components that get a new drawing, and icons that will point at them. */
 export async function redrawsFor(picks: { group: IconGroup; to: string }[], file: FileIcons, rest: () => void | Promise<void>): Promise<{ redraws: Redraw[]; moves: { id: string; mdb: string; to: string }[] }> {
@@ -226,6 +235,7 @@ export async function redrawsFor(picks: { group: IconGroup; to: string }[], file
 const shapeOf = (node: IconNode) =>
   node.findAllWithCriteria({ types: ['VECTOR', 'BOOLEAN_OPERATION'] })[0] as VectorNode | undefined;
 
+/** Points a copy at the component in this file, and keeps its size and color. */
 async function swap(node: InstanceNode, comp: ComponentNode): Promise<void> {
   // The size stays as designed; another size would be an override and could move things around it.
   const size = Math.max(node.width, node.height);
@@ -273,6 +283,7 @@ async function redraw(main: ComponentNode, drawing: ComponentNode, name: string)
   main.description = `${own ? `${own}\n\n` : ''}Lucide: ${name}`;
 }
 
+/** What happened. `followed` counts copies inside instances. */
 export interface Swapped { redrawn: number; done: number; followed: number; skipped: Skip[]; stopped: boolean }
 
 /**
@@ -281,7 +292,7 @@ export interface Swapped { redrawn: number; done: number; followed: number; skip
  */
 export async function swapIcons(picks: { group: IconGroup; to: string }[], redraws: Redraw[], file: FileIcons, mains: ReadonlySet<string>, step: Step): Promise<Swapped> {
   const out: Swapped = { redrawn: 0, done: 0, followed: 0, skipped: [], stopped: false };
-  const skip = (nodeId: string, nodeName: string, e: unknown) => { out.skipped.push({ nodeId, nodeName, reason: e instanceof Error ? e.message : String(e) }); };
+  const skip = (nodeId: string, nodeName: string, e: unknown) => { out.skipped.push({ nodeId, nodeName, reason: reasonOf(e) }); };
   const drawings = new Map<string, ComponentNode>();
   try {
     for (const { id, name, mdb, to } of redraws) {

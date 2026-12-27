@@ -1,7 +1,10 @@
+/** The standard set of variables: Tailwind scales, PrimeNG palettes and semantic roles. */
+
 import { fromHex } from './color';
 import { PALETTES } from './palette';
 import type { Token, Value, VarType } from './types';
 
+/** The base font size of browsers, Tailwind and the shop. */
 export const DEFAULT_BASE = 16;
 
 /** Tailwind 4 allows any quarter step; these are the ones worth having as variables. */
@@ -9,6 +12,7 @@ export const SPACING_STEPS = [
   0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72,
   80, 96,
 ];
+/** Tailwind's font sizes, as a multiple of the base size. */
 export const FONT_SIZES: Record<string, number> = {
   xs: 0.75, sm: 0.875, base: 1, lg: 1.125, xl: 1.25, '2xl': 1.5, '3xl': 1.875, '4xl': 2.25, '5xl': 3, '6xl': 3.75,
   '7xl': 4.5, '8xl': 6, '9xl': 8,
@@ -36,6 +40,7 @@ const primitive = (name: string, type: VarType, value: Value, scopes: string[], 
   name, type, value, scopes, code, tier: 'primitive',
 });
 
+/** Spacing, corners, font sizes, line heights and weights for this base size. */
 export function scaleTokens(base: number): Token[] {
   const rem = (n: number) => px(n * base);
   return [
@@ -56,14 +61,17 @@ export function scaleTokens(base: number): Token[] {
   ];
 }
 
+/** The PrimeNG color palettes, all of them or the named ones. */
 export function paletteTokens(names = Object.keys(PALETTES)): Token[] {
   return names.flatMap(p =>
     Object.entries(PALETTES[p]).map(([s, hex]) =>
       primitive(`${p}/${s}`, 'COLOR', fromHex(hex), COLOR_SCOPES, cssVar(`${p}/${s}`))));
 }
 
+/** White, which no palette has. */
 export const WHITE = primitive('white', 'COLOR', fromHex('#ffffff'), COLOR_SCOPES, 'var(--color-white)');
 
+/** Everything a value can be matched with. */
 export const standardTokens = (base: number): Token[] => [
   ...scaleTokens(base),
   ...paletteTokens(),

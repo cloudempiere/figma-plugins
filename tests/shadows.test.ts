@@ -68,3 +68,9 @@ it('counts instances that followed, and can stop', async () => {
   expect(await go(g, 'md')).toMatchObject({ done: 1, followed: 1 });
   expect(await go((await find(node('FRAME', MD), node('FRAME', MD)))[0], 'md', everything, true)).toMatchObject({ done: 1, stopped: true });
 });
+it('gives a readable reason for a layer of an instance that was deleted since the search', async () => {
+  const main = node('COMPONENT', MD), copy = node('INSTANCE', MD, [], { getMainComponentAsync: async () => main }); node('PAGE', [], [main]);
+  const [g] = await find(copy);
+  nodes.delete(copy.id);
+  expect(await go(g, 'md')).toMatchObject({ done: 0, followed: 0, skipped: [{ reason: 'Layer no longer exists' }] });
+});

@@ -1,3 +1,5 @@
+/** The panel. Shows what was found, lets a person decide, and sends only what they chose. It never touches the design itself. */
+
 import { isColor, showValue } from '../core/color';
 import { KIND_LABEL } from '../core/export';
 import { fits, scopeAllows, typeOf } from '../core/match';
@@ -99,6 +101,7 @@ const picks = (from: From) => rowsOf(from).filter(r => { const c = choice(from, 
 
 const keyOf = (t: Target | null) => (!t ? '' : t.type === 'existing' ? `v:${t.id}` : `n:${t.token.name}`);
 
+/** The list of variables for one row: suggested ones first. */
 function picker(from: From, r: UiRow): HTMLElement {
   const c = choice(from, r);
   const options = new Map<string, Target>();
@@ -147,6 +150,7 @@ function picker(from: From, r: UiRow): HTMLElement {
   return wrap;
 }
 
+/** One row of Scan. */
 function rowView(from: From, r: UiRow): HTMLElement {
   const c = choice(from, r);
   const can = !!c.target;
@@ -166,6 +170,13 @@ function rowView(from: From, r: UiRow): HTMLElement {
       r.instances > 0 && h('button', { className: 'link', onclick: () => send({ type: 'show-main', rowId: r.id, from }) }, 'Go to main component')));
 }
 
+/** The CSS variable for a name a person typed. Tailwind reads fonts from `--font-…`, PrimeNG everything else from `--p-…`. */
+const codeFor = (name: string, kind: Kind) => {
+  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return kind === 'font-family' ? `var(--font-${slug(name.split('/').pop()!)})` : `var(--p-${slug(name)})`;
+};
+
+/** Filters, rows and the button below them. Only ticked rows are sent. */
 function table(from: From, empty: string): HTMLElement[] {
   const rows = visible(from);
   const all = picks(from);
@@ -175,11 +186,11 @@ function table(from: From, empty: string): HTMLElement[] {
       const c = choice(from, r);
       const t = c.target!;
       const target: Target = t.type === 'create' && c.name
-        ? { type: 'create', token: { ...t.token, name: c.name, code: `var(--p-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')})` } } : t;
+        ? { type: 'create', token: { ...t.token, name: c.name, code: codeFor(c.name, r.kind) } } : t;
       return { rowId: r.id, target };
     }),
   });
-  const tickable = rows.filter(r => choice(from, r).target);
+  const tickable = rows.slice(0, limit[from]).filter(r => choice(from, r).target);
   const every = tickable.length > 0 && tickable.every(r => choice(from, r).on);
   const list = h('div', { className: 'list' },
     ...(rows.length ? rows.slice(0, limit[from]).map(r => rowView(from, r)) : [h('div', { className: 'empty' }, empty)]),
@@ -203,6 +214,7 @@ function table(from: From, empty: string): HTMLElement[] {
 const check = (label: string, on: boolean, set: (v: boolean) => void) =>
   h('label', {}, h('input', { type: 'checkbox', checked: on, onchange: (e: Event) => set((e.target as HTMLInputElement).checked) }), label);
 
+/** The base font size, with the suggestion from the last scan. */
 function baseControl(): HTMLElement {
   const set = (n: number) => { if (n >= 8 && n <= 32) { base = n; choices.scan.clear(); send({ type: 'base', base }); render(); } };
   const s = result?.evidence.suggested;
@@ -222,6 +234,7 @@ const radio = (v: typeof where, label: string) => h('label', {}, h('input', {
 const scanModes = () => h('div', { className: 'line' }, ...([['scan', 'Find values without a variable'], ['replace', 'Selected layers: choose another variable']] as const).map(([t, label]) =>
   h('label', {}, h('input', { type: 'radio', name: `mode-${tab}`, checked: tab === t, onchange: () => { open(t); $(t).querySelector<HTMLInputElement>('input:checked')?.focus(); } }), label)));
 
+/** Scan: values without a variable. */
 function scanView(): HTMLElement[] {
   const top = h('div', { className: 'controls' }, scanModes(),
     h('div', { className: 'line' },
@@ -249,6 +262,7 @@ function scanView(): HTMLElement[] {
   return [top, ...table('scan', r.rows.length ? 'Nothing in this group.' : 'Everything here is linked.')];
 }
 
+/** Scan: another variable for the selected layers. */
 function replaceView(): HTMLElement[] {
   return [
     h('div', { className: 'controls' }, scanModes(),
@@ -272,6 +286,7 @@ const ORIGIN: Record<UiSource['origin'], string> = {
 };
 const CREATE = 'create';
 
+/** External. */
 function sourcesView(): HTMLElement[] {
   const choiceOf = (s: UiSource) => {
     let c = sourceChoices.get(s.key);
@@ -366,6 +381,7 @@ const pairChoices = new Map<string, boolean>();
 const isPicked = (c: UiCandidate) => c.uses > 0 && (pairChoices.get(c.from) ?? (c.match === 100 && mdbOf(c.from) === null));
 const compareNow = () => send({ type: 'compare', from: goes, to: stays, map: variantMap });
 
+/** Duplicates: the pairs found, and the search by name. */
 function candidateList(): HTMLElement[] {
   const typed = nameBox.value.trim(), found = typed ? byName(localList!, typed) : [], hit = new Set(found.map(l => l.id));
   const pairs = typed ? candidates.filter(c => hit.has(c.from) || hit.has(c.to)) : candidates, rest = typed ? leftovers.filter(l => hit.has(l.id)) : leftovers;
@@ -399,6 +415,7 @@ function candidateList(): HTMLElement[] {
   ];
 }
 
+/** Duplicates: two components side by side, first one instance and then the rest. */
 function mergeView(): HTMLElement[] {
   const locals = localList ?? [];
   const reset = () => { compared = null; variantMap = {}; };
@@ -449,6 +466,7 @@ function mergeView(): HTMLElement[] {
       h('button', { className: c.tried ? '' : 'secondary', disabled: !any || !c.tried, onclick: () => merge(false) }, 'Replace the rest'))];
 }
 
+/** Icons. */
 function iconsView(): HTMLElement[] {
   const choiceOf = (i: UiIcon) => {
     let c = iconChoices.get(i.mdb);
@@ -491,6 +509,7 @@ function iconsView(): HTMLElement[] {
   ];
 }
 
+/** Start: what the page still needs, with the next step marked. */
 function startView(): HTMLElement[] {
   const checkNow = () => { iconChoices.clear(); shadowChoices.clear(); choices.scan.clear(); send({ type: 'check' }); };
   if (!checked) return [h('div', { className: 'start' }, h('p', {}, 'See what this page still needs to match the shop.'), h('button', { onclick: checkNow }, 'Check this page'))];
@@ -517,6 +536,7 @@ function startView(): HTMLElement[] {
 
 const shade = (css: string) => h('span', { className: 'shade' }, h('i', { style: `box-shadow:${css || 'none'}` } as Props));
 
+/** Shadows. */
 function shadowsView(): HTMLElement[] {
   const choiceOf = (s: UiShadow) => {
     let c = shadowChoices.get(s.key);
@@ -557,6 +577,7 @@ function shadowsView(): HTMLElement[] {
   ];
 }
 
+/** MDB map. */
 function partsView(): HTMLElement[] {
   const noteOf = (p: UiPart, use: string, shop: string) => partNote({ name: p.name, rule: p.rule, use: p.use, shop: p.shop }, use, shop);
   const choiceOf = (p: UiPart) => {
@@ -602,6 +623,7 @@ function partsView(): HTMLElement[] {
   ];
 }
 
+/** Build. */
 function buildView(): HTMLElement[] {
   const pick = (set: Set<string>, all: string[]) => all.map(x => check(x, set.has(x), v => { if (v) set.add(x); else set.delete(x); render(); }));
   const count = buttonSpecs([...sevOn], [...varOn]).length;
@@ -621,6 +643,7 @@ function buildView(): HTMLElement[] {
   ];
 }
 
+/** Standard set. */
 function setupView(): HTMLElement[] {
   const palettes = [...(plan?.palettes ?? []), ...Object.keys(PALETTES).filter(p => !plan?.palettes.includes(p))];
   const pick = (label: string, value: string, set: (v: string) => void) => {
@@ -656,6 +679,7 @@ function setupView(): HTMLElement[] {
   ];
 }
 
+/** Variables. */
 function healthView(): HTMLElement[] {
   const issues = result?.health ?? [];
   const fixable = issues.filter(i => i.fix);
@@ -687,6 +711,7 @@ const newsView = (): HTMLElement[] => [h('div', { className: 'list' }, ...RELEAS
 // Every tab but the changelog has help; leaving one out does not compile.
 const helpFor: Record<Exclude<Tab, 'news'>, Help> = HELP;
 let helpOpen = false;
+/** The line on top of a tab, and its help when it is open. */
 function helpView(t: Exclude<Tab, 'news'>): HTMLElement {
   const { what, steps, changes } = helpFor[t];
   return h('div', { className: 'help' },
@@ -695,6 +720,7 @@ function helpView(t: Exclude<Tab, 'news'>): HTMLElement {
     helpOpen && h('div', { className: 'answer' }, h('ol', {}, ...steps.map(s => h('li', {}, s))), h('div', {}, h('strong', {}, 'What changes: '), changes)));
 }
 
+/** Draws the open tab again. Keeps scroll position, open details and focus, so nothing jumps. */
 function render() {
   const view = { start: startView, sources: sourcesView, merge: mergeView, shadows: shadowsView, scan: scanView, replace: replaceView, icons: iconsView, parts: partsView, build: buildView, setup: setupView, health: healthView, news: newsView }[tab];
   const box = $(tab);
@@ -708,14 +734,17 @@ function render() {
   if (focus >= 0) (box.querySelectorAll('button,input,select')[focus] as HTMLElement | undefined)?.focus({ preventScroll: true });
 }
 
+/** Asks for the values of the selected layers, or remembers to ask once the plugin is free. */
 function inspect() {
   if (isBusy) { inspectLater = true; return; }
   isBusy = true;
   choices.replace.clear();
   send({ type: 'inspect', deep });
 }
+/** Asks which standard variables are missing. */
 function askPlan() { send({ type: 'plan', primary, surface }); }
 
+/** Switches to a tab. */
 function open(next: Tab) {
   if (tab === 'replace' && next !== 'replace') send({ type: 'stop-inspect' });
   if (next !== tab) helpOpen = false;
@@ -744,7 +773,7 @@ function review(m: Extract<ToUi, { type: 'review' }>) {
   behind(true);
   const button = h('button', { onclick: () => { close(); send({ ...m.request, mains: [...on] }); } });
   const label = () => {
-    button.textContent = [m.plain ? plural(m.plain, 'plain layer') : '', on.size ? plural(on.size, 'main component') : ''].filter(Boolean).join(' and ').replace(/^/, 'Change ') || 'Change';
+    button.textContent = [m.plain ? plural(m.plain, 'plain layer') : '', on.size ? plural(on.size, 'main component') : ''].filter(Boolean).join(' and ').replace(/^/, 'Change ');
     button.disabled = !m.plain && !on.size;
     if (button.disabled) button.textContent = 'Tick what may change';
   };
@@ -761,6 +790,7 @@ function review(m: Extract<ToUi, { type: 'review' }>) {
   box.querySelector('input')?.focus();
 }
 
+/** The line on top: what happened, what to look at, and what was skipped. */
 function message(text: string, skipped: SkipGroup[] = [], bad = false, look: SkipGroup[] = []) {
   const box = $('message');
   box.hidden = false;
@@ -787,7 +817,7 @@ window.onmessage = (e: MessageEvent) => {
     case 'idle':
       isBusy = false;
       $('busy').hidden = true;
-      if (inspectLater) { inspectLater = false; if (tab === 'replace') inspect(); }
+      if (inspectLater) { inspectLater = false; if (tab === 'replace' && $('review').hidden) inspect(); }
       return;
     case 'review': review(m); return;
     case 'error': message(m.text, [], true); break;

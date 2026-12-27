@@ -1,3 +1,8 @@
+/** Keeps Figma usable during long work, and turns failures into words. */
+
+/** What went wrong, in words. Figma throws texts as well as errors. */
+export const reasonOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
 /** Long work runs in slices this long, so Figma stays usable and Cancel gets through. */
 const SLICE_MS = 50;
 

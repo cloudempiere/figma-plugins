@@ -1,3 +1,5 @@
+/** Start of the plugin. Receives what a person asked in the panel, does it, and reports back, one request at a time. */
+
 import { baseEvidence } from '../core/basesize';
 import { sameValue, showValue } from '../core/color';
 import { reportJson, reportMarkdown, tokensJson } from '../core/export';
@@ -16,7 +18,7 @@ import { buildButton, buttonExists, knownSet } from './build';
 import { fileIcons, findIcons, ownIcon, redrawsFor, stillMdb, swapIcons, type FileIcons, type IconGroup } from './icons';
 import { locate } from './mains';
 import { comparePair, detect, mergeUses, usesOf, whyNot, type Compared, type VariantMap, inMain, clash, likeUses, type Use } from './merge';
-import { pacer } from './pace';
+import { pacer, reasonOf } from './pace';
 import { findParts, writeNotes, writtenNote, type PartGroup, onMdbPage } from './parts';
 import { findShadows, linkShadows, type ShadowGroup } from './shadows';
 import { readNode, scan } from './scan';
@@ -46,6 +48,8 @@ let sources: SourceGroup[] = [];
 let sourcePlace: Place | null = null;
 /** The choices with which one copy was replaced, so the rest may follow. */
 let tried = '';
+/** What was selected when the check screen opened: looking at a main component there selects something else. */
+let aimed: string[] = [];
 let inspecting: { deep: boolean } | null = null;
 let cancelled = false;
 let inspectRunning = false;
@@ -63,6 +67,7 @@ const uiRow = (r: Row): UiRow => {
   };
 };
 
+/** Works out the rows again and shows them. */
 function sendResult() {
   rows = buildRows(usages, store.infos, base);
   health = checkHealth(store.infos, base);
@@ -74,6 +79,7 @@ function sendResult() {
 /** A value that still has to be linked. */
 const open = (u: Usage) => !u.linked && u.value !== 0;
 
+/** Reads the layers and shows the result. False when it was cancelled; the earlier result then stays. */
 async function runScan(roots: readonly SceneNode[], hidden: boolean): Promise<boolean> {
   figma.skipInvisibleInstanceChildren = !hidden;
   cancelled = false;
@@ -91,15 +97,10 @@ async function runScan(roots: readonly SceneNode[], hidden: boolean): Promise<bo
   return true;
 }
 
+/** The layers to start from. For a page, everything on it. */
 async function rootsOf(ids: string[]): Promise<SceneNode[]> {
   const nodes = await Promise.all(ids.map(id => figma.getNodeByIdAsync(id)));
   return nodes.flatMap(n => (!n ? [] : n.type === 'PAGE' ? [...n.children] : [n as SceneNode]));
-}
-
-async function rescan() {
-  if (!last) return;
-  const roots = await rootsOf(last.rootIds);
-  await runScan(roots, last.hidden);
 }
 
 const inComponent = (node: SceneNode) => {
@@ -125,7 +126,7 @@ async function update(touched: Set<SceneNode>) {
   await store.refresh();
   sendResult();
   // A change in a main component also changes its instances, so those need a full scan.
-  if ([...touched].some(n => !n.removed && inComponent(n))) await rescan();
+  if ([...touched].some(n => !n.removed && inComponent(n))) await runScan(await rootsOf(last.rootIds), last.hidden);
 }
 
 /** What the selected layers hold now, linked or not, one row per value. */
@@ -133,6 +134,7 @@ async function inspect() {
   if (!inspecting) return;
   cancelled = false;
   inspectRunning = true;
+  figma.skipInvisibleInstanceChildren = false;
   const found = await scan(figma.currentPage.selection, { hidden: true, linked: true, deep: inspecting.deep },
     n => send({ type: 'busy', text: `Reading… ${n} layers`, cancellable: true }), () => cancelled).finally(() => { inspectRunning = false; });
   if (found.cancelled) {
@@ -153,6 +155,7 @@ async function inspect() {
   send({ type: 'inspected', rows: replaceRows.map(uiRow), vars: store.infos, base, layers: found.layers });
 }
 
+/** Shows the icons found, each with its suggestion. */
 function sendIcons(where: string) {
   send({
     type: 'icons', where, icons: icons.map(g => ({
@@ -162,18 +165,19 @@ function sendIcons(where: string) {
   });
 }
 
-async function searchIcons() {
-  if (!iconPlace) return;
+/** Finds the icons, in the whole file one page at a time. */
+async function searchIcons(place: Place) {
+  iconPlace = place;
   cancelled = false;
   figma.skipInvisibleInstanceChildren = true;
   const found = { groups: new Map<string, IconGroup>(), seen: new Set<string>() };
   // One page at a time: a page has to be loaded before its layers can be read.
-  const pages = iconPlace.file ? iconPlace.rootIds.map(id => [id]) : [iconPlace.rootIds];
+  const pages = place.file ? place.rootIds.map(id => [id]) : [place.rootIds];
   icons = [];
   for (const [i, ids] of pages.entries()) {
-    const progress = (n: number) => send({ type: 'busy', text: `${iconPlace!.file ? `Page ${i + 1} of ${pages.length}` : 'Looking for icons'}… ${n} found`, cancellable: true });
+    const progress = (n: number) => send({ type: 'busy', text: `${place.file ? `Page ${i + 1} of ${pages.length}` : 'Looking for icons'}… ${n} found`, cancellable: true });
     progress(found.seen.size);
-    if (iconPlace.file) {
+    if (place.file) {
       const page = await figma.getNodeByIdAsync(ids[0]);
       if (page?.type !== 'PAGE') continue;
       await page.loadAsync();
@@ -187,12 +191,13 @@ async function searchIcons() {
     }
     icons = result.groups;
   }
-  sendIcons(iconPlace.label);
+  sendIcons(place.label);
 }
 
 const fileOr = (where: Where | 'file'): Place | null =>
   where === 'file' ? { rootIds: figma.root.children.map(p => p.id), label: 'whole file', file: true } : placeFor(where);
 
+/** Finds components from outside, and the ones in this file that could take their place. */
 async function searchSources() {
   if (!sourcePlace) return;
   const place = sourcePlace;
@@ -221,6 +226,7 @@ async function searchSources() {
 
 const choiceKey = (m: { from: string; to: string }, c: Compared) => JSON.stringify([m.from, m.to, c.pairs.map(p => p.to?.id ?? '')]);
 
+/** Compares two components for the panel. Null when it was cancelled. */
 async function runCompare(m: { from: string; to: string; map: VariantMap }): Promise<Compared | null> {
   const busy = () => send({ type: 'busy', text: 'Comparing…', cancellable: true });
   const rest = pacer(busy);
@@ -253,6 +259,7 @@ function placeFor(where: Where): Place | null {
 
 const keyOf = (g: ShadowGroup) => `${g.css}|${g.style}`;
 
+/** Finds the shadows and shows them. */
 async function searchShadows() {
   if (!shadowPlace) return;
   cancelled = false;
@@ -276,8 +283,7 @@ async function checkPage() {
   const before = last;
   last = { ...place, pageId: page.id, hidden: false };
   if (!(await runScan(page.children, false))) { last = before; return void figma.notify('Check cancelled'); }
-  iconPlace = place;
-  await searchIcons();
+  await searchIcons(place);
   if (cancelled) return;
   shadowPlace = place;
   await searchShadows();
@@ -291,6 +297,7 @@ async function checkPage() {
   });
 }
 
+/** Finds the MDB components and shows them. */
 async function searchParts() {
   if (!partPlace) return;
   cancelled = false;
@@ -307,10 +314,12 @@ async function searchParts() {
   });
 }
 
+const pageOf = (n: BaseNode): PageNode | null => { let p: BaseNode | null = n; while (p && p.type !== 'PAGE') p = p.parent; return p; };
+
 const SHOW_LIMIT = 500;
+/** Selects layers in Figma. Only one page can be shown, so it says how many are elsewhere. */
 async function show(ids: string[]) {
   const nodes = (await Promise.all([...new Set(ids)].slice(0, SHOW_LIMIT).map(id => figma.getNodeByIdAsync(id)))).filter(n => n) as SceneNode[];
-  const pageOf = (n: BaseNode) => { let p: BaseNode | null = n; while (p && p.type !== 'PAGE') p = p.parent; return p as PageNode | null; };
   const page = nodes.length ? pageOf(nodes[0]) : null;
   if (!page) return void figma.notify('Those layers no longer exist. Scan again.');
   if (page !== figma.currentPage) await figma.setCurrentPageAsync(page);
@@ -321,6 +330,7 @@ async function show(ids: string[]) {
   figma.viewport.scrollAndZoomIntoView(here);
 }
 
+/** Selects the main component behind a row. */
 async function showMain(row: Row) {
   const u = row.usages.find(x => x.inInstance);
   let n = u && ((await figma.getNodeByIdAsync(u.nodeId)) as BaseNode | null);
@@ -331,6 +341,7 @@ async function showMain(row: Row) {
   await show([main.id]);
 }
 
+/** Puts equal reasons together, so the panel stays short. */
 function groupSkips(skips: Skip[]): SkipGroup[] {
   const by = new Map<string, Set<string>>();
   for (const s of skips) by.set(s.reason, (by.get(s.reason) ?? new Set()).add(s.nodeId));
@@ -360,10 +371,8 @@ async function approved(request: Change, items: { id: string; what: string }[], 
   const count = at.mains.reduce((n, t) => n + t.parts.size, 0) <= COUNT_LIMIT;
   const mains = [];
   for (const t of at.mains) {
-    let page: BaseNode | null = t.owner;
-    while (page && page.type !== 'PAGE') page = page.parent;
     const copies = count ? (await Promise.all([...t.parts].map(c => c.getInstancesAsync()))).reduce((n, l) => n + l.length, 0) : null;
-    mains.push({ id: t.owner.id, name: t.owner.name, page: page?.name ?? '', layers: t.layers.size, copies, what: [...t.what] });
+    mains.push({ id: t.owner.id, name: t.owner.name, page: pageOf(t.owner)!.name, layers: t.layers.size, copies, what: [...t.what] });
   }
   send({ type: 'review', request, plain: at.plain, mains });
   return null;
@@ -371,6 +380,7 @@ async function approved(request: Change, items: { id: string; what: string }[], 
 
 const planFor = (primary: string, surface: string) => standardPlan(store.infos, base, primary, surface);
 
+/** Does one request. Every change first goes through the check screen when it touches a main component. */
 async function handle(m: ToPlugin): Promise<void> {
   switch (m.type) {
     case 'ready':
@@ -410,6 +420,8 @@ async function handle(m: ToPlugin): Promise<void> {
       return show(m.nodeIds);
 
     case 'apply': {
+      // An icon search leaves this on, and Figma then hides layers that the scan did find.
+      figma.skipInvisibleInstanceChildren = false;
       const list = new Map((m.from === 'scan' ? rows : replaceRows).map(r => [r.id, r]));
       const mains = await approved(m, m.picks.flatMap(p => {
         const row = list.get(p.rowId);
@@ -449,7 +461,7 @@ async function handle(m: ToPlugin): Promise<void> {
             for (const s of r.skipped) skips.push(s);
             for (const n of r.touched) touched.add(n);
           } catch (e) {
-            const reason = e instanceof Error ? e.message : String(e);
+            const reason = reasonOf(e);
             for (const u of row.usages) skips.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason });
             handled += row.usages.length;
           }
@@ -472,9 +484,8 @@ async function handle(m: ToPlugin): Promise<void> {
     case 'icons': {
       const place = fileOr(m.where);
       if (!place) return;
-      iconPlace = place;
       send({ type: 'busy', text: 'Looking for icons…', cancellable: true });
-      return searchIcons();
+      return searchIcons(place);
     }
 
     case 'show-icon':
@@ -564,7 +575,7 @@ async function handle(m: ToPlugin): Promise<void> {
       if (!c) return;
       const key = choiceKey(m, c);
       if (!m.one && tried !== key) return send({ type: 'error', text: 'Replace one instance first and look at it.' });
-      const selected = figma.currentPage.selection.map(n => n.id), no = m.one && whyNot(c, selected);
+      const selected = aimed = m.mains ? aimed : figma.currentPage.selection.map(n => n.id), no = m.one && whyNot(c, selected);
       if (no) return send({ type: 'error', text: `The selected one was not replaced, and nothing was changed. ${no}.` });
       const uses = usesOf(c, m.one, selected);
       const fix = c.from.id === c.to.id;
@@ -729,7 +740,7 @@ async function handle(m: ToPlugin): Promise<void> {
         for (const name of m.names) {
           const token = all.get(name);
           if (!token) continue;
-          try { await store.ensure(token, all); made++; } catch (e) { failed.push(e instanceof Error ? e.message : String(e)); }
+          try { await store.ensure(token, all); made++; } catch (e) { failed.push(reasonOf(e)); }
           if (made % 25 === 0) send({ type: 'busy', text: `Creating variables… ${made}/${m.names.length}`, cancellable: false });
         }
       });
@@ -746,7 +757,7 @@ async function handle(m: ToPlugin): Promise<void> {
         for (const key of m.keys) {
           const issue = health.find(h => h.key === key);
           if (!issue?.fix) continue;
-          try { await store.fix(issue.fix); made++; } catch (e) { failed.push(`${issue.variable}: ${e instanceof Error ? e.message : e}`); }
+          try { await store.fix(issue.fix); made++; } catch (e) { failed.push(`${issue.variable}: ${reasonOf(e)}`); }
         }
       });
       send({ type: 'done', text: `Improved ${made} variables.`, skipped: failed.map(reason => ({ reason, count: 1, nodeIds: [] })) });
@@ -776,7 +787,7 @@ figma.ui.onmessage = (m: ToPlugin) => {
   if (m.type === 'cancel') { cancelled = true; return; }
   // One at a time, in order: a dropped message would leave the panel waiting.
   queue = queue.then(() => handle(m))
-    .catch(e => send({ type: 'error', text: e instanceof Error ? e.message : String(e) }))
+    .catch(e => send({ type: 'error', text: reasonOf(e) }))
     .then(() => send({ type: 'idle' }));
 };
 

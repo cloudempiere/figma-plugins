@@ -1,6 +1,7 @@
 /** The help of one tab: what it is for, what to do, and what it changes in the design. */
 export interface Help { what: string; steps: string[]; changes: string }
 
+/** The help of every tab. */
 export const HELP = {
   start: {
     what: 'Checks the page and shows what to do next.',

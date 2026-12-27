@@ -1,5 +1,8 @@
+/** Which PrimeNG part and shop component replace an MDB component, and the note about it in a description. */
+
 import { PARTS, type Part } from './part-data';
 
+/** The entry for an MDB component, by its name. */
 export const partOf = (name: string): Part | undefined => {
   const key = name.trim().toLowerCase();
   return Object.prototype.hasOwnProperty.call(PARTS, key) ? PARTS[key] : undefined;
@@ -19,6 +22,7 @@ export function partNote(part: Part, use: string, shop: string): string {
 }
 
 const NOTE = /^Token Bridge: [^\n]*(?:\n[^\n]*\S[^\n]*)*/m;
+/** The note this plugin wrote into a description, or empty. */
 export const readNote = (description: string) => NOTE.exec(description)?.[0] ?? '';
 
 /** Puts the note into a description. Everything a person wrote stays. */

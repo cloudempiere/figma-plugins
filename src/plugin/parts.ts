@@ -1,9 +1,12 @@
+/** Finds MDB components and writes into their description what replaces them. */
+
 import { partNote, partOf, readNote, withNote } from '../core/parts';
 import type { Part } from '../core/part-data';
 import type { Skip, Step } from './apply';
-import { pacer } from './pace';
+import { pacer, reasonOf } from './pace';
 
 type Main = ComponentNode | ComponentSetNode;
+/** One MDB component and where it is used. */
 export interface PartGroup {
   part: Part;
   /** Main components in this file; only these can get a description. */
@@ -18,12 +21,14 @@ export interface PartGroup {
 const BATCH = 100;
 const ownerOf = (c: ComponentNode): Main => (c.parent?.type === 'COMPONENT_SET' ? c.parent : c);
 
+/** True when the page is named after MDB. */
 export function onMdbPage(node: BaseNode): boolean {
   let p: BaseNode | null = node;
   while (p && p.type !== 'PAGE') p = p.parent;
   return !!p && /\bmdb\b/i.test(p.name);
 }
 
+/** Finds MDB components, both the main components and their uses. */
 export async function findParts(roots: readonly SceneNode[], progress: (layers: number) => void, cancelled: () => boolean): Promise<{ groups: PartGroup[]; cancelled: boolean }> {
   const groups = new Map<string, PartGroup>();
   const seenMain = new Set<string>(), seenUse = new Set<string>();
@@ -68,8 +73,10 @@ export function writtenNote(g: PartGroup): string {
   return notes.size === 1 ? [...notes][0] : '';
 }
 
+/** One component with the answers a person approved. */
 export interface PartPick { group: PartGroup; use: string; shop: string }
 
+/** Writes the approved answers. What a person wrote in a description stays. */
 export async function writeNotes(picks: PartPick[], step: Step): Promise<{ done: number; skipped: Skip[]; stopped: boolean }> {
   const out = { done: 0, skipped: [] as Skip[], stopped: false };
   for (const { group, use, shop } of picks) {
@@ -79,7 +86,7 @@ export async function writeNotes(picks: PartPick[], step: Step): Promise<{ done:
         if (!use.trim()) throw new Error('No match given');
         main.description = withNote(main.description, partNote(group.part, use, shop));
         out.done++;
-      } catch (e) { out.skipped.push({ nodeId: main.id, nodeName: group.part.name, reason: e instanceof Error ? e.message : String(e) }); }
+      } catch (e) { out.skipped.push({ nodeId: main.id, nodeName: group.part.name, reason: reasonOf(e) }); }
       if (await step(1)) return { ...out, stopped: true };
     }
   }

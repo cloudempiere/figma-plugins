@@ -2,6 +2,14 @@
 
 Every version is tested in a simulated file. Also worked in real Figma, in a copy of the shop file: Build Button, replacing a button with its icon, correcting a button and swapping icons. Not tried there yet: changing shadows, linking variables, and undo.
 
+## 0.28.2 (2026-12-27)
+- **Duplicates**: "Show in Figma" on the check screen no longer changes which button **Replace one** takes.
+- **External**: a detached copy with a layer that was turned, moved or resized by hand is no longer connected again. Before, that change was lost without a word.
+- **Icons**: icons in hidden layers are swapped too, instead of "no longer exists".
+- **Scan**: "All shown" ticks only the rows you can see. A selection made during work no longer replaces the list behind the check screen.
+- **Shadows**: a clear message when a layer was deleted after the search.
+- **Standard set**: a new font variable keeps its `--font-…` name for code when you rename it.
+
 ## 0.28.1 (2026-12-27)
 - **Duplicates**: when the selected one cannot be replaced, nothing changes and the plugin says why. Before, **Replace one** took another one instead.
 

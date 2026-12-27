@@ -1,3 +1,5 @@
+/** Compares two components layer by layer and says in words what differs. */
+
 /** One layer, reduced to what matters when two components are compared. */
 export interface Snap {
   type: string; name: string; wraps: number;
@@ -11,6 +13,7 @@ export interface Snap {
   part: { id: string; family: string; name: string; settings: Record<string, string> } | null;
   hidden: number; kids: Snap[];
 }
+/** The result in one word, from identical to better keep both. */
 export type Verdict = 'same' | 'look' | 'part' | 'different';
 /** `build` and `look` count as differences; a `note` does not. */
 export interface Diff { kind: 'build' | 'look' | 'note'; text: string }

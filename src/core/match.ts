@@ -1,3 +1,5 @@
+/** Finds the variable that fits a value, and says how sure that is. The heart of the Scan tab. */
+
 import { colorDistance, isColor, oklab, sameValue, showValue } from './color';
 import { paletteTokens, standardTokens } from './standard';
 import type { Kind, Rgba, Row, Suggestion, Token, Usage, Value, VarInfo } from './types';
@@ -47,6 +49,7 @@ function remember<T>(cache: Map<string, T>, key: string, make: () => T): T {
 }
 
 const hints = new Map<string, string[]>();
+/** Words in layer names that say what a layer is, such as `form` or `hover`. They help to choose between roles with the same color. */
 export function hintsOf(text: string): string[] {
   return remember(hints, text, () => {
     const w = words(text);
@@ -69,6 +72,7 @@ const categories = new Map<string, { name: string; kinds: Kind[] } | null>();
 export function categoryOf(v: { name: string; collection: string }): { name: string; kinds: Kind[] } | null {
   return remember(categories, `${v.name}\n${v.collection}`, () => findCategory(v));
 }
+/** The name of the variable counts first, then that of its collection. */
 function findCategory(v: { name: string; collection: string }): { name: string; kinds: Kind[] } | null {
   for (const text of [v.name, v.collection]) {
     const hit = CATEGORIES.find(([, re]) => re.test(words(text)));
@@ -78,15 +82,19 @@ function findCategory(v: { name: string; collection: string }): { name: string; 
 }
 
 const FILLS = ['TEXT_FILL', 'FRAME_FILL', 'SHAPE_FILL'];
+/** The type of variable that this kind of value needs. */
 export const typeOf = (kind: Kind) =>
   kind === 'fill' || kind === 'stroke' || kind === 'text-color' ? 'COLOR' : kind === 'font-family' ? 'STRING' : 'FLOAT';
 
+/** True when Figma offers a variable with these scopes for this property. */
 export function scopeAllows(scopes: string[], scope: string): boolean {
   return scopes.includes('ALL_SCOPES') || scopes.includes(scope) || (FILLS.includes(scope) && scopes.includes('ALL_FILLS'));
 }
 
+/** Whether a variable is meant for a value. `unsure` when its name does not say. */
 type Fit = 'yes' | 'unsure' | 'no';
 
+/** Checks type, scope and purpose, but not the value. */
 export function fits(u: Pick<Usage, 'kind' | 'scope'>, v: VarInfo): Fit {
   if (v.type !== typeOf(u.kind) || !scopeAllows(v.scopes, u.scope)) return 'no';
   if (!v.scopes.includes('ALL_SCOPES') || v.type === 'COLOR') return 'yes';
@@ -108,6 +116,7 @@ const difference = (kind: Kind, from: Value, to: Value) => {
 
 const NOTICEABLE = 2;
 
+/** How far two values are apart. Colors with another transparency never match. */
 function distance(a: Value, b: Value): number {
   if (isColor(a) && isColor(b)) return Math.abs(a.a - b.a) > 0.005 ? Infinity : colorDistance(a, b);
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b);
@@ -116,6 +125,7 @@ function distance(a: Value, b: Value): number {
 
 const closeEnough = (v: Value) => (typeof v === 'number' ? Math.max(2, Math.abs(v) * 0.15) : NOTICEABLE);
 
+/** The best variable for one value, else a standard one to create, else the closest ones to choose from. */
 export function suggest(u: Usage, vars: VarInfo[], tokens: Token[]): Suggestion {
   // A paint keeps its own opacity when it is linked, so compare the solid color.
   const value: Value = isColor(u.value) ? { ...u.value, a: 1 } : u.value;
@@ -200,6 +210,7 @@ function inventNames(rows: Row[], vars: VarInfo[]): void {
   }
 }
 
+/** Puts equal values with the same suggestion in one row, most used first. */
 export function buildRows(usages: Usage[], vars: VarInfo[], base: number): Row[] {
   const tokens = standardTokens(base);
   const rows = new Map<string, Row>();

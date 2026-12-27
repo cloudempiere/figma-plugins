@@ -1,9 +1,11 @@
 /** Settings of one variant, such as { Size: 'Large' }. */
 export type Settings = Record<string, string>;
+/** Why a component is not in this file. `detached` means the link was cut by hand. */
 export type Origin = 'library' | 'deleted' | 'missing' | 'detached';
 
 /** "Label#12:3" and "label" are the same setting in two components. */
 export const settingName = (name: string) => name.replace(/#[^#]*$/, '').trim().toLowerCase();
+/** Compares names without looking at capitals and extra spaces. */
 export const sameName = (a: string, b: string) => clean(a) === clean(b);
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 

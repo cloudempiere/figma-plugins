@@ -1,7 +1,11 @@
+/** Colors: reading and writing hex, comparing, and showing a value to a person. */
+
 import type { Kind, Rgba, Value } from './types';
 
+/** Tells a color from a number or a text. */
 export const isColor = (v: Value): v is Rgba => typeof v === 'object';
 
+/** Reads `#rrggbb`. Always fully opaque. */
 export function fromHex(hex: string): Rgba {
   const n = parseInt(hex.slice(1), 16);
   return { r: (n >> 16) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255, a: 1 };
@@ -9,12 +13,14 @@ export function fromHex(hex: string): Rgba {
 
 const byte = (x: number) => Math.round(x * 255);
 
+/** Writes `#rrggbb`. Transparency is left out. */
 export function toHex(c: Rgba): string {
   return '#' + [c.r, c.g, c.b].map(x => byte(x).toString(16).padStart(2, '0')).join('');
 }
 
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
+/** The color in OKLab, where equal steps look equally large to the eye. */
 export function oklab(c: Rgba): [number, number, number] {
   const r = linear(c.r), g = linear(c.g), b = linear(c.b);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -36,6 +42,7 @@ export function colorDistance(a: Rgba, b: Rgba): number {
 /** Radii this large all render as a pill. */
 export const PILL = 500;
 
+/** True when nobody would see a difference. Two very large corner radii are the same pill. */
 export function sameValue(kind: Kind | undefined, a: Value, b: Value): boolean {
   if (isColor(a) && isColor(b)) return toHex(a) === toHex(b) && Math.abs(a.a - b.a) < 0.005;
   if (typeof a === 'number' && typeof b === 'number')
@@ -45,6 +52,7 @@ export function sameValue(kind: Kind | undefined, a: Value, b: Value): boolean {
 
 const round = (n: number) => String(Math.round(n * 100) / 100);
 
+/** The value as a person reads it, such as `#FF0000 50%` or `16px`. */
 export function showValue(kind: Kind | undefined, v: Value): string {
   if (isColor(v)) return toHex(v).toUpperCase() + (v.a < 0.995 ? ` ${Math.round(v.a * 100)}%` : '');
   if (typeof v === 'number') return kind === 'font-weight' ? String(v) : `${round(v)}px`;

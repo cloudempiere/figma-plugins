@@ -4,10 +4,12 @@
  */
 import { pacer } from './pace';
 
+/** What a person ticks on the check screen. */
 export type Main = ComponentNode | ComponentSetNode;
 /** A layer that may be written to, and the main component it is part of, if any. A set counts as one. */
 export interface Spot { node: SceneNode; owner: Main | null }
 
+/** False for a component that was deleted: Figma still knows it, but it is on no page. */
 export function onPage(node: BaseNode): boolean {
   let p: BaseNode | null = node;
   while (p && p.type !== 'PAGE') p = p.parent;
@@ -20,6 +22,7 @@ function instanceAt(node: SceneNode, swap: boolean): InstanceNode | null {
   return null;
 }
 
+/** The main component a layer is part of, or null. */
 function mainAround(node: SceneNode): Main | null {
   for (let n: any = node; n && n.type !== 'PAGE'; n = n.parent)
     if (n.type === 'COMPONENT') return n.parent?.type === 'COMPONENT_SET' ? n.parent : n;
@@ -52,6 +55,7 @@ export function guard(node: SceneNode, swap: boolean, approved: ReadonlySet<stri
   if (owner && !approved.has(owner.id)) throw new Error('In a main component you did not tick');
 }
 
+/** One main component a change would touch, with the layers in it. */
 export interface Touched { owner: Main; layers: Set<string>; what: Set<string>; parts: Set<ComponentNode> }
 /** What a change would touch: plain layers, and layers in main components. Null when cancelled. */
 export async function locate(items: { id: string; what: string }[], swap: boolean, progress: () => void, cancelled: () => boolean): Promise<{ plain: number; mains: Touched[] } | null> {

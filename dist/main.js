@@ -1139,11 +1139,11 @@ ${v.collection}`, () => findCategory(v));
   var ORDER = ["OLD", "IDEA", "WIP", "REVIEW", "READY", "LIVE"];
   var LABEL = /^\s*(?:(⚪|🟡|🟣|🟢|🔵|⚫)\uFE0F?\s*(?:(IDEA|WIP|REVIEW|READY|LIVE|OLD)\b)?|(IDEA|WIP|REVIEW|READY|LIVE|OLD)(?=\s*[·:|–-]))/u;
   function labelOf(name) {
-    var _a, _b;
+    var _a;
     const m = LABEL.exec(name);
     if (!m) return null;
     const found = [CIRCLES[m[1]], (_a = m[2]) != null ? _a : m[3]].filter(Boolean);
-    return (_b = ORDER.find((s) => found.includes(s))) != null ? _b : null;
+    return ORDER.find((s) => found.includes(s));
   }
   function statusOf(node) {
     for (let n2 = node; n2 && n2.type !== "PAGE" && n2.type !== "DOCUMENT"; n2 = n2.parent) {
@@ -1973,6 +1973,7 @@ ${note}` : note;
   }
 
   // src/plugin/pace.ts
+  var reasonOf = (e) => e instanceof Error ? e.message : String(e);
   var SLICE_MS = 50;
   function pacer(onPause = () => {
   }) {
@@ -2240,6 +2241,7 @@ ${note}` : note;
       if (depth2 === 0) this.aliases.set(v.id, next.name);
       return this.resolve(next, depth2 + 1);
     }
+    /** Takes in one variable. Types and values the plugin cannot use are left out. */
     async add(v) {
       var _a, _b;
       if (this.live.has(v.id) || !TYPES.includes(v.resolvedType)) return;
@@ -2278,6 +2280,7 @@ ${note}` : note;
         if (v) await this.add(v);
       }
     }
+    /** Loads the variables of the libraries the file uses. Slow, so only when asked. */
     async addLibraries(progress) {
       const keys = [];
       for (const c of await figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync())
@@ -2330,6 +2333,7 @@ ${note}` : note;
       await this.add(v);
       return v;
     }
+    /** Improves one variable. Everything linked to it stays linked. */
     async fix(f) {
       const v = this.live.get(f.id);
       if (!v) throw new Error("Variable no longer exists");
@@ -2395,7 +2399,6 @@ ${note}` : note;
       return __spreadProps(__spreadValues({}, figma.variables.setBoundVariableForPaint(p, "color", variable)), { opacity: (_a = p.opacity) != null ? _a : 1 });
     });
   }
-  var reasonOf = (e) => e instanceof Error ? e.message : String(e);
   function link(node, now, u, variable, to, exact) {
     const value = currentValue(now, u);
     if (value === void 0 || !sameValue(u.kind, value, u.value)) throw new Error("Changed since the scan");
@@ -2413,7 +2416,6 @@ ${note}` : note;
     }
   }
   async function linkLayer(node, usages2, variable, exact, skip) {
-    if (!node || node.removed) throw new Error("Layer no longer exists");
     if (isLocked(node)) throw new Error("Layer is locked");
     if (node.type === "TEXT" && node.hasMissingFont) throw new Error("Font is not available here");
     const to = plain(variable.resolveForConsumer(node).value);
@@ -2899,9 +2901,8 @@ ${note}` : note;
     const named = locals.filter((l) => sameName(l.node.name, g.name));
     const fit2 = named.filter((l) => !lostIn(g, l.node).length);
     const shared = (l) => {
-      var _a;
       const own = new Set([...g.mains.values()].flatMap((m) => Object.keys(settingsOf(m)).map(settingName)));
-      return Object.keys(settingsOf((_a = variantsOf(l.node)[0]) != null ? _a : {})).filter((k) => own.has(settingName(k))).length;
+      return Object.keys(settingsOf(variantsOf(l.node)[0])).filter((k) => own.has(settingName(k))).length;
     };
     const best = fit2.sort((a, b) => shared(b) - shared(a))[0];
     if (best) return { to: best.node.id, note: fit2.length > 1 ? `${fit2.length} components in this file have this name` : "" };
@@ -3187,14 +3188,19 @@ ${note}` : note;
   }
   var LOOK2 = ["visible", "opacity", "fills", "strokes", "strokeWeight", "effects", "cornerRadius", "fontSize", "fontName", "layoutMode", "itemSpacing", "paddingLeft", "paddingRight", "paddingTop", "paddingBottom"];
   var lookOf = (n2) => JSON.stringify(LOOK2.map((k) => typeof n2[k] === "symbol" ? "mixed" : n2[k]));
+  var samePlace = (a, b) => (a.type === "TEXT" ? ["x", "y"] : ["x", "y", "width", "height"]).every((k) => Math.abs(a[k] - b[k]) < 0.5);
   async function sameBuild(a, b, top = true) {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f, _g;
     if (!top && (a.type !== b.type || a.type !== "TEXT" && a.name !== b.name || ((_a = a.reactions) == null ? void 0 : _a.length))) return false;
     if (lookOf(top ? __spreadProps(__spreadValues({}, pick(a)), { visible: true, opacity: 1 }) : a) !== lookOf(top ? __spreadProps(__spreadValues({}, pick(b)), { visible: true, opacity: 1 }) : b)) return false;
     if (a.type === "INSTANCE" && ((_b = await a.getMainComponentAsync()) == null ? void 0 : _b.id) !== ((_c = await b.getMainComponentAsync()) == null ? void 0 : _c.id)) return false;
     const [x, y] = [(_d = a.children) != null ? _d : [], (_e = b.children) != null ? _e : []];
     if (x.length !== y.length) return false;
-    for (let i = 0; i < x.length; i++) if (!await sameBuild(x[i], y[i], false)) return false;
+    const placed = a.layoutMode === "NONE" && Math.abs(a.width - b.width) < 0.5 && Math.abs(a.height - b.height) < 0.5;
+    for (let i = 0; i < x.length; i++) {
+      if (Math.abs(((_f = x[i].rotation) != null ? _f : 0) - ((_g = y[i].rotation) != null ? _g : 0)) > 0.1 || placed && !samePlace(x[i], y[i])) return false;
+      if (!await sameBuild(x[i], y[i], false)) return false;
+    }
     return true;
   }
   var pick = (n2) => Object.fromEntries(LOOK2.map((k) => [k, n2[k]]));
@@ -3260,7 +3266,7 @@ ${note}` : note;
         owners.set(group.key, node);
         if (to === null) out.created.push(node.id);
       } catch (e) {
-        owners.set(group.key, e instanceof Error ? e : new Error(String(e)));
+        owners.set(group.key, new Error(reasonOf(e)));
       }
       if (await step2(0)) return __spreadProps(__spreadValues({}, out), { stopped: true });
     }
@@ -3288,7 +3294,7 @@ ${note}` : note;
             out.done++;
           }
         } catch (e) {
-          out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: e instanceof Error ? e.message : String(e) });
+          out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: reasonOf(e) });
         }
         if (await step2(1)) return __spreadProps(__spreadValues({}, out), { stopped: true });
       }
@@ -3540,7 +3546,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     var _a;
     const out = { redrawn: 0, done: 0, followed: 0, skipped: [], stopped: false };
     const skip = (nodeId, nodeName, e) => {
-      out.skipped.push({ nodeId, nodeName, reason: e instanceof Error ? e.message : String(e) });
+      out.skipped.push({ nodeId, nodeName, reason: reasonOf(e) });
     };
     const drawings = /* @__PURE__ */ new Map();
     try {
@@ -4198,7 +4204,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           main.description = withNote(main.description, partNote(group.part, use, shop));
           out.done++;
         } catch (e) {
-          out.skipped.push({ nodeId: main.id, nodeName: group.part.name, reason: e instanceof Error ? e.message : String(e) });
+          out.skipped.push({ nodeId: main.id, nodeName: group.part.name, reason: reasonOf(e) });
         }
         if (await step2(1)) return __spreadProps(__spreadValues({}, out), { stopped: true });
       }
@@ -4209,7 +4215,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   // src/plugin/snap.ts
   var plain3 = (v) => typeof v === "symbol" ? "mixed" : v != null ? v : null;
   var round2 = (v) => typeof v === "number" ? Math.round(v * 100) / 100 : plain3(v);
-  var json = (v) => JSON.stringify(v, (_, x) => typeof x === "symbol" ? "mixed" : typeof x === "number" ? Math.round(x * 1e3) / 1e3 : x);
+  var json = (v) => JSON.stringify(v, (_, x) => typeof x === "number" ? Math.round(x * 1e3) / 1e3 : x);
   var TEXT2 = ["fontName", "fontSize", "lineHeight", "letterSpacing", "textCase", "textDecoration", "fills"];
   var paints = (v) => Array.isArray(v) ? v.filter((p) => p.visible !== false).map((p) => {
     var _b, _c;
@@ -4262,8 +4268,8 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     };
     if (isText) {
       const parts2 = n2.getStyledTextSegments([...TEXT2]).map((s) => {
-        var _a2, _b2;
-        return __spreadProps(__spreadValues({}, Object.fromEntries(TEXT2.map((k) => [k, plain3(s[k])]))), { fills: paints((_b2 = (_a2 = s.fills) != null ? _a2 : n2.fills) != null ? _b2 : []) });
+        var _a2;
+        return __spreadProps(__spreadValues({}, Object.fromEntries(TEXT2.map((k) => [k, plain3(s[k])]))), { fills: paints((_a2 = s.fills) != null ? _a2 : n2.fills) });
       });
       look2["text style or color"] = [...new Set(parts2.map(json))].sort().join();
       set("text alignment", [(_e = n2.textAlignHorizontal) != null ? _e : "LEFT", (_f = n2.textAlignVertical) != null ? _f : "TOP", (_g = n2.textTruncation) != null ? _g : "DISABLED", (_h = n2.maxLines) != null ? _h : null], ["LEFT", "TOP", "DISABLED", null]);
@@ -4353,10 +4359,10 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     let page = to;
     while (page && page.type !== "PAGE") page = page.parent;
     const base2 = to.name.trim().toLowerCase().replace(/-(small|large)$/, "");
-    const all = page ? page.findAllWithCriteria({ types: ["COMPONENT", "COMPONENT_SET"] }).filter((n2) => {
+    const all = page.findAllWithCriteria({ types: ["COMPONENT", "COMPONENT_SET"] }).filter((n2) => {
       var _a;
       return ((_a = n2.parent) == null ? void 0 : _a.type) !== "COMPONENT_SET";
-    }) : [];
+    });
     const named = (name) => {
       var _a;
       return to.name.trim().toLowerCase() === name ? to : (_a = all.find((n2) => n2.name.trim().toLowerCase() === name && !retired(n2))) != null ? _a : null;
@@ -4525,7 +4531,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         if (seen(node) !== look2) out.restyled.push(node.id);
         out.done.push(node.id);
       } catch (e) {
-        out.skipped.push({ nodeId: node.id, nodeName: node.removed ? "" : node.name, reason: e instanceof Error ? e.message : String(e) });
+        out.skipped.push({ nodeId: node.id, nodeName: node.removed ? "" : node.name, reason: reasonOf(e) });
       }
       if (await step2(1)) return __spreadProps(__spreadValues({}, out), { stopped: true });
       if (one && out.done.length) break;
@@ -4618,7 +4624,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     for (const instance of [false, true]) for (const { group, to } of picks) {
       const uses = group.uses.filter((u) => u.instance === instance);
       if (!uses.length) continue;
-      if (!ids.has(to)) ids.set(to, to === NO_SHADOW ? "" : await styleFor(to).catch((e) => e instanceof Error ? e : new Error(String(e))));
+      if (!ids.has(to)) ids.set(to, to === NO_SHADOW ? "" : await styleFor(to).catch((e) => new Error(reasonOf(e))));
       const id = ids.get(to);
       for (const u of uses) {
         try {
@@ -4626,9 +4632,10 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           const found = await figma.getNodeByIdAsync(u.nodeId);
           const node = instance && found && !found.removed ? (await spotOf(found, false)).node : found;
           const effects = node && !node.removed && "effects" in node ? shown(node) : null;
+          if (!effects) throw new Error("Layer no longer exists");
           const already = instance && !!id && node.effectStyleId === id;
-          if (already || !effects || shadowCss(layersOf(effects)) !== group.css) {
-            if (!instance) throw new Error(effects ? "Changed since the search" : "Layer no longer exists");
+          if (already || shadowCss(layersOf(effects)) !== group.css) {
+            if (!instance) throw new Error("Changed since the search");
             out.followed++;
           } else {
             guard(node, false, mains);
@@ -4640,7 +4647,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
             out.done++;
           }
         } catch (e) {
-          out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: e instanceof Error ? e.message : String(e) });
+          out.skipped.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason: reasonOf(e) });
         }
         if (await step2(1)) return __spreadProps(__spreadValues({}, out), { stopped: true });
       }
@@ -4669,6 +4676,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   var sources = [];
   var sourcePlace = null;
   var tried = "";
+  var aimed = [];
   var inspecting = null;
   var cancelled = false;
   var inspectRunning = false;
@@ -4734,11 +4742,6 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const nodes = await Promise.all(ids.map((id) => figma.getNodeByIdAsync(id)));
     return nodes.flatMap((n2) => !n2 ? [] : n2.type === "PAGE" ? [...n2.children] : [n2]);
   }
-  async function rescan() {
-    if (!last) return;
-    const roots = await rootsOf(last.rootIds);
-    await runScan(roots, last.hidden);
-  }
   var inComponent = (node) => {
     for (let n2 = node; n2 && n2.type !== "PAGE"; n2 = n2.parent) if (n2.type === "COMPONENT") return true;
     return false;
@@ -4759,13 +4762,14 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     }
     await store.refresh();
     sendResult();
-    if ([...touched].some((n2) => !n2.removed && inComponent(n2))) await rescan();
+    if ([...touched].some((n2) => !n2.removed && inComponent(n2))) await runScan(await rootsOf(last.rootIds), last.hidden);
   }
   async function inspect() {
     var _a;
     if (!inspecting) return;
     cancelled = false;
     inspectRunning = true;
+    figma.skipInvisibleInstanceChildren = false;
     const found = await scan(
       figma.currentPage.selection,
       { hidden: true, linked: true, deep: inspecting.deep },
@@ -4805,17 +4809,17 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }))
     });
   }
-  async function searchIcons() {
-    if (!iconPlace) return;
+  async function searchIcons(place2) {
+    iconPlace = place2;
     cancelled = false;
     figma.skipInvisibleInstanceChildren = true;
     const found = { groups: /* @__PURE__ */ new Map(), seen: /* @__PURE__ */ new Set() };
-    const pages = iconPlace.file ? iconPlace.rootIds.map((id) => [id]) : [iconPlace.rootIds];
+    const pages = place2.file ? place2.rootIds.map((id) => [id]) : [place2.rootIds];
     icons = [];
     for (const [i, ids] of pages.entries()) {
-      const progress = (n2) => send({ type: "busy", text: `${iconPlace.file ? `Page ${i + 1} of ${pages.length}` : "Looking for icons"}\u2026 ${n2} found`, cancellable: true });
+      const progress = (n2) => send({ type: "busy", text: `${place2.file ? `Page ${i + 1} of ${pages.length}` : "Looking for icons"}\u2026 ${n2} found`, cancellable: true });
       progress(found.seen.size);
-      if (iconPlace.file) {
+      if (place2.file) {
         const page = await figma.getNodeByIdAsync(ids[0]);
         if ((page == null ? void 0 : page.type) !== "PAGE") continue;
         await page.loadAsync();
@@ -4828,7 +4832,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
       icons = result.groups;
     }
-    sendIcons(iconPlace.label);
+    sendIcons(place2.label);
   }
   var fileOr = (where) => where === "file" ? { rootIds: figma.root.children.map((p) => p.id), label: "whole file", file: true } : placeFor(where);
   async function searchSources() {
@@ -4958,8 +4962,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       last = before;
       return void figma.notify("Check cancelled");
     }
-    iconPlace = place2;
-    await searchIcons();
+    await searchIcons(place2);
     if (cancelled) return;
     shadowPlace = place2;
     await searchShadows();
@@ -5009,14 +5012,14 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       })
     });
   }
+  var pageOf = (n2) => {
+    let p = n2;
+    while (p && p.type !== "PAGE") p = p.parent;
+    return p;
+  };
   var SHOW_LIMIT = 500;
   async function show(ids) {
     const nodes = (await Promise.all([...new Set(ids)].slice(0, SHOW_LIMIT).map((id) => figma.getNodeByIdAsync(id)))).filter((n2) => n2);
-    const pageOf = (n2) => {
-      let p = n2;
-      while (p && p.type !== "PAGE") p = p.parent;
-      return p;
-    };
     const page = nodes.length ? pageOf(nodes[0]) : null;
     if (!page) return void figma.notify("Those layers no longer exist. Scan again.");
     if (page !== figma.currentPage) await figma.setCurrentPageAsync(page);
@@ -5052,7 +5055,6 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   }
   var COUNT_LIMIT = 40;
   async function approved(request, items, swap2) {
-    var _a;
     if (request.mains) return new Set(request.mains);
     cancelled = false;
     const busy = () => send({ type: "busy", text: "Looking for main components\u2026", cancellable: true });
@@ -5066,10 +5068,8 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const count2 = at.mains.reduce((n2, t) => n2 + t.parts.size, 0) <= COUNT_LIMIT;
     const mains = [];
     for (const t of at.mains) {
-      let page = t.owner;
-      while (page && page.type !== "PAGE") page = page.parent;
       const copies = count2 ? (await Promise.all([...t.parts].map((c) => c.getInstancesAsync()))).reduce((n2, l) => n2 + l.length, 0) : null;
-      mains.push({ id: t.owner.id, name: t.owner.name, page: (_a = page == null ? void 0 : page.name) != null ? _a : "", layers: t.layers.size, copies, what: [...t.what] });
+      mains.push({ id: t.owner.id, name: t.owner.name, page: pageOf(t.owner).name, layers: t.layers.size, copies, what: [...t.what] });
     }
     send({ type: "review", request, plain: at.plain, mains });
     return null;
@@ -5115,6 +5115,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       case "show-nodes":
         return show(m.nodeIds);
       case "apply": {
+        figma.skipInvisibleInstanceChildren = false;
         const list = new Map((m.from === "scan" ? rows : replaceRows).map((r) => [r.id, r]));
         const mains = await approved(m, m.picks.flatMap((p) => {
           const row = list.get(p.rowId);
@@ -5158,7 +5159,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
               for (const s of r.skipped) skips.push(s);
               for (const n2 of r.touched) touched.add(n2);
             } catch (e) {
-              const reason = e instanceof Error ? e.message : String(e);
+              const reason = reasonOf(e);
               for (const u of row.usages) skips.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason });
               handled += row.usages.length;
             }
@@ -5178,9 +5179,8 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       case "icons": {
         const place2 = fileOr(m.where);
         if (!place2) return;
-        iconPlace = place2;
         send({ type: "busy", text: "Looking for icons\u2026", cancellable: true });
-        return searchIcons();
+        return searchIcons(place2);
       }
       case "show-icon":
         return show((_b = (_a = icons.find((g) => g.mdb === m.mdb)) == null ? void 0 : _a.uses.map((u) => u.nodeId)) != null ? _b : []);
@@ -5287,7 +5287,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         if (!c) return;
         const key = choiceKey(m, c);
         if (!m.one && tried !== key) return send({ type: "error", text: "Replace one instance first and look at it." });
-        const selected = figma.currentPage.selection.map((n2) => n2.id), no = m.one && whyNot(c, selected);
+        const selected = aimed = m.mains ? aimed : figma.currentPage.selection.map((n2) => n2.id), no = m.one && whyNot(c, selected);
         if (no) return send({ type: "error", text: `The selected one was not replaced, and nothing was changed. ${no}.` });
         const uses = usesOf(c, m.one, selected);
         const fix = c.from.id === c.to.id;
@@ -5484,7 +5484,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
               await store.ensure(token, all);
               made++;
             } catch (e) {
-              failed.push(e instanceof Error ? e.message : String(e));
+              failed.push(reasonOf(e));
             }
             if (made % 25 === 0) send({ type: "busy", text: `Creating variables\u2026 ${made}/${m.names.length}`, cancellable: false });
           }
@@ -5505,7 +5505,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
               await store.fix(issue.fix);
               made++;
             } catch (e) {
-              failed.push(`${issue.variable}: ${e instanceof Error ? e.message : e}`);
+              failed.push(`${issue.variable}: ${reasonOf(e)}`);
             }
           }
         });
@@ -5524,13 +5524,13 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
     }
   }
-  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.1" : "dev"}` });
+  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.2" : "dev"}` });
   figma.ui.onmessage = (m) => {
     if (m.type === "cancel") {
       cancelled = true;
       return;
     }
-    queue = queue.then(() => handle(m)).catch((e) => send({ type: "error", text: e instanceof Error ? e.message : String(e) })).then(() => send({ type: "idle" }));
+    queue = queue.then(() => handle(m)).catch((e) => send({ type: "error", text: reasonOf(e) })).then(() => send({ type: "idle" }));
   };
   figma.on("selectionchange", () => {
     if (inspectRunning) cancelled = true;

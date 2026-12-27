@@ -1,6 +1,9 @@
+/** Suggests the base font size (16 or 14) from the sizes a design uses. */
+
 import { FONT_SIZES, SPACING_STEPS } from './standard';
 import type { Usage } from './types';
 
+/** What speaks for each base size. `suggested` is null when neither wins clearly. */
 export interface BaseEvidence {
   fit: { base: number; percent: number }[];
   bodySize: number | null;

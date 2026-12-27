@@ -1,3 +1,5 @@
+/** Turns the settings of an MDB component into those of its PrimeNG version, following the mapping of the shop. */
+
 import type { Settings } from './sources';
 
 /** What one old word means in PrimeNG. `set` is a setting of the new part, `show` switches a layer on or off, `stop` leaves it to a person. */

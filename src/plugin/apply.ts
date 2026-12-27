@@ -1,19 +1,25 @@
+/** Links values to variables. An exact match may never change the look; when it would, it is undone. */
+
 import { isColor, sameValue } from '../core/color';
 import type { Usage, Value } from '../core/types';
 import { guard, spotOf } from './mains';
+import { reasonOf } from './pace';
 import { currentValue, isLocked, segmentsOf, valuesOf } from './scan';
 import { plain } from './variables';
 
+/** A layer that was not changed, and why. */
 export interface Skip { nodeId: string; nodeName: string; reason: string }
 /** `mains` are the main components a person ticked. */
 export interface ApplyOptions { exact: boolean; mains: ReadonlySet<string> }
 /** Called after each layer with the number of values handled. Resolves to true to stop. */
 export type Step = (values: number) => Promise<boolean>;
+/** What happened. `followed` counts values in instances that changed with their main component. */
 export interface Applied { done: number; skipped: Skip[]; touched: SceneNode[]; followed: number; stopped: boolean }
 
 const solid = (v: Value): Value => (isColor(v) ? { ...v, a: 1 } : v);
 const loaded = new Map<string, Promise<void>>();
 
+/** Loads a font once. A failed one is tried again next time. */
 function loadFont(font: FontName): Promise<void> {
   const key = `${font.family}|${font.style}`;
   let p = loaded.get(key);
@@ -45,6 +51,7 @@ async function loadFonts(node: TextNode, field: string, to: Value, exact: boolea
   if (!exact && field === 'fontWeight') for (const f of new Set(used.map(x => x.family))) await loadFamily(f);
 }
 
+/** Links one piece of text. An exact match that changes the font after all is put back. */
 function linkText(node: TextNode, u: Usage, variable: Variable, exact: boolean): void {
   const field = u.field as VariableBindableTextField;
   const before = exact ? node.getStyledTextSegments([...LOOK]) : [];
@@ -64,6 +71,7 @@ function linkText(node: TextNode, u: Usage, variable: Variable, exact: boolean):
   throw new Error('Linking would have changed the font, so it was undone');
 }
 
+/** The same paints, with one of them linked. Figma does not allow changing them in place. */
 function linkPaint(paints: readonly Paint[], index: number, variable: Variable): Paint[] {
   return paints.map((p, i) => {
     if (i !== index || p.type !== 'SOLID') return p;
@@ -71,8 +79,6 @@ function linkPaint(paints: readonly Paint[], index: number, variable: Variable):
     return { ...figma.variables.setBoundVariableForPaint(p, 'color', variable), opacity: p.opacity ?? 1 };
   });
 }
-
-const reasonOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Links one value. Throws with a readable reason when it should not be done. */
 function link(node: SceneNode, now: Usage[], u: Usage, variable: Variable, to: Value, exact: boolean): void {
@@ -94,8 +100,7 @@ function link(node: SceneNode, now: Usage[], u: Usage, variable: Variable, to: V
 }
 
 /** Links the values of one row in one layer. The layer is checked and read once, not once per value. */
-async function linkLayer(node: SceneNode | null, usages: Usage[], variable: Variable, exact: boolean, skip: (u: Usage, reason: string) => void): Promise<number> {
-  if (!node || node.removed) throw new Error('Layer no longer exists');
+async function linkLayer(node: SceneNode, usages: Usage[], variable: Variable, exact: boolean, skip: (u: Usage, reason: string) => void): Promise<number> {
   if (isLocked(node)) throw new Error('Layer is locked');
   if (node.type === 'TEXT' && node.hasMissingFont) throw new Error('Font is not available here');
   const to = plain(variable.resolveForConsumer(node).value);

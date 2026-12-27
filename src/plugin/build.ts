@@ -1,3 +1,5 @@
+/** Draws the PrimeNG Button in Figma from the shop theme, or updates the one made earlier. */
+
 import { FONT, buttonSpecs, DESCRIPTION, ICON_POS, STATES, tokenOf, type ButtonSpec } from '../core/button';
 import { BUTTON_FIXED as FIXED } from '../core/button-data';
 import { fromHex, sameValue } from '../core/color';
@@ -111,6 +113,7 @@ function style(comp: ComponentNode, s: ButtonSpec, vars: Map<string, Variable>, 
   }
 }
 
+/** The shop's button font. Its style is written in two ways, depending on where the font was installed. */
 async function loadFont(): Promise<FontName> {
   const all = (await figma.listAvailableFontsAsync()).map(f => f.fontName).filter(f => f.family === FONT.family);
   const font = all.find(f => FONT.styles.includes(f.style));
@@ -119,6 +122,7 @@ async function loadFont(): Promise<FontName> {
   return font;
 }
 
+/** The Button this plugin made earlier, or null when it is gone. */
 export async function knownSet(): Promise<ComponentSetNode | null> {
   const id = figma.root.getSharedPluginData(SPACE, KEY);
   const n = id ? await figma.getNodeByIdAsync(id) : null;
@@ -130,6 +134,7 @@ export async function knownSet(): Promise<ComponentSetNode | null> {
   return n;
 }
 
+/** Decides whether the panel says Build or Update. */
 export const buttonExists = async () => !!(await knownSet());
 
 /** The page for the kit: the one from last time, a new one, or this one when the plan allows no more pages. */
@@ -143,6 +148,7 @@ async function kitPage(): Promise<{ page: PageNode; isNew: boolean }> {
   } catch { return { page: figma.currentPage, isNew: false }; }
 }
 
+/** Puts the variants in a grid. */
 function place(set: ComponentSetNode): void {
   // One row per severity, variant and size; one column per state, first with the icon on the left, then on the right.
   const rows = new Map<string, ComponentNode[]>();
@@ -160,6 +166,7 @@ function place(set: ComponentSetNode): void {
   set.resizeWithoutConstraints(32 + columns.length * wide, y + 8);
 }
 
+/** Adds the settings PrimeNG has (label, icon) and connects them to the layers. */
 function connect(set: ComponentSetNode, usual: ComponentNode): void {
   const has = (name: string) => Object.keys(set.componentPropertyDefinitions).find(k => k.replace(/#.*$/, '') === name);
   const label = has('label') ?? set.addComponentProperty('label', 'TEXT', 'Button');
@@ -171,8 +178,10 @@ function connect(set: ComponentSetNode, usual: ComponentNode): void {
   }
 }
 
+/** What was made. After Cancel, `stopped` is true and what was updated stays. */
 export interface Built { set: ComponentSetNode; made: number; updated: number; stopped: boolean }
 
+/** Makes or updates the variants. Null when a first build was cancelled: then nothing is left behind. */
 export async function buildButton(severities: string[], variants: string[], step: Step): Promise<Built | null> {
   const specs = buttonSpecs(severities, variants);
   if (!specs.length) throw new Error('Choose at least one severity and one variant');

@@ -11,8 +11,11 @@ export const SHADOWS: { name: string; layers: ShadowLayer[] }[] = [
   { name: 'xl', layers: [L(20, 25, -5, 0.1), L(8, 10, -6, 0.1)] },
   { name: '2xl', layers: [L(25, 50, -12, 0.25)] },
 ];
+/** The choice to remove a shadow. */
 export const NO_SHADOW = 'none';
+/** The shop shadow with this name. */
 export const shadowNamed = (name: string) => SHADOWS.find(s => s.name === name);
+/** The name of its style in Figma. */
 export const styleName = (name: string) => `shadow/${name}`;
 
 const n = (v: number) => Math.round(v * 100) / 100 || 0;
@@ -25,6 +28,7 @@ const strength = (layers: ShadowLayer[]) => layers.reduce((m, s) => ({
   blur: Math.max(m.blur, s.blur), y: Math.max(m.y, Math.abs(s.y)), a: 1 - (1 - m.a) * (1 - s.a),
 }), { blur: 0, y: 0, a: 0 });
 
+/** The shop shadow for this one. `names` are the layers that use it: cards in the shop have none. */
 export function matchShadow(layers: ShadowLayer[], names: string[] = []): { to: string | null; exact: boolean; note: string } {
   const css = shadowCss(layers);
   const same = SHADOWS.find(s => shadowCss(s.layers) === css);

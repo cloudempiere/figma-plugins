@@ -1,3 +1,5 @@
+/** Compares two components of the file and replaces the instances of one with the other. */
+
 import { closest, codeOf, findCandidates, type Candidate, type Entry } from '../core/candidates';
 import { compare, type Children, type Comparison, type Snap } from '../core/compare';
 import { levelOf, type Level } from '../core/level';
@@ -8,17 +10,21 @@ import { forOurs, plainName, translate, variantLike } from '../core/translate';
 import type { Skip, Step } from './apply';
 import { guard, onPage } from './mains';
 import { onMdbPage } from './parts';
+import { reasonOf } from './pace';
 import { isLocked } from './scan';
 import { snap } from './snap';
 import { isNested, seen, settingsOf, swapTo, tidy, variantsOf, type Local, type OwnIcon, type Owner } from './sources';
 
 /** Variant that goes → variant that stays. Empty means: leave its copies alone. */
 export type VariantMap = Record<string, string>;
+/** One variant that goes, the one that stays, and the instances to move. */
 export interface Pair { from: ComponentNode; to: ComponentNode | null; uses: InstanceNode[]; result: Comparison | null; show?: Record<string, boolean>;
   /** Set when the list decided: empty when it found the variant, otherwise why not. */
   listed?: string }
+/** Two components next to each other. */
 export interface Compared { from: Owner; to: Owner; pairs: Pair[]; variants: ComponentNode[]; settings: string[]; warn: string }
 
+/** The component with this id. Throws when it was deleted since the list was made. */
 async function componentAt(id: string): Promise<Owner> {
   const n = await figma.getNodeByIdAsync(id);
   if (!n || n.removed || (n.type !== 'COMPONENT' && n.type !== 'COMPONENT_SET') || !onPage(n)) throw new Error('That component no longer exists. List the components again.');
@@ -34,7 +40,7 @@ function sizesOf(to: Owner): Record<'' | 'small' | 'large', Owner | null> {
   let page: BaseNode | null = to;
   while (page && page.type !== 'PAGE') page = page.parent;
   const base = to.name.trim().toLowerCase().replace(/-(small|large)$/, '');
-  const all = page ? (page as PageNode).findAllWithCriteria({ types: ['COMPONENT', 'COMPONENT_SET'] }).filter(n => n.parent?.type !== 'COMPONENT_SET') : [];
+  const all = (page as PageNode).findAllWithCriteria({ types: ['COMPONENT', 'COMPONENT_SET'] }).filter(n => n.parent?.type !== 'COMPONENT_SET');
   const named = (name: string) => (to.name.trim().toLowerCase() === name ? to : all.find(n => n.name.trim().toLowerCase() === name && !retired(n)) ?? null);
   return { '': named(base), small: named(`${base}-small`), large: named(`${base}-large`) };
 }
@@ -137,7 +143,9 @@ export async function detect(locals: Local[], progress: (n: number) => void, ste
   return { levels, leftovers, list: list.sort((a, b) => Number(b.uses > 0) - Number(a.uses > 0) || b.match - a.match || b.uses - a.uses), large, ideas, archived, broken, unread };
 }
 
+/** True for a layer inside a main component. */
 export const inMain = (n: SceneNode) => { for (let p: any = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (p.type === 'COMPONENT') return true; return false; };
+/** One instance to replace. */
 export interface Use { node: InstanceNode; from: ComponentNode; to: ComponentNode; show?: Record<string, boolean> }
 /** The copies a person points at: the copy itself, a layer inside it, or else the ones inside a selected frame. */
 function pointedAt<T>(all: T[], nodeOf: (x: T) => InstanceNode, selected: readonly string[]): T[] {
@@ -176,6 +184,7 @@ export function likeUses(c: Compared): { uses: Use[]; kept: number } {
   return { uses: usesOf({ ...c, pairs: like }, false), kept: c.pairs.filter(p => !like.includes(p)).reduce((n, p) => n + p.uses.filter(u => !isNested(u)).length, 0) };
 }
 
+/** What happened. `resized` and `restyled` are the ones a person should look at. */
 export interface Merged { done: string[]; resized: string[]; restyled: string[]; skipped: Skip[]; stopped: boolean }
 /** With `one` it stops after the first copy that could be replaced. */
 export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: ReadonlySet<string>, step: Step, own?: OwnIcon): Promise<Merged> {
@@ -191,7 +200,7 @@ export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: Rea
       if (Math.abs(node.width - width) > 1 || Math.abs(node.height - height) > 1) out.resized.push(node.id);
       if (seen(node) !== look) out.restyled.push(node.id);
       out.done.push(node.id);
-    } catch (e) { out.skipped.push({ nodeId: node.id, nodeName: node.removed ? '' : node.name, reason: e instanceof Error ? e.message : String(e) }); }
+    } catch (e) { out.skipped.push({ nodeId: node.id, nodeName: node.removed ? '' : node.name, reason: reasonOf(e) }); }
     if (await step(1)) return { ...out, stopped: true };
     if (one && out.done.length) break;
   }

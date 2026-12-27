@@ -5,11 +5,12 @@ const CIRCLES: Record<string, Status> = { '⚪': 'IDEA', '🟡': 'WIP', '🟣': 
 const ORDER: Status[] = ['OLD', 'IDEA', 'WIP', 'REVIEW', 'READY', 'LIVE'];
 const LABEL = /^\s*(?:(⚪|🟡|🟣|🟢|🔵|⚫)\uFE0F?\s*(?:(IDEA|WIP|REVIEW|READY|LIVE|OLD)\b)?|(IDEA|WIP|REVIEW|READY|LIVE|OLD)(?=\s*[·:|–-]))/u;
 
+/** The label at the start of a name, or null when there is none. */
 export function labelOf(name: string): Status | null {
   const m = LABEL.exec(name);
   if (!m) return null;
   const found = [CIRCLES[m[1]], (m[2] ?? m[3]) as Status].filter(Boolean);
-  return ORDER.find(s => found.includes(s)) ?? null;
+  return ORDER.find(s => found.includes(s))!;
 }
 /** The nearest label counts: its own, or that of the section or frame around it. */
 export function statusOf(node: { name: string; type: string; parent: unknown }): Status | null {
