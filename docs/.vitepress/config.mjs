@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 
 // One place for all docs. A page that is not in this menu does not belong in docs, except in archive.
 export default defineConfig({
-  title: 'Figma plugins',
+  title: 'MDB to PrimeNG',
   description: 'How the shop design moves from MDB to PrimeNG: problem, process, components, guideline, plugin and decisions.',
   base: process.env.DOCS_BASE ?? '/',
   srcExclude: ['archive/**', 'spec.md', '**/_*.md'],
@@ -23,8 +23,8 @@ export default defineConfig({
     outline: { label: 'On this page' },
     sidebar: [
       { text: 'Start', items: [
-        { text: 'The problem', link: '/' },
-        { text: 'Projects and goals', link: '/goals' },
+        { text: 'The project', link: '/' },
+        { text: 'Goals', link: '/goals' },
         { text: 'The process', link: '/process' },
         { text: 'Same thing, two words', link: '/words' },
         { text: 'Where we are', link: '/status' },
