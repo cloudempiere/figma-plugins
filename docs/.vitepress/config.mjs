@@ -44,6 +44,6 @@ export default defineConfig({
         { text: 'All decisions', link: '/adr/' },
       ] },
     ],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/cloudempiere/figma-plugin-token-bridge' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/cloudempiere/figma-plugins' }],
   },
 });

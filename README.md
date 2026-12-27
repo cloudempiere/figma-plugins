@@ -6,7 +6,7 @@ Our Figma plugins, their documentation, and the lists that say what replaces wha
 |---|---|
 | `plugins/token-bridge` | Token Bridge for PrimeNG & Tailwind: changes the design, one approved step at a time |
 | `plugins/file-audit` | File Audit: finds and explains what to clean up, never changes the design |
-| `docs` | One website for designer and coder. `npm run docs` opens it; or start reading at [docs/index.md](docs/index.md) |
+| `docs` | One website for designer and coder. [Open it](https://cloudempiere.github.io/figma-plugins/), or run `npm run docs` to see your own changes |
 | `data` | The reviewed lists: components, icons, the shop's own parts |
 
 ## Load a plugin in Figma
