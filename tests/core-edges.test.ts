@@ -63,6 +63,11 @@ describe('checksums', () => {
     expect(findCandidates(Array.from({ length: 3 }, (_, i) => entry(i))).length).toBe(2);
     expect(findCandidates(Array.from({ length: 61 }, (_, i) => entry(i)))).toEqual([]);
   });
+  it('are no reason to suggest two components that only share a small block', () => {
+    const entry = (id: string, own: string): Entry => ({ id, variants: 1, uses: 0, codes: [{ build: id, full: id, layers: 10, blocks: ['shared'], parts: ['shared', ...Array.from({ length: 9 }, (_, i) => own + i)] }] });
+    expect(findCandidates([entry('a', 'x'), entry('b', 'y')])).toEqual([]);
+    expect(findCandidates([entry('a', 'x'), entry('b', 'x')])).toMatchObject([{ reason: 'part', same: 100 }]);
+  });
 });
 
 describe('comparing', () => {
