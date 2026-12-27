@@ -4474,16 +4474,28 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     for (let p = n2.parent; p && p.type !== "PAGE"; p = p.parent) if (p.type === "COMPONENT") return true;
     return false;
   };
+  function pointedAt(all, nodeOf, selected) {
+    const mine = all.filter((x) => {
+      const { id } = nodeOf(x);
+      return selected.some((s) => s === id || s.startsWith(`${id.startsWith("I") ? "" : "I"}${id};`));
+    });
+    return mine.length ? mine : all.filter((x) => {
+      for (let p = nodeOf(x); p; p = p.parent) if (selected.includes(p.id)) return true;
+      return false;
+    });
+  }
+  function whyNot(c, selected) {
+    const every = c.pairs.flatMap((p) => p.uses.map((node) => ({ node, p }))), ready = every.filter((x) => x.p.to && !isNested(x.node));
+    if (pointedAt(ready, (x) => x.node, selected).length) return "";
+    const [hit] = pointedAt(every, (x) => x.node, selected);
+    if (!hit) return "";
+    return hit.p.to ? "It is inside an instance and follows its main component. Select it there" : hit.p.listed || "No variant is chosen for it";
+  }
   function usesOf(c, one, selected = []) {
     const all = c.pairs.flatMap((p) => p.to ? p.uses.filter((n2) => !isNested(n2)).map((node) => ({ node, from: p.from, to: p.to, show: p.show })) : []);
     if (!one) return all;
-    const mine = all.filter((u) => selected.some((id) => id === u.node.id || id.startsWith(`${u.node.id.startsWith("I") ? "" : "I"}${u.node.id};`)));
-    if (mine.length) return mine;
-    const within2 = all.filter((u) => {
-      for (let p = u.node; p; p = p.parent) if (selected.includes(p.id)) return true;
-      return false;
-    });
-    if (within2.length) return within2;
+    const pointed = pointedAt(all, (u) => u.node, selected);
+    if (pointed.length) return pointed;
     if (c.from.id === c.to.id) return [];
     const open2 = all.filter((u) => !isLocked(u.node)), free = open2.filter((u) => !inMain2(u.node));
     return free.length ? free : open2.slice(0, 1);
@@ -5275,7 +5287,9 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         if (!c) return;
         const key = choiceKey(m, c);
         if (!m.one && tried !== key) return send({ type: "error", text: "Replace one instance first and look at it." });
-        const uses = usesOf(c, m.one, figma.currentPage.selection.map((n2) => n2.id));
+        const selected = figma.currentPage.selection.map((n2) => n2.id), no = m.one && whyNot(c, selected);
+        if (no) return send({ type: "error", text: `The selected one was not replaced, and nothing was changed. ${no}.` });
+        const uses = usesOf(c, m.one, selected);
         const fix = c.from.id === c.to.id;
         if (!uses.length) return send({ type: "error", text: fix ? "First select one of our buttons in Figma." : "There is no instance to replace. Locked ones, and ones inside other components, are left alone." });
         const mains = await approved(m, uses.map((u) => ({ id: u.node.id, what: fix ? "Icon and spacing of one button" : `${c.from.name} \u2192 ${c.to.name}` })), true);
@@ -5510,7 +5524,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
     }
   }
-  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.0" : "dev"}` });
+  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.1" : "dev"}` });
   figma.ui.onmessage = (m) => {
     if (m.type === "cancel") {
       cancelled = true;

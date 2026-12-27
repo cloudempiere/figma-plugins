@@ -139,15 +139,26 @@ export async function detect(locals: Local[], progress: (n: number) => void, ste
 
 export const inMain = (n: SceneNode) => { for (let p: any = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (p.type === 'COMPONENT') return true; return false; };
 export interface Use { node: InstanceNode; from: ComponentNode; to: ComponentNode; show?: Record<string, boolean> }
+/** The copies a person points at: the copy itself, a layer inside it, or else the ones inside a selected frame. */
+function pointedAt<T>(all: T[], nodeOf: (x: T) => InstanceNode, selected: readonly string[]): T[] {
+  // A layer inside an instance, such as its text, is named "I<instance>;<layer>".
+  const mine = all.filter(x => { const { id } = nodeOf(x); return selected.some(s => s === id || s.startsWith(`${id.startsWith('I') ? '' : 'I'}${id};`)); });
+  return mine.length ? mine : all.filter(x => { for (let p: BaseNode | null = nodeOf(x); p; p = p.parent) if (selected.includes(p.id)) return true; return false; });
+}
+/** Why the selected copy cannot be replaced, or ''. Without this another copy would be replaced instead. */
+export function whyNot(c: Compared, selected: readonly string[]): string {
+  const every = c.pairs.flatMap(p => p.uses.map(node => ({ node, p }))), ready = every.filter(x => x.p.to && !isNested(x.node));
+  if (pointedAt(ready, x => x.node, selected).length) return '';
+  const [hit] = pointedAt(every, x => x.node, selected);
+  if (!hit) return '';
+  return hit.p.to ? 'It is inside an instance and follows its main component. Select it there' : hit.p.listed || 'No variant is chosen for it';
+}
 /** The copies to replace. Copies inside an instance follow their main component. With `one`: the selected copy, otherwise one in a normal design, if there is any. */
 export function usesOf(c: Compared, one: boolean, selected: readonly string[] = []): Use[] {
   const all = c.pairs.flatMap(p => (p.to ? p.uses.filter(n => !isNested(n)).map(node => ({ node, from: p.from, to: p.to!, show: p.show })) : []));
   if (!one) return all;
-  // A selected layer inside the instance, such as its text, counts too: "I<instance>;<layer>".
-  const mine = all.filter(u => selected.some(id => id === u.node.id || id.startsWith(`${u.node.id.startsWith('I') ? '' : 'I'}${u.node.id};`)));
-  if (mine.length) return mine;
-  const within = all.filter(u => { for (let p: BaseNode | null = u.node; p; p = p.parent) if (selected.includes(p.id)) return true; return false; });
-  if (within.length) return within;
+  const pointed = pointedAt(all, u => u.node, selected);
+  if (pointed.length) return pointed;
   // Correcting our own Button is only for what a person points at.
   if (c.from.id === c.to.id) return [];
   const open = all.filter(u => !isLocked(u.node)), free = open.filter(u => !inMain(u.node));

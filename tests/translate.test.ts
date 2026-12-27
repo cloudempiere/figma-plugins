@@ -1,7 +1,7 @@
 import { fileIcons, ownIcon } from '../src/plugin/icons';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { forOurs, translate, variantLike } from '../src/core/translate';
-import { comparePair, mergeUses, usesOf } from '../src/plugin/merge';
+import { comparePair, mergeUses, usesOf, whyNot } from '../src/plugin/merge';
 import { add, component, freshFile, nodes, page, set, text, use } from './fake-figma';
 
 const old = (p: Record<string, string>) => ({ Variant: 'Primary-base', Shape: 'Rectangular', Size: 'Large', State: 'Default', Icon: 'False', 'Icon-side': 'None', ...p });
@@ -176,6 +176,15 @@ describe('replacing with the list', () => {
     [kit, mine, all[0], all[1], modal].forEach(n => page.appendChild(n));
     const c = (await comparePair(kit.id, mine.id, {}, async () => false))!, ids = (s?: string[]) => usesOf(c, true, s).map(u => u.node.id);
     expect([ids([all[1].id]), ids([`I${all[2].id};9:9`]), ids([modal.id]), ids([mine.id]).length]).toEqual([[all[1].id], [all[2].id], [all[2].id], 3]);
+  });
+  it('says why the selected one cannot be replaced, and never takes another', async () => {
+    const kit = kitPart('button'), mdb = setup(kit), missing = use(mdb.children[1]), good = use(mdb.children[2]), inner = use(mdb.children[2]), other = add('RECTANGLE');
+    const card = component('Card', [inner], {}), copy = use(card);
+    [missing, good, card, copy, other].forEach(n => page.appendChild(n));
+    mdb.children[2].getInstancesAsync = async () => [good, inner, copy.children[0]];
+    const c = (await comparePair(mdb.id, kit.id, {}, async () => false))!, why = (n: any) => whyNot(c, [n.id]);
+    expect([why(missing), why({ id: `I${missing.id};9:9` }), why(copy.children[0])]).toEqual([expect.stringContaining('not in this file yet'), expect.stringContaining('not in this file yet'), expect.stringContaining('follows its main component')]);
+    expect([why(good), why(page), why(other), whyNot(c, [])]).toEqual(['', '', '', '']);
   });
   it('does not call an icon new when it stays off', async () => {
     const kit = kitPart('button'), mdb = setup(kit);
