@@ -10,7 +10,7 @@ import { guard, onPage } from './mains';
 import { onMdbPage } from './parts';
 import { isLocked } from './scan';
 import { snap } from './snap';
-import { isNested, seen, settingsOf, swapTo, tidy, variantsOf, type Local, type Owner } from './sources';
+import { isNested, seen, settingsOf, swapTo, tidy, variantsOf, type Local, type OwnIcon, type Owner } from './sources';
 
 /** Variant that goes → variant that stays. Empty means: leave its copies alone. */
 export type VariantMap = Record<string, string>;
@@ -167,7 +167,7 @@ export function likeUses(c: Compared): { uses: Use[]; kept: number } {
 
 export interface Merged { done: string[]; resized: string[]; restyled: string[]; skipped: Skip[]; stopped: boolean }
 /** With `one` it stops after the first copy that could be replaced. */
-export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: ReadonlySet<string>, step: Step): Promise<Merged> {
+export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: ReadonlySet<string>, step: Step, own?: OwnIcon): Promise<Merged> {
   const out: Merged = { done: [], resized: [], restyled: [], skipped: [], stopped: false };
   for (const { node, from, to: variant, show } of uses) {
     try {
@@ -176,7 +176,7 @@ export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: Rea
       for (let p: any = node.parent; p; p = p.parent) if (p.id === to.id) throw new Error(`Is part of "${to.name}" itself`);
       guard(node, true, mains);
       const { width, height } = node, look = seen(node);
-      if (from.id === variant.id) await tidy(node, variant); else await swapTo(node, from, variant, show);
+      if (from.id === variant.id) await tidy(node, variant); else await swapTo(node, from, variant, show, own);
       if (Math.abs(node.width - width) > 1 || Math.abs(node.height - height) > 1) out.resized.push(node.id);
       if (seen(node) !== look) out.restyled.push(node.id);
       out.done.push(node.id);

@@ -1,3 +1,4 @@
+import { fileIcons, ownIcon } from '../src/plugin/icons';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { forOurs, translate, variantLike } from '../src/core/translate';
 import { comparePair, mergeUses, usesOf } from '../src/plugin/merge';
@@ -125,6 +126,26 @@ describe('replacing with the list', () => {
     const icon = u.children[0];
     expect([r.done, r.skipped, icon.main.name, icon.width, icon.children[0].fills, u.paddingLeft]).toEqual([[u.id], [], 'Size=Medium, Variant=Info', 16, orange, 20]);
     expect(icons.children[1].children[0].fills).toEqual(grey);
+  });
+  it('uses the icon of this file when the old one comes from a library', async () => {
+    const name = 'Size=Small, Variant=Angle-right-solid', lib = set('Icon', [component(name, [add('VECTOR')])]), far = lib.children[0]; far.remote = true;
+    const icons = set('Icon', [component(name, [add('VECTOR')])]); page.appendChild(icons);
+    const mdbPage = add('PAGE', { name: 'MDB Components' });
+    const mdb = set('Button', [component('Variant=Primary-link, Shape=Rectangular, Size=Medium, State=Default, Icon=True, Icon-side=Right', [text('Button'), use(far)])]); mdbPage.appendChild(mdb);
+    const mine = set('Button', [component(`${ourName({ variant: 'text' })}, iconPos=right`, [text('Button'), use(icons.children[0], { visible: false })])]); page.appendChild(mine);
+    const run = async (own?: any) => {
+      const u = use(mdb.children[0]), given: any[] = [], swap = u.swapComponent, clone = u.clone;
+      u.swapComponent = function (x: any) { swap.call(this, x); this.componentProperties = { 'icon#1:1': { type: 'BOOLEAN', value: false }, 'icon name#1:2': { type: 'INSTANCE_SWAP', value: '' } }; };
+      u.clone = function () { const x = clone.call(this); x.swapComponent = u.swapComponent; return x; };
+      u.setProperties = (p: any) => given.push(p);
+      page.appendChild(u);
+      const c = (await comparePair(mdb.id, mine.id, {}, async () => false))!;
+      const r = await mergeUses(usesOf(c, true, [u.id]), mine, true, { has: () => true } as any, async () => false, own);
+      u.remove();
+      return [r.done.length, r.skipped[0]?.reason, given];
+    };
+    expect(await run(ownIcon(fileIcons([icons])))).toEqual([1, undefined, [{ 'icon#1:1': true, 'icon name#1:2': icons.children[0].id }]]);
+    expect(await run(ownIcon(new Map()))).toEqual([0, expect.stringContaining('does not have it'), []]);
   });
   it('corrects only the selected button when our Button is on both sides', async () => {
     const orange = [{ type: 'SOLID', color: { r: 1, g: 0.5, b: 0 } }], grey = [{ type: 'SOLID', color: { r: 0.3, g: 0.3, b: 0.3 } }];

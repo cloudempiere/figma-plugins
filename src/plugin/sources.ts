@@ -266,15 +266,18 @@ const readBefore = (n: Box): Before => ({
   texts: readTexts(n), props: n.type === 'INSTANCE' ? propsOf(n) : {}, width: n.width, height: n.height, across: n.layoutSizingHorizontal, down: n.layoutSizingVertical,
 });
 
+/** Finds the same icon in this file for one that comes from a library. */
+export type OwnIcon = (icon: ComponentNode) => ComponentNode | null;
 /** The one icon that shows in this layer: a copy without text. */
-async function iconIn(node: InstanceNode): Promise<ComponentNode> {
+async function iconIn(node: InstanceNode, own: OwnIcon): Promise<ComponentNode> {
   const shown = (n: any) => { for (let p = n; p && p.id !== node.id; p = p.parent) if (p.visible === false) return false; return true; };
   const all = node.findAllWithCriteria({ types: ['INSTANCE'] }).filter(n => shown(n) && !n.findAllWithCriteria({ types: ['TEXT'] }).length);
   const top = all.filter(n => !all.some(o => { for (let p: BaseNode | null = n.parent; p && p.id !== node.id; p = p.parent) if (p.id === o.id) return true; return false; }));
   if (top.length !== 1) throw new Error(top.length ? 'Has more than one icon' : 'Its icon was not found');
   const main = await top[0].getMainComponentAsync();
-  if (!main || main.remote) throw new Error('Its icon is not from this file; swap it in Icons first');
-  return main;
+  const mine = main?.remote ? own(main) : main;
+  if (!mine) throw new Error('Its icon is from another file, and the "Icon" of this file does not have it');
+  return mine;
 }
 
 /** Figma does not allow every size on every layer, so what it refuses stays as the component has it. */
@@ -379,9 +382,9 @@ async function swapOne(node: InstanceNode, owner: Owner) {
 }
 
 /** With `listed` the translation list chose the new part: it says which layers to show. Texts stay exactly as typed. */
-export async function swapTo(node: InstanceNode, main: ComponentNode | null, to: ComponentNode, show: Record<string, boolean> = {}): Promise<void> {
+export async function swapTo(node: InstanceNode, main: ComponentNode | null, to: ComponentNode, show: Record<string, boolean> = {}, own: OwnIcon = () => null): Promise<void> {
   const before = readBefore(node), usual = usualProps(main);
-  if (show.icon) before.icon = await iconIn(node);
+  if (show.icon) before.icon = await iconIn(node, own);
   // First on a copy: when something would be lost, the design itself was never touched.
   const trial = node.clone();
   try { await exchange(trial, to, before, usual, show); } finally { trial.remove(); }

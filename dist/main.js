@@ -3049,7 +3049,7 @@ ${note}` : note;
     across: n2.layoutSizingHorizontal,
     down: n2.layoutSizingVertical
   });
-  async function iconIn(node) {
+  async function iconIn(node, own) {
     const shown2 = (n2) => {
       for (let p = n2; p && p.id !== node.id; p = p.parent) if (p.visible === false) return false;
       return true;
@@ -3061,8 +3061,9 @@ ${note}` : note;
     }));
     if (top.length !== 1) throw new Error(top.length ? "Has more than one icon" : "Its icon was not found");
     const main = await top[0].getMainComponentAsync();
-    if (!main || main.remote) throw new Error("Its icon is not from this file; swap it in Icons first");
-    return main;
+    const mine = (main == null ? void 0 : main.remote) ? own(main) : main;
+    if (!mine) throw new Error('Its icon is from another file, and the "Icon" of this file does not have it');
+    return mine;
   }
   function restoreSize(node, b) {
     const attempt = (f) => {
@@ -3168,9 +3169,9 @@ ${note}` : note;
     if (lost.length) throw new Error(`"${owner.name}" has no ${lost.join(", ")}`);
     await swapTo(node, main, component);
   }
-  async function swapTo(node, main, to, show2 = {}) {
+  async function swapTo(node, main, to, show2 = {}, own = () => null) {
     const before = readBefore(node), usual = usualProps(main);
-    if (show2.icon) before.icon = await iconIn(node);
+    if (show2.icon) before.icon = await iconIn(node, own);
     const trial = node.clone();
     try {
       await exchange(trial, to, before, usual, show2);
@@ -3467,6 +3468,10 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const list = (_a = file.get(mdb.toLowerCase())) != null ? _a : [];
     return (_c = (_b = list.find((c) => c.name === main.name)) != null ? _b : [...list].sort((a, b) => Math.abs(a.width - main.width) - Math.abs(b.width - main.width))[0]) != null ? _c : null;
   }
+  var ownIcon = (file) => (icon) => {
+    const mdb = nameOf(icon);
+    return mdb ? homeOf(icon, mdb, file) : null;
+  };
   async function redrawsFor(picks, file, rest) {
     const out = /* @__PURE__ */ new Map(), moves = [];
     for (const { group, to } of picks) {
@@ -4492,7 +4497,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const like = c.pairs.filter((p) => p.result && p.result.verdict !== "different");
     return { uses: usesOf(__spreadProps(__spreadValues({}, c), { pairs: like }), false), kept: c.pairs.filter((p) => !like.includes(p)).reduce((n2, p) => n2 + p.uses.filter((u) => !isNested(u)).length, 0) };
   }
-  async function mergeUses(uses, to, one, mains, step2) {
+  async function mergeUses(uses, to, one, mains, step2, own) {
     var _a;
     const out = { done: [], resized: [], restyled: [], skipped: [], stopped: false };
     for (const { node, from, to: variant, show: show2 } of uses) {
@@ -4503,7 +4508,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         guard(node, true, mains);
         const { width, height } = node, look2 = seen(node);
         if (from.id === variant.id) await tidy2(node, variant);
-        else await swapTo(node, from, variant, show2);
+        else await swapTo(node, from, variant, show2, own);
         if (Math.abs(node.width - width) > 1 || Math.abs(node.height - height) > 1) out.resized.push(node.id);
         if (seen(node) !== look2) out.restyled.push(node.id);
         out.done.push(node.id);
@@ -4643,6 +4648,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   var scanned = /* @__PURE__ */ new Set();
   var last = null;
   var icons = [];
+  var ownIcons = /* @__PURE__ */ new Map();
   var iconPlace = null;
   var parts = [];
   var partPlace = null;
@@ -5249,6 +5255,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         const progress = () => send({ type: "busy", text: `Looking for duplicates\u2026 component ${at} of ${list.length}`, cancellable: true });
         const rest = pacer(progress);
         progress();
+        ownIcons = fileIcons(list.map((l) => l.node).filter((n2) => !retired(n2)));
         const found = await detect(list, (n2) => {
           at = n2;
         }, async () => {
@@ -5284,7 +5291,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
             handled += n2;
             await rest();
             return cancelled;
-          });
+          }, ownIcon(ownIcons));
         });
         const { done, stopped, skipped, resized, restyled } = r;
         if (fix) {
@@ -5334,7 +5341,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
               handled += n2;
               await rest();
               return cancelled;
-            });
+            }, ownIcon(ownIcons));
             done.push(...r.done);
             skipped.push(...r.skipped);
             resized.push(...r.resized);
@@ -5503,7 +5510,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
     }
   }
-  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.27.0" : "dev"}` });
+  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.0" : "dev"}` });
   figma.ui.onmessage = (m) => {
     if (m.type === "cancel") {
       cancelled = true;

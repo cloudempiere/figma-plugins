@@ -13,7 +13,7 @@ import type { Notice, Row, Token, Usage, VarInfo } from '../core/types';
 import type { Change, SkipGroup, ToPlugin, ToUi, UiRow, Where } from '../messages';
 import { linkAll, type Skip } from './apply';
 import { buildButton, buttonExists, knownSet } from './build';
-import { fileIcons, findIcons, redrawsFor, stillMdb, swapIcons, type IconGroup } from './icons';
+import { fileIcons, findIcons, ownIcon, redrawsFor, stillMdb, swapIcons, type FileIcons, type IconGroup } from './icons';
 import { locate } from './mains';
 import { comparePair, detect, mergeUses, usesOf, type Compared, type VariantMap, inMain, clash, likeUses, type Use } from './merge';
 import { pacer } from './pace';
@@ -35,6 +35,8 @@ let scanned = new Set<string>();
 let last: { rootIds: string[]; pageId: string; label: string; hidden: boolean } | null = null;
 type Place = { rootIds: string[]; label: string; file?: boolean };
 let icons: IconGroup[] = [];
+/** The file's own icons, read with the list of components. */
+let ownIcons: FileIcons = new Map();
 let iconPlace: Place | null = null;
 let parts: PartGroup[] = [];
 let partPlace: Place | null = null;
@@ -545,6 +547,7 @@ async function handle(m: ToPlugin): Promise<void> {
       const progress = () => send({ type: 'busy', text: `Looking for duplicates… component ${at} of ${list.length}`, cancellable: true });
       const rest = pacer(progress);
       progress();
+      ownIcons = fileIcons(list.map(l => l.node).filter(n => !retired(n)));
       const found = await detect(list, n => { at = n; }, async () => { await rest(); return cancelled; });
       if (!found) return void figma.notify('Cancelled');
       send({ type: 'locals', locals: list.map(l => ({ id: l.node.id, name: l.node.name, page: l.page, old: retired(l.node), mdb: mdbOf(l.node), level: found.levels.get(l.node.id) })), candidates: found.list, leftovers: found.leftovers, large: found.large, ideas: found.ideas, archived: found.archived, broken: found.broken, unread: found.unread });
@@ -572,7 +575,7 @@ async function handle(m: ToPlugin): Promise<void> {
       cancelled = false;
       progress();
       let r: Awaited<ReturnType<typeof mergeUses>> | undefined;
-      await asOneUndo(async () => { r = await mergeUses(uses, c.to, m.one, mains, async n => { handled += n; await rest(); return cancelled; }); });
+      await asOneUndo(async () => { r = await mergeUses(uses, c.to, m.one, mains, async n => { handled += n; await rest(); return cancelled; }, ownIcon(ownIcons)); });
       const { done, stopped, skipped, resized, restyled } = r!;
       if (fix) {
         if (done.length) await show(done);
@@ -612,7 +615,7 @@ async function handle(m: ToPlugin): Promise<void> {
       progress();
       await asOneUndo(async () => {
         for (const { c, uses } of jobs) {
-          const r = await mergeUses(uses, c.to, false, mains, async n => { handled += n; await rest(); return cancelled; });
+          const r = await mergeUses(uses, c.to, false, mains, async n => { handled += n; await rest(); return cancelled; }, ownIcon(ownIcons));
           done.push(...r.done); skipped.push(...r.skipped); resized.push(...r.resized); restyled.push(...r.restyled);
           if ((stopped = r.stopped)) break;
         }

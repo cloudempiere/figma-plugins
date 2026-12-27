@@ -1,6 +1,9 @@
 # Changelog
 
-Every version is tested in a simulated file. Also worked in real Figma, in a copy of the shop file: Build Button, replacing a button and swapping icons. Not tried there yet: changing shadows, linking variables, and undo.
+Every version is tested in a simulated file. Also worked in real Figma, in a copy of the shop file: Build Button, replacing a button with its icon, correcting a button and swapping icons. Not tried there yet: changing shadows, linking variables, and undo.
+
+## 0.28.0 (2026-12-27)
+- **Duplicates**: a button whose icon comes from a library keeps that icon too. The plugin takes the same one from the "Icon" component of this file. Before, such a button was skipped.
 
 ## 0.27.0 (2026-12-27)
 - **Duplicates**: corrects a button that is our Button already. Choose our Button on both sides, select the button in Figma, then **Correct selected**. Only its icon and spacing change.

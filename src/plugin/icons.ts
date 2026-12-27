@@ -191,6 +191,12 @@ function homeOf(main: ComponentNode, mdb: string, file: FileIcons): ComponentNod
     ?? [...list].sort((a, b) => Math.abs(a.width - main.width) - Math.abs(b.width - main.width))[0] ?? null;
 }
 
+/** The same icon in the file's own "Icon" component, for one that comes from a library. */
+export const ownIcon = (file: FileIcons) => (icon: ComponentNode): ComponentNode | null => {
+  const mdb = nameOf(icon);
+  return mdb ? homeOf(icon, mdb, file) : null;
+};
+
 export interface Redraw { id: string; name: string; mdb: string; to: string }
 /** What will change, so the check screen can show it first: icon components that get a new drawing, and icons that will point at them. */
 export async function redrawsFor(picks: { group: IconGroup; to: string }[], file: FileIcons, rest: () => void | Promise<void>): Promise<{ redraws: Redraw[]; moves: { id: string; mdb: string; to: string }[] }> {
