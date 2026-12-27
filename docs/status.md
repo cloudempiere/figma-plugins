@@ -2,18 +2,18 @@
 
 Updated 27 December 2026.
 
-**We are in phase 1: decide.** The plugin can already build the Button and replace old ones, but it was only tried on single buttons in a copy of the shop file. The shop’s real design has not been changed, and no phase is finished. **There are no dates or cost estimates yet.**
+**We are in phase 1: decide.** The main color is chosen: **blue**, as in Figma. What is left is the designer’s part. The plugin can already build the Button and replace old ones, but it was only tried on single buttons in a copy of the shop file. The shop’s real design has not been changed, and no phase is finished. **There are no dates or cost estimates yet.**
 
 ```
 1. DECIDE         2. BUTTON         3. ONE SCREEN       4. REPEAT
-main color,  -->  the same in  -->  the cart, no   -->  the next
-the process       Figma and shop    MDB left in it      screens
+the process, -->  the same in  -->  the cart, no   -->  the next
+the questions     Figma and shop    MDB left in it      screens
  ^ we are here
 ```
 
 | Phase | Finished when | Who accepts it | State |
 |---|---|---|---|
-| 1. Decide | The main color is chosen, the designer agreed to [the process](/process), and the first five [questions](/guideline/) are answered | Owner of the shop and designer | **Now** |
+| 1. Decide | The main color is chosen (done: blue), the designer agreed to [the process](/process), and the first five [questions](/guideline/) are answered | Owner of the shop and designer | **Now** |
 | 2. Button | The six [checks](/process#six-checks-before-a-component-is-done) pass, in Figma and in the shop | Designer and coder | Prepared, waits for phase 1 |
 | 3. One screen: the cart | No MDB on it in Figma, and it looks the same in the running shop. The time it took is written down | Designer and coder | Not started |
 | 4. Repeat, screen by screen | No MDB on current screens. MDB is in the archive | Owner of the shop | Only if phase 3 was worth it |
@@ -28,23 +28,29 @@ Three rules:
 
 | Who | What | Waits for |
 |---|---|---|
-| Owner of the shop | Choose the main color: orange or blue | Nothing |
 | Designer | Replace one button in the copy with [Token Bridge](/plugins/token-bridge/), and say what you think | Nothing |
 | Designer | Take the Cart page through [File Audit](/plugins/file-audit/) without help, and say where you got stuck | Nothing |
 | Designer | Agree with [the process](/process) or change it, and answer the first five [questions](/guideline/) | Nothing |
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
-| Coder | Correct the [contrast of the Button](/components/button#not-done-yet) in the shop repo `clde-nx-monorepo`, file `libs/shared/ui/theme/src/primeng-preset.ts`. Done when all its text has at least 4.5 | Phase 1 |
+| Designer | Look at the [button colors that are still hard to read](/components/button#not-done-yet): make them darker, or keep them | Nothing |
+| Coder | Update the Button in Token Bridge to the blue theme. Then a person checks it in the Figma copy, where it is still orange | Nothing |
+| Coder | Let the green “in stock” text in the shop use the theme’s green | Nothing |
 
 ## Not decided yet
 
 | Question | Who decides | Blocks | Suggestion |
 |---|---|---|---|
-| Demoshop’s main color: orange `#f58220` as in code, or blue `#5260ff` as in Figma | Owner of the shop | **Phases 1 and 2** | – |
 | Other components: draw them ourselves, or use [the PrimeNG kit](/components/kit) we already bought | Designer and coder | Phase 3, the cart | Draw only what the cart needs, and use the kit to look things up |
 | Heading sizes and [screen widths](/guideline/values) | Designer and coder | Phase 3, the cart | The code values |
 | Base size: 16 px as in Demoshop, or 14 as in PrimeNG’s ready-made theme | Designer and coder | Nothing now | 16 px |
 | AquaSeed: a theme of its own, or built on Demoshop | Owner of the shop | Nothing now | Build on Demoshop, change only the brand values |
+
+## Decided
+
+| Question | Answer | When |
+|---|---|---|
+| Demoshop’s main color | Blue `#5260ff`, and the other theme colors from Figma too. The code had become orange in January 2026, without a stated reason | 27 December 2026 |
 
 ## What could go wrong
 

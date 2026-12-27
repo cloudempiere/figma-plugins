@@ -15,13 +15,13 @@ Compared with the Demoshop theme in December 2026, kit version 5.0.1:
 | | The kit | Our shop |
 |---|---|---|
 | Components | 189, ready to use | The Button so far |
-| Main color | Blue | Orange in code. [Not decided yet](/status#not-decided-yet) |
+| Main color | Blue | Blue too, but our own: `#5260ff` |
 | Font | Inter | Poppins |
 | Base size | 14 px | 16 px |
 | Names of colors and sizes | 2,885 | 85% of them exist in our theme too |
 | Names of settings | A little different, such as `Severity` and `🔲 Outlined` | As the coder types them: `severity`, `variant` |
 
-We also put one kit button into a copy of the shop file. The text and its place stayed. The button became blue and lower than ours, 35 px instead of 46.
+We also put one kit button into a copy of the shop file. The text and its place stayed. The button got the kit’s blue and became lower than ours, 35 px instead of 46.
 
 ## Three ways to use it
 
