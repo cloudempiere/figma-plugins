@@ -18,11 +18,19 @@ The version is shown in the plugin's window title.
 | One page about the quantity input: its states in Figma and in code, such as a disabled plus and minus | The designer wants complete components. This one is small and shows how to do the next ones. |
 | Check what makes the file slow, such as large images and hidden colours | The designer asked for it. The plugin doesn't check it yet. |
 
-Before any of this, a designer should take Cart through version 23 without help from anyone. What they get stuck on comes first.
+**The order:**
+1. A designer takes Cart through version 23 without help from anyone.
+2. We fix what they get stuck on.
+3. We write the page about the quantity input.
+4. The rest waits. The [plan](https://cloudempiere.github.io/figma-plugins/status) allows new plugin features only if the current phase can't be finished without them.
 
 Two things to check in that test:
 - **Clicks that did nothing.** A designer reported them on a component page. Version 20 fixed two causes, but nobody has confirmed that these were the ones.
 - **White backgrounds on the "About us" page.** A saved rule would turn four of them into an almost invisible black. Since version 21 the plugin warns about it. Choose the right colour in step 2, Rules.
+
+**A known mistake, to fix first in version 24:** choose Cart, go to step 3, then choose another page at the top. The new page is selected, but steps 2 to 5 still show Cart until you press Start. Someone could fix the wrong page. The cause is in `begin` in `plugin/ui.html`: it takes the new page only when no step was open yet. Seen in the browser with the made-up file. Until it is fixed, press Start after you choose another page.
+
+Still to answer: which Figma plan does the team have? It decides if Figma's own status "Ready for dev" can be used next to our labels.
 
 ## Version 23 (27 December 2026): the same rules in both plugins
 

@@ -8,6 +8,7 @@ Read `CHANGELOG.md` first. It says why each version changed and what is proposed
 - `plugin/ui.html`: the plugin window. One file, no libraries.
 - `plugin/manifest.json`: imported in the Figma desktop app.
 - `test/plugin.test.js`: runs `code.js` against a made-up Figma file.
+- `test/window.js`: `npm run window` shows the plugin window in a browser, with the made-up file in `test/window.mock.js`. Click through it after every change to `ui.html`. Wait until the text under the buttons changes, not for a fixed time.
 
 There is no build step and there are no dependencies.
 
@@ -15,6 +16,12 @@ There is no build step and there are no dependencies.
 - The plugin never changes the design. It only reads, selects layers and moves the view. Rules, ignored items and earlier counts go in `figma.clientStorage`, never in the file.
 - No network access (`networkAccess` stays `none`).
 - Audit and guidance only. Moving the design to PrimeNG is not part of this project.
+
+## Why it exists
+- One person cannot look after a whole design system alone. The plugin has to save them work, not give them more questions.
+- The designer wants: the same colour for the same purpose, complete components with all states, clear names that match the code, labels that show what is finished, and a file that stays fast.
+- Figma holds the design decisions and the code follows. The names come from PrimeNG.
+- Existing components must not lose their instances. Change the main component, not single instances.
 
 ## How it should feel
 - Written for designers: short plain sentences, no technical terms.
@@ -27,7 +34,7 @@ There is no build step and there are no dependencies.
 1. Raise `VERSION` in `plugin/code.js` by 1.
 2. Add the version to the top of the version list in `CHANGELOG.md`: a "Why" first, then what is new. Update "What we propose next".
 3. Run `npm test`. Add a test for new behaviour.
-4. The owner runs it in Figma. The test uses a made-up file and does not cover the window, so a passing test is not proof that it works in Figma.
+4. The owner runs it in Figma. Only use a copy of the file, and don't change the design. Only one Claude session at a time can control Figma. The test uses a made-up file and does not cover the window, so a passing test is not proof that it works in Figma.
 
 ## Things to know
 - `documentAccess` is `dynamic-page`: use the async Figma functions and load a page before reading it.

@@ -30,6 +30,7 @@ Three rules:
 |---|---|---|
 | Owner of the shop | Choose the main color: orange or blue | Nothing |
 | Designer | Replace one button in the copy with [Token Bridge](/plugins/token-bridge/), and say what you think | Nothing |
+| Designer | Take the Cart page through [File Audit](/plugins/file-audit/) without help, and say where you got stuck | Nothing |
 | Designer | Agree with [the process](/process) or change it, and answer the first five [questions](/guideline/) | Nothing |
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
