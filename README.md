@@ -4,6 +4,9 @@ A Figma plugin that finds colors, spacing, corner radius and fonts that are not 
 recommends PrimeNG/Tailwind variables, and links the ones you approve. It also replaces MDB components
 with their PrimeNG version, one approved step at a time. Light mode only.
 
+New here, as a designer or a coder? Open `docs/how-it-works.html` in a browser: the problem, the process, and who decides what.
+The reasons behind the rules are in [docs/adr](docs/adr).
+
 ## Load it in Figma
 
 1. Open a design file in the **Figma desktop app**.
@@ -72,3 +75,6 @@ Every change gets a new version: `npm version patch --no-git-tag-version` (a new
 `CHANGELOG.md`. `npm run check` stops when the plugin changed and the version did not. The panel title shows it.
 
 `npm install`, then `npm run check` (types, tests, build) or `npm run watch`.
+
+`src/core` has the rules and knows nothing of Figma, `src/plugin` changes the design, `src/ui` is the panel. The tests run in a
+simulated Figma file (`tests/fake-figma.ts`). `npm test` fails when a line or branch has no test.
