@@ -1,5 +1,5 @@
 // Read-only: this script never creates, edits or deletes anything in the file.
-const VERSION = 22; // raise by 1 on every change and add a line to CHANGELOG.md
+const VERSION = 23; // raise by 1 on every change and add a line to CHANGELOG.md
 const MAX = 25; // examples kept per finding
 const F = {};
 function hit(key, node, page, note) {
@@ -109,7 +109,7 @@ async function run() {
 
     for (const [prop, styleProp] of [['fills', 'fillStyleId'], ['strokes', 'strokeStyleId']]) {
       if (!Array.isArray(n[prop]) || n[styleProp]) continue;
-      for (const p of n[prop]) if (p.type === 'SOLID' && p.visible !== false && !(p.boundVariables && p.boundVariables.color)) {
+      for (const p of n[prop]) if (p.type === 'SOLID' && seen(p) && !(p.boundVariables && p.boundVariables.color)) {
         const h = hex(p.color); inc(rawColors, h); hit('hardcoded_color', n, page, prop + ' ' + h);
       }
     }
@@ -235,7 +235,7 @@ async function allComponents(label) {
   await loadPages(label);
   const out = [];
   for (const p of figma.root.children) for (const n of p.findAllWithCriteria({ types: ['COMPONENT', 'COMPONENT_SET'] }))
-    if (setOf(n) === n) out.push({ name: n.name, id: n.id, page: p.name, pageId: p.id, variants: n.type === 'COMPONENT_SET' ? n.children.length : 1 });
+    if (setOf(n) === n) out.push({ name: n.name, id: n.id, page: p.name, pageId: p.id, variants: n.type === 'COMPONENT_SET' ? n.children.length : 1, old: retired(n) });
   return out;
 }
 
@@ -244,7 +244,7 @@ function behind(text) {
   const t = text.absoluteBoundingBox; if (!t) return null;
   const solid = n => {
     if (!('fills' in n) || !Array.isArray(n.fills)) return undefined;
-    const on = n.fills.filter(p => p.visible !== false && p.opacity !== 0);
+    const on = n.fills.filter(seen);
     if (!on.length) return undefined;
     const p = on[on.length - 1];
     return p.type === 'SOLID' && (p.opacity === undefined || p.opacity === 1) && (n.opacity === undefined || n.opacity === 1) ? p.color : null;
@@ -283,13 +283,13 @@ async function scanUsage(skip, label) {
     if ('children' in n) for (const c of n.children) await walk(c, own);
   }
   for (const p of figma.root.children) for (const c of p.children) await walk(c, !off.has(p.id));
-  const usage = { at: Date.now(), skip, vars, styles, comps: comps.map(c => Object.assign({ uses: uses[c.id] || 0 }, c)) };
+  const usage = { at: Date.now(), form: 2, skip, vars, styles, comps: comps.map(c => Object.assign({ uses: uses[c.id] || 0 }, c)) };
   await store.set(keyFor('usage'), usage);
   return usage;
 }
 async function getUsage() {
   const saved = await store.get(keyFor('usage'));
-  if (saved && Date.now() - saved.at < 7 * 864e5) return saved;
+  if (saved && saved.form === 2 && Date.now() - saved.at < 7 * 864e5) return saved;
   return scanUsage((await store.get(keyFor('skip'))) || [], 'First check only: learning what this file uses');
 }
 
@@ -299,13 +299,14 @@ const ROLE = {
   stroke: { word: 'borders', fits: /border|stroke|outline|divider/i, scopes: ['STROKE_COLOR'] }
 };
 const STATE = /disabled|hover|focus|pressed|active|checked|selected/i;
+// Variables only: a name like this is never suggested. For components see retired().
 const RETIRED = /archive|to delete|deprecated|\bold\b/i;
 // The most used variable for this kind of layer. None when no variable is used, or named, for it.
 function bestVariable(list, role, usage, layerName) {
   const r = ROLE[role], n = c => (usage.vars[c.id] || {})[role] || 0;
   const ok = list.filter(c => (!c.scopes.length || c.scopes.includes('ALL_SCOPES') || c.scopes.some(x => r.scopes.includes(x)))
     && !RETIRED.test(c.name) && (!STATE.test(c.name) || STATE.test(layerName || '')) && (n(c) || r.fits.test(c.name)));
-  const best = ok.sort((a, b) => n(b) - n(a) || r.fits.test(b.name) - r.fits.test(a.name))[0];
+  const best = ok.sort((a, b) => n(b) - n(a) || r.fits.test(b.name) - r.fits.test(a.name) || byCodeName(a, b))[0];
   return best ? { name: best.name, c: best.c, h: best.h, uses: n(best) } : null;
 }
 const usedText = (b, role) => b.uses ? 'It is already used ' + b.uses + (b.uses === 1 ? ' time' : ' times') + ' for ' + ROLE[role].word + '.' : 'Its name fits, but nobody uses it for ' + ROLE[role].word + ' yet.';
@@ -315,7 +316,7 @@ function readable(ix, usage, fg, bg, need) {
   const dist = c => Math.abs(c.c.r - fg.r) + Math.abs(c.c.g - fg.g) + Math.abs(c.c.b - fg.b), textUses = c => (usage.vars[c.id] || {}).text || 0;
   const pass = ix.colors.filter(c => (c.c.a === undefined || c.c.a === 1) && !STATE.test(c.name) && !RETIRED.test(c.name) && contrast(c.c, bg) >= need);
   const used = pass.filter(textUses);
-  return (used.length ? used : pass.filter(c => ROLE.text.fits.test(c.name))).sort((a, b) => dist(a) - dist(b) || textUses(b) - textUses(a))[0] || null;
+  return (used.length ? used : pass.filter(c => ROLE.text.fits.test(c.name))).sort((a, b) => dist(a) - dist(b) || textUses(b) - textUses(a) || byCodeName(a, b))[0] || null;
 }
 const needs = n => n.fontSize >= 24 || (n.fontName !== figma.mixed && /bold|black|heavy/i.test(n.fontName.style) && n.fontSize >= 18.66) ? 3 : 4.5;
 const paintRole = (n, prop) => prop === 'strokes' ? 'stroke' : n.type === 'TEXT' ? 'text' : 'surface';
@@ -349,6 +350,30 @@ function label(name) {
   return { status: clash ? ORDER[Math.min(ORDER.indexOf(a), ORDER.indexOf(b))] : b || a, name: name.slice(m[0].length) || name, clash };
 }
 function statusOf(n) { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) { const l = label(x.name); if (l.status) return l.status; } return null; }
+// ---------- Rules shared with Token Bridge ----------
+// Explained in docs/plugins/contract.md. The test compares them with data/contract/rules.json. A change needs the owner's yes.
+// Old: labelled OLD, or kept in a page, section or frame called Archive.
+function retired(n) {
+  if (statusOf(n) === 'OLD') return true;
+  for (let x = n.parent; x && x.type !== 'DOCUMENT'; x = x.parent) if (/(^|[^\p{L}])archived?($|[^\p{L}])/iu.test(x.name)) return true;
+  return false;
+}
+const SAYS_OLD = /to delete|deprecated|\bold\b/i; // only a hint to add the label
+const seen = p => p.visible !== false && p.opacity !== 0;
+// The difference a person sees between two colours (OKLab). Transparency is not part of it: compare that separately.
+const linear = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+function oklab(c) {
+  const r = linear(c.r), g = linear(c.g), b = linear(c.b);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+const colorDistance = (a, b) => { const x = oklab(a), y = oklab(b); return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+const NOTICEABLE = 2;
+const codeName = name => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+  .split('/').map(p => p.trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).filter(Boolean).join('/').replace(/([a-z])-(\d{2,3})$/, '$1/$2');
+const isCodeName = name => codeName(name) === name;
+const byCodeName = (a, b) => isCodeName(b.name) - isCodeName(a.name); // decides only when the rest is equal
+
 function statuses(page) {
   const units = [], flows = [], leave = new Set();
   function walk(n, status) {
@@ -396,7 +421,7 @@ async function pageDecisions(pageId) {
     if (!art && PAINTED.has(n.type)) for (const [prop, st] of [['fills', 'fillStyleId'], ['strokes', 'strokeStyleId']]) {
       if (!Array.isArray(n[prop]) || n[st]) continue;
       for (const p of n[prop]) {
-        if (p.type !== 'SOLID' || p.visible === false) continue;
+        if (p.type !== 'SOLID' || !seen(p)) continue;
         const a = p.boundVariables && p.boundVariables.color, own = a && byColor.get(a.id);
         if (a && (!own || STATE.test(own.name))) continue;
         const h = paintHex(p), role = paintRole(n, prop);
@@ -418,20 +443,20 @@ async function pageDecisions(pageId) {
     const here = c => g.by[c.id] || 0;
     if (g.kind === 'color') {
       const r = ROLE[g.role], n = c => (usage.vars[c.id] || {})[g.role] || 0, a = c => c.c.a === undefined ? 1 : c.c.a;
-      const far = c => Math.max(Math.abs(c.c.r - g.color.r), Math.abs(c.c.g - g.color.g), Math.abs(c.c.b - g.color.b));
+      const far = c => colorDistance(c.c, g.color), close = c => Math.abs(a(c) - g.alpha) < 0.01 && far(c) <= NOTICEABLE;
       const fits = c => (!c.scopes.length || c.scopes.includes('ALL_SCOPES') || c.scopes.some(x => r.scopes.includes(x))) && !RETIRED.test(c.name) && !STATE.test(c.name) && (n(c) || r.fits.test(c.name));
       all = ix.colors.filter(c => !RETIRED.test(c.name));
-      list = all.filter(c => here(c) || (c.h === g.h && fits(c))).sort((x, y) => n(y) - n(x) || here(y) - here(x));
+      list = all.filter(c => here(c) || (c.h === g.h && fits(c))).sort((x, y) => n(y) - n(x) || here(y) - here(x) || byCodeName(x, y));
       why = 'Used most for ' + r.word + ' in this file.';
       const exact = list.length;
       if (!exact) {
-        const near = all.filter(c => Math.abs(a(c) - g.alpha) < 0.01 && fits(c)).sort((x, y) => far(x) - far(y) || n(y) - n(x));
-        if (near.length && far(near[0]) <= 0.04 && !g.low && !rules[g.key]) { clear.color++; continue; }
-        sure = near.length > 0 && far(near[0]) <= 0.04; list = near.slice(0, 4); why = 'The closest colour you already have for ' + r.word + '.';
+        const near = all.filter(c => Math.abs(a(c) - g.alpha) < 0.01 && fits(c)).sort((x, y) => far(x) - far(y) || n(y) - n(x) || byCodeName(x, y));
+        if (near.length && close(near[0]) && !g.low && !rules[g.key]) { clear.color++; continue; }
+        sure = near.length > 0 && close(near[0]); list = near.slice(0, 4); why = 'The closest colour you already have for ' + r.word + '.';
       }
       if (g.low) { const b = readable(ix, usage, g.low.fg, g.low.bg, g.low.need); if (b) { sure = true; list = [b, ...list.filter(c => c.id !== b.id)]; why = 'The closest colour that is readable on ' + hex(g.low.bg) + '.'; } }
       else if (exact === 1 && !rules[g.key]) { clear.color++; continue; }
-      list = list.map(c => ({ id: c.id, name: c.name, h: c.h, uses: n(c), here: here(c), low: !!g.low && contrast(mix(c.c, a(c), g.low.bg), g.low.bg) < g.low.need }));
+      list = list.map(c => ({ id: c.id, name: c.name, h: c.h, uses: n(c), here: here(c), close: close(c), low: !!g.low && contrast(mix(c.c, a(c), g.low.bg), g.low.bg) < g.low.need }));
       all = all.map(c => ({ id: c.id, name: c.name, h: c.h }));
     } else {
       const n = t => usage.styles[t.id] || 0;
@@ -470,10 +495,11 @@ async function checkPage(pageId) {
   const exact = new Map(); for (const c of ix.colors) add(exact, c.h, c);
   const rules = await getRules(), byColor = new Map(ix.colors.map(c => [c.id, c]));
   const colorRule = (h, role) => { const c = ruled(rules, 'color:' + h + ':' + role, ix.colors); return c ? { id: c.id, name: c.name, c: c.c, h: c.h, uses: (usage.vars[c.id] || {})[role] || 0, rule: true } : null; };
-  const live = usage.comps.filter(c => !RETIRED.test(c.name) && !(usage.skip || []).includes(c.pageId));
+  const live = usage.comps.filter(c => !c.old && !(usage.skip || []).includes(c.pageId));
 
   // Exact change for the AI fix list. Only made where the team has a rule.
-  const inComponent = n => { for (let x = n; x; x = x.parent) if (x.type === 'COMPONENT' || x.type === 'COMPONENT_SET') return true; return false; };
+  const usesOf = new Map(usage.comps.map(c => [c.id, c.uses]));
+  const inComponent = n => { for (let x = n; x; x = x.parent) if (x.type === 'COMPONENT' || x.type === 'COMPONENT_SET') { const c = setOf(x); return { id: c.id, name: c.name, instances: usesOf.get(c.id) || 0 }; } return null; };
   const colorTodo = (n, prop, paint, from, now, rule) => ({ kind: 'color', prop, paint, from, uses: now || null, to: { id: rule.id, name: rule.name, value: rule.h }, shared: inComponent(n) });
   const textTodo = (n, now, rule) => ({ kind: 'text', from: fontOf(n) + ', ' + sizeOf(n) + ' px', uses: now || null, to: { id: rule.id, name: rule.name, value: fontOf(rule) + ', ' + sizeOf(rule) + ' px' }, shared: inComponent(n) });
 
@@ -501,7 +527,7 @@ async function checkPage(pageId) {
     if (!art && PAINTED.has(n.type)) for (const [prop, st] of [['fills', 'fillStyleId'], ['strokes', 'strokeStyleId']]) {
       if (!Array.isArray(n[prop]) || n[st]) continue;
       for (const [paint, p] of n[prop].entries()) {
-        if (p.type !== 'SOLID' || p.visible === false) continue;
+        if (p.type !== 'SOLID' || !seen(p)) continue;
         const h = paintHex(p), role = paintRole(n, prop), word = ROLE[role].word, rule = colorRule(h, role), bound = p.boundVariables && p.boundVariables.color;
         if (bound) {
           const now = byColor.get(bound.id);
@@ -510,8 +536,8 @@ async function checkPage(pageId) {
         }
         const best = rule ? rule : exact.has(h) ? bestVariable(exact.get(h), role, usage, n.name) : null;
         if (best) { put('color:' + h + ':' + role + ':' + best.name, () => ({ level: 2, impact: 'Colour changes won’t reach it', grows: true, swatch: h.split('/')[0], title: h + ' set by hand on ' + word, why: 'If this colour changes in your variables, these layers keep the old one.', action: 'Select all, then use ' + best.name + '. ' + (best.rule ? 'This is your rule.' : usedText(best, role)), to: best.name, reason: best.rule ? 'This is your rule.' : usedText(best, role), fix: 'Use ' + best.name + ' for ' + h + ' ' + word }), n, '', undefined, rule ? colorTodo(n, prop, paint, h, null, rule) : undefined); continue; }
-        const o = p.opacity === undefined ? 1 : p.opacity, far = c => Math.max(Math.abs(c.c.r - p.color.r), Math.abs(c.c.g - p.color.g), Math.abs(c.c.b - p.color.b));
-        let near = exact.has(h) ? null : bestVariable(ix.colors.filter(c => Math.abs((c.c.a === undefined ? 1 : c.c.a) - o) < 0.01 && far(c) <= 0.04), role, usage, n.name);
+        const o = p.opacity === undefined ? 1 : p.opacity, far = c => colorDistance(c.c, p.color);
+        let near = exact.has(h) ? null : bestVariable(ix.colors.filter(c => Math.abs((c.c.a === undefined ? 1 : c.c.a) - o) < 0.01 && far(c) <= NOTICEABLE), role, usage, n.name);
         if (near) near = colorRule(near.h, role) || near;
         if (near) put('color:near', () => ({ level: 2, impact: 'Customers see an uneven look', title: 'Colours that are almost one of your variables', why: 'The difference is too small to be on purpose.', action: 'Use the variable named beside each layer.' }), n, h + ' → ' + near.name + ' (' + near.h + ')');
         else put('color:none', () => ({ level: 2, ask: true, impact: 'Customers see an uneven look', title: 'Colours without a fitting variable', why: 'No variable has this colour for this kind of layer, so there is nothing to apply yet.', action: 'Don’t pick one yourself. Send the list, then apply the answer.' }), n, h + ' on ' + word, 'Which variable should we use for ' + h + ' ' + word + '?');
@@ -536,7 +562,7 @@ async function checkPage(pageId) {
         }
       }
       if (!art && !/disabled/i.test(n.name) && Array.isArray(n.fills) && n.fontSize !== figma.mixed && n.characters.trim()) {
-        const p = n.fills.filter(x => x.visible !== false), bg = p.length === 1 && p[0].type === 'SOLID' ? behind(n) : null;
+        const p = n.fills.filter(seen), bg = p.length === 1 && p[0].type === 'SOLID' ? behind(n) : null;
         if (bg) {
           const fg = mix(p[0].color, p[0].opacity === undefined ? 1 : p[0].opacity, bg), r = contrast(fg, bg);
           const need = needs(n);
@@ -585,7 +611,7 @@ async function checkPage(pageId) {
       if (m && !m.remote && !pageOf(m)) {
         const name = setOf(m).name, stem = name.split('/')[0].trim().toLowerCase();
         let to = null;
-        for (const c of live.filter(c => c.uses && c.name.split('/')[0].trim().toLowerCase() === stem).sort((a, b) => b.uses - a.uses)) { const x = await figma.getNodeByIdAsync(c.id).catch(() => null); if (x && pageOf(x)) { to = c; break; } }
+        for (const c of live.filter(c => c.uses && c.name.split('/')[0].trim().toLowerCase() === stem).sort((a, b) => SAYS_OLD.test(a.name) - SAYS_OLD.test(b.name) || b.uses - a.uses)) { const x = await figma.getNodeByIdAsync(c.id).catch(() => null); if (x && pageOf(x)) { to = c; break; } }
         if (to) put('deleted:' + name, () => ({ level: 2, impact: 'Component updates won’t reach it', grows: true, title: 'Instances of a deleted component: ' + name, why: 'The main component is gone, so nobody can update these in one place.', action: 'Swap them for ' + to.name + ', the most used one with a similar name (' + to.uses + (to.uses === 1 ? ' use' : ' uses') + '). Compare one before you swap them all.', to: to.name, reason: 'It is the most used component with a similar name.', fix: 'Swap ' + name + ' for ' + to.name }), n);
         else put('deleted:none', () => ({ level: 2, ask: true, impact: 'Component updates won’t reach it', title: 'Instances of deleted components without a clear replacement', why: 'The main component is gone, and no component in use has a similar name.', action: 'Send the list, then swap them. The main component can also be restored from the right-hand panel.' }), n, name, 'What replaces the deleted component “' + name + '”?');
       }
@@ -661,7 +687,7 @@ async function checkComponent() {
     if (!art && PAINTED.has(n.type) || !art && SHAPES.has(n.type)) for (const [prop, st] of [['fills', 'fillStyleId'], ['strokes', 'strokeStyleId']]) {
       if (n.type === 'COMPONENT_SET' || !Array.isArray(n[prop])) continue;
       for (const p of n[prop]) {
-        if (p.type !== 'SOLID' || p.visible === false) continue;
+        if (p.type !== 'SOLID' || !seen(p)) continue;
         const h = paintHex(p), role = paintRole(n, prop);
         if (!n[st] && !(p.boundVariables && p.boundVariables.color)) {
           const best = ruled(rules, 'color:' + h + ':' + role, ix.colors) || (exact.has(h) ? bestVariable(exact.get(h), role, usage, at + n.name) : null);
@@ -671,7 +697,7 @@ async function checkComponent() {
     }
     const drawn = SHAPES.has(n.type) && n.type !== 'RECTANGLE' && !art;
     if ((n.type === 'TEXT' && n.fontSize !== figma.mixed && n.characters.trim() || drawn) && !off) {
-      const l = [n.fills, n.strokes].find(x => Array.isArray(x) && x.some(p => p.visible !== false)) || [], p = l.filter(x => x.visible !== false), bg = p.length === 1 && p[0].type === 'SOLID' ? behind(n) : null;
+      const l = [n.fills, n.strokes].find(x => Array.isArray(x) && x.some(seen)) || [], p = l.filter(seen), bg = p.length === 1 && p[0].type === 'SOLID' ? behind(n) : null;
       if (bg) { const need = drawn ? 3 : needs(n), x = contrast(mix(p[0].color, p[0].opacity === undefined ? 1 : p[0].opacity, bg), bg); if (x < need) put('contrast', 3, 'Customers struggle to see it', 'Hard to see', 'Text needs a contrast of 4.5, large text and icons need 3 (WCAG AA).', 'Choose a stronger colour.', Object.assign(item((Math.floor(x * 10) / 10) + ' of ' + need), { swatch: paintHex(p[0]).split('/')[0] })); }
     }
     if (n.type === 'TEXT' && !n.textStyleId && !(n.boundVariables && n.boundVariables.fontSize)) put('text', 2, 'Text style changes won’t reach it', 'Text without a text style', 'A change to your text styles won’t reach it.', 'Apply a text style.', item(n.fontSize === figma.mixed || n.fontName === figma.mixed ? 'several looks' : fontOf(n) + ', ' + sizeOf(n) + ' px'));
@@ -700,6 +726,7 @@ async function checkLibrary(skip) {
     finding('family:' + name.toLowerCase(), l.length - none > 1 ? 2 : 1, 'Pages look different from each other', name + ': ' + l.length + ' versions' + (none ? ', ' + none + ' not used' : ''), 'People can’t tell which one is right, so they pick at random.', 'Agree on which versions stay. Turn small differences into variants of one component.', l.slice().sort((a, b) => (uses.get(b.id) || 0) - (uses.get(a.id) || 0)).map(item));
   }
   finding('unused', 1, 'Slows the team down', 'Components without an instance in this file', 'They may clutter the library. But some can still be in use: in another file, or swapped in inside another component, where the plugin can’t see it.', 'Don’t delete them from this list alone. Ask the team, then move them to an archive page and wait.', mine.filter(c => !uses.get(c.id) && !inFamily.has(c.id)).map(item));
+  finding('says-old', 1, 'People choose the wrong version', 'Components with a name that says old', 'The name says they are old, but they have no OLD label. Nobody knows if they may still be used.', 'If they are old, put ⚫ OLD in front of the name of the section around them. If not, change the name.', mine.filter(c => !c.old && SAYS_OLD.test(c.name)).map(item));
   finding('variants', 1, 'Slows the file and the team down', 'Components with more than 30 variants', 'They are slow to load and hard to keep correct.', 'Replace on/off variants, such as an icon, with component properties.', mine.filter(c => c.variants > 30).map(c => ({ id: c.id, name: c.name, note: c.variants + ' variants' })));
 
   const ix = await fileIndex(), same = new Map(); for (const c of ix.colors) add(same, c.h, c.name);

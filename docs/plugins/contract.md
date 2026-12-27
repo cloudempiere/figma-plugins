@@ -12,7 +12,7 @@ File Audit finds a problem, Token Bridge changes the design. They must give the 
 
 They also use the same [words](/words), and read the labels IDEA, WIP, REVIEW, READY, LIVE and OLD the same way.
 
-**Where each plugin is:** Token Bridge follows these rules since version 0.28.4. File Audit does not follow all of them yet.
+**Where each plugin is:** Token Bridge follows these rules since version 0.28.4, File Audit since version 23.
 
 ## For the coder
 

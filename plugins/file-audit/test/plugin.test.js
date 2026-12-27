@@ -46,6 +46,13 @@ const part0=(a,b)=>{const ui=fs.readFileSync(require('path').join(__dirname,'../
  const check=async scope=>(await go({type:'check',scope,skip:scope==='library'?[kit.id]:undefined})).find(x=>x.result).result;
  const find=(r,key)=>r.findings.find(f=>f.key.startsWith(key));
  const ok=(name,f)=>{f();console.log('ok  '+name)};
+ // The examples both plugins agreed on.
+ const src=fs.readFileSync(require('path').join(__dirname,'../plugin/code.js'),'utf8'),agreed=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../../../data/contract/rules.json'),'utf8'));
+ const S0=new Function(src.slice(src.indexOf('const CIRCLES ='),src.indexOf('function statuses('))+'return {retired,SAYS_OLD,seen,colorDistance,NOTICEABLE,isCodeName}')();
+ for(const e of agreed.old)ok('shared rule, old: '+e.name+' on '+(e.section||e.page),()=>{const page={name:e.page,type:'PAGE',parent:{name:'Archive of files',type:'DOCUMENT'}},n={name:e.name,type:'COMPONENT',parent:e.section?{name:e.section,type:'SECTION',parent:page}:page};assert.equal(S0.retired(n),e.old);if(!e.old)assert.equal(S0.SAYS_OLD.test(e.name),!!e.hint)});
+ for(const e of agreed.sameColor)ok('shared rule, almost the same: '+e.a+' '+e.b,()=>assert.equal(S0.colorDistance(RGB(e.a),RGB(e.b))<=S0.NOTICEABLE,e.close));
+ for(const e of agreed.codeName)ok('shared rule, name for code: '+e.name,()=>assert.equal(S0.isCodeName(e.name),e.ok));
+ for(const e of agreed.seenPaint)ok('shared rule, visible: '+JSON.stringify(e.paint),()=>assert.equal(S0.seen(e.paint),e.seen));
  await go({type:'ready'});
  let r=await check(cart.id);const pages=[r];
  ok('suggests the variable used most for this kind of layer',()=>assert.match(find(r,'color:#5260FF:surface').action,/Primary\/500/));
@@ -138,5 +145,22 @@ const part0=(a,b)=>{const ui=fs.readFileSync(require('path').join(__dirname,'../
  ok('every step has a question',()=>{const q=new Function(part('const ASKS=','\n')+';return ASKS')();assert.equal(q.length,STEPS.length);assert(q.every(x=>x.endsWith('?')))});
  ok('words: main component and instance, as in Token Bridge',()=>{const seen=JSON.stringify(pages)+part('const HELP=','const SAFE=')+part('const DOTS=','const DONE=');assert(!/\boriginal\b|\bcop(y|ies) of (a |deleted )?component|\bany copy\b|every copy\b/i.test(seen),(seen.match(/.{30}(original|every copy|any copy).{20}/i)||[])[0])});
  ok('every step has help',()=>{for(const k of [...STEPS.map((_,i)=>i+1),'library','component']){const [title,todo,faq]=HELP[k];assert(title&&todo.length&&faq.length);assert(faq.every(x=>x.length===2&&x[0].endsWith('?')&&x[1]))}});
+ // Rules 1 to 5 in real checks, on pages added at the end so that the tests above keep their numbers.
+ const inner=T('inner','#8B898C',{textStyleId:'S1'}),card=N('COMPONENT','Card',{layoutMode:'VERTICAL'},[inner]),dep=N('COMPONENT','Badge (deprecated)'),arch=N('COMPONENT','Chip');
+ const R1=N('PAGE','Rules',{},[card,dep,N('FRAME','uses',{layoutMode:'VERTICAL'},[I('c1',card),I('c2',card),N('FRAME','ghost border',{strokes:[sol('#000000',null,0)],fills:[sol('#ABCDEF',null,0)]}),N('RECTANGLE','grey',{fills:[sol('#F5F5F5')]}),N('RECTANGLE','nearly white',{fills:[sol('#FAFAFA')]}),N('RECTANGLE','twin',{fills:[sol('#00AA88')]}),I('ext',N('COMPONENT','Chip',{remote:true}))])]),R2=N('PAGE','Archive',{},[arch]);
+ vars[1].valuesByMode={m:{...RGB('#FFFFFF'),a:1}}; // a test above made it grey
+ figma.root.children.push(R1,R2);vars.push(V('k1','Surface/Teal','#00AA88'),V('k2','surface/teal','#00AA88'));
+ const lib2=await check('library');r=await check(R1.id);const all=JSON.stringify(r);
+ ok('rule: invisible colours are not reported',()=>assert(!/ghost border|ABCDEF/.test(all)));
+ ok('rule: #FAFAFA is almost white, #F5F5F5 is not',()=>{assert.deepEqual(find(r,'color:near').items.map(i=>i.name),['nearly white']);assert(find(r,'color:none').items.some(i=>i.name==='grey'))});
+ ok('rule: equal variables, the name for code wins',()=>assert.equal(find(r,'color:#00AA88:surface').to,'surface/teal'));
+ ok('rule: a component in the Archive is not offered as a replacement',()=>assert.match(find(r,'external').items[0].note,/not in this file/));
+ ok('rule: a name that says old is a hint, with an answer',()=>{const f=find(lib2,'says-old');assert.deepEqual(f.items.map(i=>i.name),['Badge (deprecated)']);assert.match(f.action,/OLD/)});
+ const D2=(await go({type:'decide',scope:R1.id})).find(x=>x.decisions).decisions;
+ ok('rule: step 2 leaves out invisible colours and does not call #F5F5F5 a clear match',()=>{assert(!D2.items.some(x=>/ABCDEF|000000/.test(x.h)));const g=D2.items.find(x=>x.h==='#F5F5F5');assert(g&&!sortRules([g]).same.length)});
+ await go({type:'rule',rules:{'color:#8B898C:text':{id:'v3',name:'text/muted'}}});
+ const l9=fixGroups((await check(R1.id)).findings,f=>f.items).flatMap(g=>g.layers).find(l=>l.id===inner.id);
+ ok('rule: the AI sees the main component and its instances, and must ask',()=>{assert.deepEqual(l9.mainComponent,{id:card.id,name:'Card',instances:2});assert.match(part('const AI_STEPS=','function fixGroups'),/only after they say yes to that component/)});
+ await go({type:'rule',rules:{'color:#8B898C:text':null}});
  console.log('All tests passed');
 })().catch(e=>{console.error('FAILED',e);process.exit(1)});
