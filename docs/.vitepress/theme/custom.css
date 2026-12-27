@@ -1,0 +1,20 @@
+:root {
+  --vp-c-brand-1: #0b6b74; --vp-c-brand-2: #0e7f8a; --vp-c-brand-3: #0b6b74; --vp-c-brand-soft: #0b6b7424;
+  --tb-old: #8a5a00; --tb-design: #7a3fb5; --tb-code: #0b6b74;
+  --vp-font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.dark {
+  --vp-c-brand-1: #6cc9d2; --vp-c-brand-2: #8ad5dc; --vp-c-brand-3: #0e7f8a; --vp-c-brand-soft: #6cc9d229;
+  --tb-old: #e2b45c; --tb-design: #c79bf0; --tb-code: #6cc9d2;
+}
+
+/* Full width: tables, drawings and the guideline use the whole window. Running text stays readable. */
+:root { --vp-layout-max-width: 100% }
+.VPDoc .container, .VPDoc.has-aside .content-container, .VPDoc .content, .VPDoc .content-container { max-width: none !important }
+.VPDoc.has-aside .content { flex: 1 }
+.vp-doc table { display: table; width: 100% }
+.vp-doc p, .vp-doc li { max-width: 90ch }
+@media (max-width: 1100px) { .vp-doc table { display: block } }
+
+/* A table without column names shows no empty bar. */
+.vp-doc thead:not(:has(th:not(:empty))) { display: none }

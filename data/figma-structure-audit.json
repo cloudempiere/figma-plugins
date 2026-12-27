@@ -1,0 +1,6 @@
+{"read":"2026-12-25","file":"cwWG1Dstq2Z1oUmMtj1Wji","note":"Instance contents excluded","pages":[
+{"page":"Component library","framesAndGroups":4978,"defaultNames":1545,"groups":852,"framesMultiChild":2541,"withAutoLayout":2343,"components":235,"descriptions":0,"withProps":31,"onlyVariants":129,"noProps":75,"defaultPropertyNames":20},
+{"page":"MDB Components","framesAndGroups":15285,"defaultNames":576,"groups":43,"framesMultiChild":4158,"withAutoLayout":3802,"components":119,"descriptions":0,"withProps":2,"onlyVariants":105,"noProps":12,"defaultPropertyNames":3},
+{"page":"Cart","framesAndGroups":407,"defaultNames":66,"groups":0,"framesMultiChild":180,"withAutoLayout":160,"components":3,"descriptions":0,"withProps":0,"onlyVariants":3,"noProps":0,"defaultPropertyNames":1},
+{"page":"Product catalog","framesAndGroups":419,"defaultNames":53,"groups":23,"framesMultiChild":179,"withAutoLayout":153,"components":3,"descriptions":0,"withProps":0,"onlyVariants":0,"noProps":3,"defaultPropertyNames":0}],
+"variables":{"total":283,"allScopes":283,"described":0,"webSyntax":0,"aliases":15},"textStyles":{"total":91,"linkedToVariables":1}}

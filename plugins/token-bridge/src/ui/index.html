@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Token Bridge</title><style>/*CSS*/</style></head>
+<body>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-start" aria-controls="start" aria-selected="true">Start</button>
+  <button role="tab" id="tab-sources" aria-controls="sources" aria-selected="false">External</button>
+  <button role="tab" id="tab-merge" aria-controls="merge" aria-selected="false">Duplicates</button>
+  <button role="tab" id="tab-scan" aria-controls="scan" aria-selected="false">Scan</button>
+  <button role="tab" id="tab-icons" aria-controls="icons" aria-selected="false">Icons</button>
+  <button role="tab" id="tab-shadows" aria-controls="shadows" aria-selected="false">Shadows</button>
+  <button role="tab" id="tab-parts" aria-controls="parts" aria-selected="false">MDB map</button>
+  <button role="tab" id="tab-build" aria-controls="build" aria-selected="false">Build</button>
+  <button role="tab" id="tab-setup" aria-controls="setup" aria-selected="false">Standard set</button>
+  <button role="tab" id="tab-health" aria-controls="health" aria-selected="false">Variables</button>
+  <button role="tab" id="tab-news" aria-controls="news" aria-selected="false"></button>
+</nav>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<main>
+  <section role="tabpanel" id="start" aria-labelledby="tab-start"></section>
+  <section role="tabpanel" id="sources" aria-labelledby="tab-sources" hidden></section>
+  <section role="tabpanel" id="merge" aria-labelledby="tab-merge" hidden></section>
+  <section role="tabpanel" id="scan" aria-labelledby="tab-scan" hidden></section>
+  <section role="tabpanel" id="replace" aria-labelledby="tab-scan" hidden></section>
+  <section role="tabpanel" id="icons" aria-labelledby="tab-icons" hidden></section>
+  <section role="tabpanel" id="shadows" aria-labelledby="tab-shadows" hidden></section>
+  <section role="tabpanel" id="parts" aria-labelledby="tab-parts" hidden></section>
+  <section role="tabpanel" id="build" aria-labelledby="tab-build" hidden></section>
+  <section role="tabpanel" id="setup" aria-labelledby="tab-setup" hidden></section>
+  <section role="tabpanel" id="health" aria-labelledby="tab-health" hidden></section>
+  <section role="tabpanel" id="news" aria-labelledby="tab-news" hidden></section>
+</main>
+<div id="review" role="dialog" aria-modal="true" aria-labelledby="review-title" hidden></div>
+<div id="busy" hidden><div class="busy-box"><span id="busy-text" role="status"></span><button id="cancel" class="secondary">Cancel</button></div></div>
+<script>/*JS*/</script>
+</body>
+</html>

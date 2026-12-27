@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figma to PrimeNG guide</title>
+<meta name="claude:search" content="A guide for the UX designer on moving the Demoshop design from MDB to PrimeNG in Figma without breaking screens. It explains why the change is needed, the safety rules, the checks each component must pass, the phases and milestones, and when Figma becomes the master that guides the Nx code. Blue opening band with a highlighted gate table. Also: migration playbook, design governance.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15151b);--ink:light-dark(#25252e,#f1f1f5);--soft:light-dark(#5c5c68,#b4b4c2);--line:light-dark(#dcdce4,#34343f);--tint:light-dark(#eef0ff,#20223a);--blue:#5260ff;--link:light-dark(#3a47d6,#a9b0ff);--orange:#f58220;--warm:light-dark(#fff1e4,#33220f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:600;margin:0 0 16px;text-wrap:balance;max-width:19ch}
+h2{font-size:clamp(25px,3vw,36px);line-height:1.15;font-weight:600;margin:0 0 12px;text-wrap:balance;max-width:26ch}
+h3{font-size:18px;line-height:1.35;font-weight:600;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}.soft{color:var(--soft)}small{font-size:14px;color:var(--soft)}
+code{font:500 14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+a{color:var(--link)}
+.scroll{overflow-x:auto}
+nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav .scroll{display:flex;gap:26px;padding-inline:max(5vw,16px)}
+nav a{flex:none;padding:13px 0;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--link)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.split>div{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.split .f{background:var(--blue);color:#fff}.split .n{background:var(--orange);color:#2a0e02}
+.split h2{margin-bottom:22px}.split dl{margin:0;display:grid;gap:14px}.split dt{font-size:14px}.split dd{margin:0;font-weight:600;font-size:clamp(18px,2.3vw,28px);line-height:1.2}
+.btn{display:inline-block;border-radius:6px;padding:10px 20px;font-weight:600;font-size:16px;margin-bottom:26px}
+.f .btn{background:#fff;color:#3440d9;border-radius:4px;font-weight:500}.n .btn{background:#431407;color:#fff}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0}
+.path div{padding:20px 22px}.path b{display:block;font-size:20px;line-height:1.3;margin-bottom:6px}
+.path .a{background:var(--tint)}.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:14px;border:1px solid var(--line)}.tag.figma{background:var(--blue);border-color:var(--blue);color:#fff}.tag.nx{background:var(--orange);border-color:var(--orange);color:#2a0e02}.path .b{background:var(--ink);color:var(--bg)}.path .c{background:var(--warm)}
+.path p{margin:0;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+input[type=search],select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:8px 14px}
+input[type=search]{flex:1 1 240px}button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);font-size:15px}
+th{font-weight:600}td b{font-weight:500}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);vertical-align:-4px;margin-inline-end:7px}
+.no{background:var(--warm);padding:1px 7px;border-radius:4px;font-size:14px;display:inline-block}
+.bars{display:grid;gap:22px;margin-top:24px}
+.grp{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 18px;border-top:1px solid var(--line);padding-top:16px}
+.grp h3{grid-row:span 3}.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;background:var(--line);position:relative}.bar i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--blue)}
+.bar.low b{color:light-dark(#a84700,#ffb070)}.bar b{text-align:end;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:26px;border-top:2px solid var(--ink)}
+.opts>div{padding:20px 22px 20px 0}.opts>div+div{padding-inline-start:22px;border-inline-start:1px solid var(--line)}
+.opts .pick{background:var(--blue);color:#fff;padding-inline:22px}.opts p{font-size:15px}.opts .pick+div{border:0}
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px;margin-top:22px}.finds b.k{display:block;font-size:34px;line-height:1.1;font-weight:600;color:var(--link)}.finds p{margin:4px 0 0;font-size:15px}
+ol.steps{list-style:none;counter-reset:s;margin:22px 0 0;padding:0}ol.steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:6px 28px;padding:16px 0;border-top:1px solid var(--line)}ol.steps li p{margin:0;font-size:15px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0;display:grid;gap:4px 14px}legend{float:inline-start;width:100%;padding:0;font-weight:600;font-size:18px}
+fieldset p{font-size:15px;color:var(--soft);margin:0 0 6px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer}label.o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.tintband{background:var(--tint)}pre{margin:8px 0 16px;font:500 14px/1.7 ui-monospace,Menlo,Consolas,monospace;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;width:max-content;min-width:100%}
+ul{padding-inline-start:20px;margin:0}li{margin-bottom:8px;max-width:72ch}ol.steps li{max-width:none;margin:0}
+@media(min-width:900px){nav{position:sticky;top:0}}
+@media(max-width:760px){.path,.opts,.finds{grid-template-columns:minmax(0,1fr)}.opts>div,.opts>div+div{padding:18px 0;border-inline:0;border-bottom:1px solid var(--line)}.opts .pick{padding-inline:18px!important}ol.steps li{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.grp h3{grid-row:auto}.bar{grid-template-columns:110px minmax(0,1fr) 44px}}
+@media(max-width:600px){.split>div{padding-inline:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:500;font-size:13px;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<style>.top{background:var(--blue);color:#fff}.top p{font-size:18px;max-width:60ch}.top h1{max-width:17ch}.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:22px}.why p{font-size:15px;margin:0}@media(max-width:760px){.why{grid-template-columns:minmax(0,1fr)}}ol.n{padding-inline-start:22px;margin:16px 0 0}</style>
+</head><body>
+<header class="band top"><div class="in"><h1>Moving our design to PrimeNG, safely</h1>
+<p>The shop is already built with PrimeNG. Our Figma file still draws it with MDB. This guide explains why that needs to change, how we do it without breaking your screens, and when Figma can lead the code again.</p></div></header>
+
+<section class="band" id="why"><div class="in"><h2>Why change a design file that works?</h2>
+<div class="why">
+<div><h3>You design with parts that no longer exist</h3><p>The code has no MDB components left. When a screen uses an MDB button, the developer has to guess the PrimeNG version, and the result differs from your design.</p></div>
+<div><h3>Your decisions do not reach the shop</h3><p>Primary is blue in Figma and orange in code. Headings, greys and breakpoints differ too. Nobody can say which one is right.</p></div>
+<div><h3>Shared names give you control back</h3><p>When a value has the same name on both sides, changing it in Figma becomes a clear change in the shop, with no new interpretation.</p></div>
+</div>
+<p style="margin-top:26px"><b>What does not change:</b> you still decide how the shop looks. PrimeNG gives us the parts and their names, not the style.</p></div></section>
+
+<section class="band tintband" id="safe"><div class="in"><h2>Seven rules that keep your work safe</h2>
+<ol class="n">
+<li><b>Work on a copy.</b> The current file stays untouched until a phase is approved.</li>
+<li><b>Name a version before each step.</b> If something goes wrong, go back to it.</li>
+<li><b>One component family at a time.</b> Never replace everything in one go.</li>
+<li><b>Add first, remove last.</b> The new component is ready and approved before the old one is archived. Nothing is deleted.</li>
+<li><b>Try it on one screen.</b> Compare before and after, then continue.</li>
+<li><b>Tools suggest, you decide.</b> Scripts and AI list and prepare changes. You accept or refuse them.</li>
+<li><b>A failed check stops the step.</b> Restore the version, fix the cause, try again.</li>
+</ol></div></section>
+
+<section class="band" id="gate"><div class="in"><h2>Every component passes the same gate</h2>
+<p>A component counts as migrated only when all six checks pass. Four are done by tools, two need people.</p>
+<table class="stack"><thead><tr><th style=width:20%>Check</th><th style=width:30%>How</th><th style=width:22%>Who or what checks</th><th>Passes when</th></tr></thead><tbody><tr><td data-l="Check"><b>It has a match</b></td><td data-l="How">Its row exists in <code>component-mapping.md</code></td><td data-l="Who or what checks">Script</td><td data-l="Passes when">Figma name, PrimeNG name and Nx name are all filled in</td></tr><tr><td data-l="Check"><b>Its options exist in PrimeNG</b></td><td data-l="How">Compare Figma properties with PrimeNG inputs</td><td data-l="Who or what checks">PrimeNG MCP</td><td data-l="Passes when">No invalid names</td></tr><tr><td data-l="Check"><b>Its values are linked</b></td><td data-l="How">Scan colors, padding, gaps, corners and text</td><td data-l="Who or what checks">Figma MCP or our plugin</td><td data-l="Passes when">No loose values, or each exception is explained</td></tr><tr><td data-l="Check"><b>Its values are the same in code</b></td><td data-l="How">Compare Figma variables with the Nx theme file</td><td data-l="Who or what checks">Script</td><td data-l="Passes when">No unexplained difference</td></tr><tr><td data-l="Check"><b>It can be read and used</b></td><td data-l="How">Contrast, focus, hover, disabled, error, loading</td><td data-l="Who or what checks">Designer, with a contrast check</td><td data-l="Passes when">Normal text reaches 4.5:1 and every needed state exists</td></tr><tr><td data-l="Check"><b>It looks right</b></td><td data-l="How">Figma beside the running component</td><td data-l="Who or what checks">Designer and developer</td><td data-l="Passes when">Both approve</td></tr></tbody></table>
+<p style="margin-top:16px"><b>What the PrimeNG tool can and cannot do.</b> We tested it: it accepted <code>severity</code>, <code>size</code> and <code>rounded</code> on a button and rejected an invented <code>colour</code>. It also lists the real theme values of each component. It cannot see Figma, judge how something looks, or check our own shop components.</p>
+<p>The side-by-side check needs a page where each component runs on its own. The Nx repo has few of these for the shop today, so developers add one as part of each migration.</p></div></section>
+
+<section class="band tintband" id="kit"><div class="in"><h2>Where the PrimeNG components in Figma come from</h2>
+<p>PrimeNG's makers sell an official Figma kit called PrimeOne. The file we have a link to, "Preview | PrimeOne | 4.0.0", is their public preview.</p>
+<table class="stack"><thead><tr><th style=width:20%>Way</th><th>What you get</th><th>Limits</th></tr></thead><tbody><tr><td data-l="Way"><b>Preview file</b></td><td data-l="What you get">Look at components, names and variables</td><td data-l="Limits">View-only. It cannot be published as a library. Good as a reference</td></tr><tr><td data-l="Way"><b>Buy PrimeOne 4</b></td><td data-l="What you get">The editable file: components, variants and native variables. $249 for one designer, $990 for up to five, paid once</td><td data-l="Limits">Its base size is 14px. It follows PrimeNG with a delay. Sharing it as a library needs a paid Figma plan</td></tr><tr><td data-l="Way"><b>Build our own small set</b></td><td data-l="What you get">Only the components the shops use, under PrimeNG names</td><td data-l="Limits">More design work, and we keep it up to date ourselves</td></tr></tbody></table>
+<p style="margin-top:16px"><b>Recommendation:</b> study the preview during preparation. Buy one licence if Button, Input and Dialog fit our needs, because it already has the right names. Keep our own values in a separate collection, as the kit's guide advises, so updates stay possible.</p>
+<p><b>Base size:</b> the kit starts at 14px and has scale variables to change it, though not every value follows them. We prefer 16px, so test that on Button before deciding.</p></div></section>
+
+<section class="band" id="phases"><div class="in"><h2>Eight phases, each with a milestone</h2>
+<p>A phase starts only when the milestone before it is reached.</p><ol class="steps"><li><h3>0. Prepare</h3><p>Get a kit you can edit, or decide to work without one. Agree the shared values. Make a copy of the Demoshop file.</p><p><b>Milestone:</b> values agreed in writing</p></li><li><h3>1. Foundations</h3><p>Set up colors, spacing, corners and type under PrimeNG names. No screen changes yet.</p><p><b>Milestone:</b> Figma and the Nx theme hold the same values</p></li><li><h3>2. Pilot: Button</h3><p>Take one component through every check and use it on one copied screen. Improve the process, not only the button.</p><p><b>Milestone:</b> one family fully passed</p></li><li><h3>3. Base components</h3><p>Input, select, checkbox, badge, dialog and the rest, one family at a time.</p><p><b>Milestone:</b> no MDB left in the base set</p></li><li><h3>4. Shop components</h3><p>Product card, cart line, filters, order summary. Built only from step 3.</p><p><b>Milestone:</b> each one names its Nx component</p></li><li><h3>5. Screens</h3><p>Cart first, then catalog, then account. Swap components, compare before and after.</p><p><b>Milestone:</b> no MDB on current screens</p></li><li><h3>6. Handover</h3><p>Move MDB to the archive. Turn on the weekly comparison between Figma and Nx.</p><p><b>Milestone:</b> Figma is the master for design</p></li><li><h3>7. AquaSeed</h3><p>Same components, different brand values. Anything new and useful goes back to the shared set.</p><p><b>Milestone:</b> two shops, one system</p></li></ol></div></section>
+
+<section class="band tintband" id="master"><div class="in"><h2>When is Figma the master again?</h2>
+<p>Not on one big day. Figma leads for each component family as soon as that family passes the gate. It leads for the whole design when all of these are true:</p>
+<ul>
+<li>Figma and the Nx theme hold the same values, checked by script.</li>
+<li>No current screen uses an MDB component.</li>
+<li>Every component names its PrimeNG and Nx partner.</li>
+<li>One real change has gone from Figma to the shop through the steps below.</li>
+</ul>
+<p style="margin-top:16px">Until then, the code is right for families that have not passed, and nobody copies old Figma values into it.</p>
+<h3 style="margin-top:30px">Who decides what after that</h3><table class="stack"><thead><tr><th style=width:16%>Source</th><th>Decides</th><th>Example</th></tr></thead><tbody><tr><td data-l="Source"><b>Figma</b></td><td data-l="Decides">How it looks: values, variants, layout, states</td><td data-l="Example">Which grey is used for muted text</td></tr><tr><td data-l="Source"><b>PrimeNG</b></td><td data-l="Decides">What parts are called and which options exist</td><td data-l="Example">The button option is <code>severity</code>, not "type"</td></tr><tr><td data-l="Source"><b>Nx code</b></td><td data-l="Decides">How it works: behavior, data, speed</td><td data-l="Example">What happens when an item sells out</td></tr></tbody></table>
+<h3 style="margin-top:34px">How a Figma change reaches the shop</h3>
+<ol class="n">
+<li>You change a variable or component and name the version.</li>
+<li>The new values are exported and proposed as a change to the Nx theme.</li>
+<li>Automatic checks compare names, values and contrast.</li>
+<li>You approve the look, a developer approves the code.</li>
+<li>It is released. A weekly comparison reports any difference that slips in later.</li>
+</ol>
+<p style="margin-top:16px">If a developer needs a new value or variant, it starts as a request to you, not as a quick fix in code. That is how Figma governs Nx.</p></div></section>
+
+<section class="band" id="next"><div class="in"><h2>What we need from you first</h2>
+<ol class="n">
+<li>Open the PrimeOne preview and look at Button, Input and Dialog. Note what is missing for our shops.</li>
+<li>Help decide the primary color, base size, heading sizes and breakpoints.</li>
+<li>Tell us which screens in the Demoshop file are current and which are old.</li>
+<li>Choose one simple screen for the Button pilot.</li>
+</ol>
+<p style="margin-top:20px"><small>Sources: <a href="https://primeng.dev/uikit/guide/v4">PrimeOne 4 guide</a>, <a href="https://primeng.dev/uikit">PrimeOne prices</a>, <a href="https://help.figma.com/hc/en-us/articles/360040328273">Figma plans</a>. Prices read on 25 December 2026. The scripts for the checks, the export and the weekly comparison still have to be built, mostly in phases 1 and 2.</small></p></div></section>
+</body></html>

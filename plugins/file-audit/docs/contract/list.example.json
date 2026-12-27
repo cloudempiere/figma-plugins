@@ -1,0 +1,67 @@
+{
+  "contract": 1,
+  "id": "example-cart-1",
+  "madeBy": "File Audit",
+  "madeAt": "2026-12-26T12:00:00.000Z",
+  "file": "Made-up shop (Copy)",
+  "page": {
+    "id": "1:2",
+    "name": "Cart"
+  },
+  "changes": [
+    {
+      "id": "c1",
+      "kind": "part",
+      "from": {
+        "id": "10:1",
+        "key": "abc",
+        "name": "Button",
+        "library": true,
+        "settings": {
+          "Color": "Primary",
+          "State": "Default"
+        }
+      },
+      "to": null,
+      "approved": false,
+      "looksDifferent": null,
+      "layers": [
+        {
+          "id": "20:1",
+          "name": "Button",
+          "texts": {
+            "Label": "Pay now"
+          },
+          "width": 120,
+          "height": 40
+        },
+        {
+          "id": "20:2",
+          "name": "Button",
+          "texts": {
+            "Label": "Continue"
+          },
+          "width": 130,
+          "height": 40
+        }
+      ]
+    }
+  ],
+  "open": [
+    {
+      "problem": "A part inside another part: Icon",
+      "inside": {
+        "id": "10:9",
+        "name": "Navbar / 1",
+        "page": "Component library",
+        "library": false
+      },
+      "layers": [
+        {
+          "id": "20:4",
+          "name": "Navbar / 1"
+        }
+      ]
+    }
+  ]
+}
