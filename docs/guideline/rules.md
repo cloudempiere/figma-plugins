@@ -185,7 +185,10 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
 | Corners | Not compared | 6 px | 6 px | Check Figma first |
-| Button text | Capitals in the old MDB buttons | First letter only | First letter only, except where “uppercase” is set | **Decide**: See “Capital letters” |
+| Button, small | 8 px at the sides, 4 px above and below, text 12 px |  | 14 px, 10 px, text 14 px | **Change the shop**: As in Figma |
+| Button, normal (Medium in Figma) | 10 px at the sides, 6 px above and below, text 14 px |  | 20 px, 10 px, text 16 px | **Change the shop**: As in Figma |
+| Button, large | 12 px at the sides, 8 px above and below, text 16 px |  | 18 px, 14 px, text 18 px | **Change the shop**: As in Figma |
+| Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only, except where “uppercase” is set | **Decide**: See “Capital letters” |
 
 ## Rules for every component
 
