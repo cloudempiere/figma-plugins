@@ -2,12 +2,12 @@
 
 Starts an action. One filled button per area; the others are outlined or text.
 
-<Bridge :before="['Variant: Primary-base', 'Size: Medium', 'Icon: True', 'Icon side: Left']" :after="['severity: primary', 'variant: filled', 'size: normal', 'icon: true', 'iconPos: left']" code='<p-button label="Save"> + icon'>
+<Bridge :before="['Variant: Primary-base', 'Size: Medium', 'Icon: True', 'Icon side: Left']" :after="['Severity: Primary', 'Size: Medium', 'Icon: True', 'Icon-side: Left']" code='<p-button label="Save"> + icon'>
   <template #before><span class="was">Save</span></template>
   <template #after><span class="now">Save</span></template>
 </Bridge>
 
-In code you leave out `primary`, `filled`, `normal` and `left`. `filled` and `normal` are only our names in Figma for “nothing set”; PrimeNG has no such values.
+In code you leave out Primary, Medium and Left: they are what PrimeNG does when nothing is set.
 
 The icon goes inside the button:
 
@@ -19,6 +19,29 @@ The icon goes inside the button:
 
 ## Settings
 
+The Button in Figma, on the page “Primeng Components”, has almost the same settings as PrimeNG:
+
+| Button in Figma | PrimeNG |
+|---|---|
+| Severity: Primary | Nothing, it is the default |
+| Severity: Secondary, Danger | `severity="secondary"`, `severity="danger"` |
+| Outlined: True | `variant="outlined"` |
+| Text: True | `variant="text"` |
+| Link: True | `variant="link"` |
+| Rounded: True | `[rounded]="true"` |
+| Size: Small, Large | `size="small"`, `size="large"` |
+| Size: Medium | Nothing, it is the default |
+| Icon-side: Right | `iconPos="right"` |
+| Icon-only: True | An icon without `label`. Give it an `ariaLabel` |
+| Disabled: True | `[disabled]="true"` |
+| State: Idle, Hover, Active | Not a setting in code. The browser shows them |
+
+“Text” is there twice in Figma: once True or False for the look, once for the words on the button (`label`).
+
+### Old MDB buttons
+
+For the ones that may still be left on a page:
+
 | MDB in Figma | PrimeNG |
 |---|---|
 | Primary, Secondary, Success, Info, Danger | `severity` with the same name |
@@ -27,6 +50,7 @@ The icon goes inside the button:
 | Dark | `severity="contrast"` |
 | Outline | `variant="outlined"` |
 | Link | `variant="text"` |
+| Primary solid (light blue, despite its name) | `variant="text"` |
 | Size Small, Large | `size="small"`, `size="large"` |
 | State Disabled | `disabled` |
 | State Hover, Active, Focused | Not a setting in code. The browser shows them |
@@ -42,20 +66,42 @@ From the Demoshop theme, 27 December 2026: the colors of the Figma file.
 | Secondary | `#f1f2f4` | `#e4e6e9` | `#d6d9de` | `#404650`, pressed `#3e3e3e` |
 | Outlined | no fill, border `#a9b0ff` | fill `#eef0ff` | fill `#e0e2fc` | `#5260ff` |
 
+In Figma, read on 28 December 2026 from the blue filled button:
+
+| Size | Text | Padding left/right | Padding top/bottom | Height |
+|---|---|---|---|---|
+| Small | 12 px | 8 px | 4 px | 26 px |
+| Medium | 14 px | 10 px | 6 px | 33 px |
+| Large | 16 px | 12 px | 8 px | 40 px |
+
+In the shop code today. Figma decides, so the shop follows:
+
 | Size | Text | Padding left/right | Padding top/bottom |
 |---|---|---|---|
 | Small | 14 px | 14 px | 10 px |
 | Normal | 16 px | 20 px | 10 px |
 | Large | 18 px | 18 px | 14 px |
 
-All sizes: Poppins (set on the page; the theme still says Open Sans), semibold (600), corners 6 px, space between icon and text 8 px, no shadow. Height follows from text and padding.
+All sizes: Poppins (set on the page; the theme still says Open Sans), semibold (600), corners 6 px, space between icon and text 8 px, no shadow. In the shop, height follows from text and padding.
 
-## Not done yet
+## Where we are
 
-- **The Button in our Figma copy is still orange.** The plugin gets the blue values next.
-- Info, success, warn and contrast can be built with the plugin, but are not in our Figma copy yet. Old buttons in those colors are skipped until then.
-- Rounded buttons and buttons with only an icon.
-- **For the designer:** some Figma colors are still a little hard to read. The minimum contrast is 4.5:
+The designer built the new Button in Figma. We looked at it on 28 December 2026, while the work was still going on.
+
+| Checked | Result |
+|---|---|
+| Main Button: blue, filled and text | Colors, spacing and text size use PrimeNG variables |
+| “Register” on Checkout, “INVOICE” on Orders | Use the new Button, but keep an old text color and “Title case” |
+| All other pages | Not checked yet |
+
+## Open questions
+
+- **For the designer:** “Register” on Checkout has State “Active”, the pressed look. Should it be “Idle”?
+- **For the designer:** may “Title case” go from the buttons on the pages?
+- **For the designer:** “INVOICE” has Severity “Plain”. PrimeNG has no such severity. Is it “Secondary”?
+- **For the designer:** the large button that is both rounded and outlined looks bigger than the other large ones, about 48 px high and not 40. Is that meant?
+- **For the coder:** the shop still has other spacing than Figma, see the tables above.
+- **For the designer:** some Figma colors were a little hard to read on 27 December. The minimum contrast is 4.5:
 
 | Text | Contrast |
 |---|---|

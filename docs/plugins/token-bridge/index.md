@@ -8,6 +8,10 @@ Changes the design from MDB to PrimeNG, one ticked change at a time. **Goal:** r
 
 ## Replace old buttons
 
+::: warning Not for the current Demoshop file
+The designer has built a new Button there and uses it on the pages. Use the plugin only to search for what is left. [See the button](/components/button#where-we-are)
+:::
+
 <Steps :steps="[
   { who: 'designer', title: 'Build', text: 'Choose the colors and kinds, then click Build Button. If the Button is there already, it says Update Button: that sets it back to the shop values, and its instances follow.' },
   { who: 'designer', title: 'Duplicates', text: 'Put the old button on one side and our Button on the other. Compare them.' },
