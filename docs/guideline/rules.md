@@ -27,7 +27,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
 | Edge | Shadow 0 6 12, black 7%. No line | Shadow only, no line | The same | Fits |
-| Corners | 8 px | One size per shop for all large boxes | 12 px | **Change the shop**: 8 px |
+| Corners | 8 px | One size per shop for all large boxes | 8 px | Fits |
 | Space inside | 24 px, also on the one phone screen we checked | 24 px, and 16 px on a phone | 24 px everywhere | Fits |
 | Title | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
 | Final total | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
@@ -43,7 +43,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 |---|---|---|---|---|
 | Selected | 2 px, main blue | 2 px line in the main color | 2 px, main color | Fits |
 | Not selected | 2 px, grey | No answer yet | 2 px, grey | Fits |
-| Corners | 8 px | No answer yet | 12 px | **Change the shop**: 8 px |
+| Corners | 8 px | No answer yet | 8 px | Fits |
 | Space inside | 16 px | 16 px | 16 px | Fits |
 | Space between the cards | 8 px | No answer yet | 8 px for delivery | Fits |
 
@@ -68,9 +68,9 @@ The [guideline](./) as text: first each component with its real names, then the 
 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
-| Edge | No line and no shadow | Shadow only, no line | A light 1 px line, no shadow | **Change the shop**: Remove the line |
+| Edge | No line and no shadow | Shadow only, no line | The same in the grid. In the list a light 1 px line | Fits |
 | Mouse over | The style “Card shadow” | A shadow, and it moves up 2 px | A shadow, it does not move | **Change the shop**: hover:-translate-y-0.5 |
-| Corners | 0 on the outer frame | One size per shop for all large boxes | 12 px | Check Figma first: The parts inside the card |
+| Corners | 0 on the card. The image has about 2 px, measured on a picture | One size per shop for all large boxes | 12 px | **Decide**: Square as in Figma, or 8 px like the other boxes? |
 | Space inside | Not read | 16 px | 16 px | Check Figma first |
 | Main price | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
 | Order of image, name, price, stock and button | Not compared | No answer yet |  | Check Figma first: Compare with the shop |
