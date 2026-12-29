@@ -77,7 +77,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | The card itself in dark mode | Figma has no dark mode | A little lighter than the page | The same in Demoshop | Fits |
 | Order | Image, code, name, price, stock, quantity, total, button | No answer yet | The same | Fits |
 | Height | Not read | No answer yet | All cards in a row are equally high, with or without a discount | Fits: Asked for by the shop |
-| On the button | Only a cart icon | No answer yet | The text “Add to cart” | **Decide**: Suggestion: text on a desktop, icon on a phone |
+| On the button | Only a cart icon | It depends on the template, not decided yet | The text “Add to cart” | **Decide**: Suggestion: text on a desktop, icon on a phone |
 
 ### Cart list and small cart
 
@@ -195,7 +195,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Button, large | 12 px at the sides, 8 px above and below, text 16 px | PrimeNG’s default | The same in Demoshop | Fits |
 | Field, height | 45 px, not final yet, as high as the main button of the form | PrimeNG’s large field | 43 px in Demoshop, as high as the main button | Fits: Figma still has to unify its fields |
 | Field, space inside | 12 px at the sides, text 16 px, not final yet | PrimeNG’s paddings, not changed | The same in Demoshop | Fits: The same as PrimeNG’s large field |
-| Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only | Fits: Figma still has to remove “Title case” |
+| Button text | No forced capitals in the new Button. On the pages it is set by hand to “As typed” | First letter only | First letter only | Fits: Type the text with only the first letter big |
 
 ## Rules for every component
 

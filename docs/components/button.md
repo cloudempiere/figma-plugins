@@ -91,10 +91,8 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 
 ## Open questions
 
-- **For the designer:** “Title case” is a text setting in Figma (Type settings, Case). It turns “Add to cart” into “Add To Cart”. Can the buttons on the pages use “As typed”?
-- **For the designer:** “reorder”, “pay” and “checkout” started with a small letter. Are these the ones you fixed in Figma?
-- **For the designer:** the filled warning and info buttons have dark text in the shop, because white has only a contrast of about 2. Is that fine?
-- **For the designer:** some outlined and text buttons were also a little hard to read on 27 December: blue on hover 4.1 and pressed 3.7, warning 3.2, info 4.0. The minimum is 4.5. Do they stay too, like red and green?
+- **For the designer:** does the button on the product card show the text “Add to cart” or only a cart icon? It depends on the template, so it is not decided yet. The shop keeps the text.
+- **For the designer:** which shades do outlined and text buttons use in red and yellow? This waits until the palettes in Figma are merged. Until then the shop stays as it is.
 
 ## Answered on 29 December 2026
 
@@ -107,6 +105,10 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 | “INVOICE” has Severity “Plain” | PrimeNG has “Plain”. In code it is not a severity but a setting of its own, `[plain]="true"`, for text and outlined buttons |
 | White text on red and green is a little hard to read | Red and green stay at shade 500, as PrimeNG does. The contrast is 4.0 on red and 3.4 on green, below the usual 4.5. We accept that |
 | The red colors | The designer replaces the old danger palette in Figma |
+| “Title case” on the buttons of the pages | Figma can only do “As typed”, set by hand on each button. So type the text with only the first letter big. The shop already shows it as it is written |
+| “reorder”, “pay” and “checkout” started with a small letter | Fixed in Figma |
+| Dark text on the filled warning and info buttons | Yes |
+| Outlined and text buttons that are a little hard to read | Darker shades are possible. Blue uses the shades of the Button in Figma. For red and yellow the palettes in Figma are not merged yet, so no shade is chosen |
 
 <style scoped>
 .was { padding: 7px 14px; border-radius: 3px; background: #5260ff; color: #fff; font-weight: 600; font-size: 13px; text-transform: uppercase }
