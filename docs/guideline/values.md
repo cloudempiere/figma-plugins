@@ -27,10 +27,9 @@ Figma still has two more greens, `#14a44d` and `#129445`. They should become `#1
 
 | | Figma | Shop code |
 |---|---|---|
-| Heading sizes | 40, 32, 28, 24, 20, 16 | 36, 30, 24, 20, 18, 16 |
 | Screen widths where the layout changes | 576, 768, 992, 1280 | 640, 768, 1024, 1280 |
 
-Suggestion for both: keep the code.
+Suggestion: keep the code. The heading sizes are decided: 36, 30, 24, 20, 18 and 16 px, as in the shop.
 
 ## To correct in the theme
 

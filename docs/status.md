@@ -1,6 +1,6 @@
 # Where we are
 
-Updated 27 December 2026.
+Updated 29 December 2026.
 
 **We are in phase 1: decide.** The main color is chosen: **blue**, as in Figma. The designer answered all 18 questions of the [guideline](/guideline/). What is left is to agree on [the process](/process). The plugin can already build the Button and replace old ones, but it was only tried on single buttons in a copy of the shop file. The shop’s real design has not been changed, and no phase is finished. **There are no dates or cost estimates yet.**
 
@@ -33,7 +33,7 @@ Three rules:
 | Designer | Agree with [the process](/process) or change it | Nothing |
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
-| Designer | Look at the [button colors that are still hard to read](/components/button#not-done-yet): make them darker, or keep them | Nothing |
+| Designer | Replace the old danger palette in Figma with the red of the theme, and answer the last [questions about the Button](/components/button#open-questions) | Nothing |
 | Designer | Change the corners of the product card in Figma to 8 px, as decided | Nothing |
 | Designer | Make the four small choices: “What is still missing” in the [guideline](/guideline/) | Nothing |
 | Coder | Put the lines marked “Change the shop” from the [guideline](/guideline/rules) into the shop, and read the values marked “Check Figma first” | The four choices, for shadows and TripsyShop’s lines |
@@ -44,7 +44,7 @@ Three rules:
 | Question | Who decides | Blocks | Suggestion |
 |---|---|---|---|
 | Other components: draw them ourselves, or use [the PrimeNG kit](/components/kit) we already bought | Designer and coder | Phase 3, the cart | Draw only what the cart needs, and use the kit to look things up |
-| Heading sizes and [screen widths](/guideline/values) | Designer and coder | Phase 3, the cart | The code values |
+| [Screen widths](/guideline/values) | Designer and coder | Phase 3, the cart | The code values |
 | Base size: 16 px as in Demoshop, or 14 as in PrimeNG’s ready-made theme | Designer and coder | Nothing now | 16 px |
 | AquaSeed: a theme of its own, or built on Demoshop | Owner of the shop | Nothing now | Build on Demoshop, change only the brand values |
 
@@ -55,6 +55,7 @@ Three rules:
 | Demoshop’s main color | Blue `#5260ff`, and the other theme colors from Figma too. The code had become orange in January 2026, without a stated reason | 27 December 2026 |
 | Boxes, lines, corners, shadows, spacing and font weights | The designer’s 18 answers are in the [guideline](/guideline/rules), under each component. Where Figma shows another value, Figma counts | 27 December 2026 |
 | Capital letters, smallest text, colors of status texts and of the cart notice, corners of the product card | No forced capitals, except in promo banners. The smallest text is 12 px. Status texts in Demoshop use shade 700. The product card has 8 px corners. Details are in the [guideline](/guideline/rules) | 29 December 2026 |
+| Buttons, headings, forms, image corners and dark mode | PrimeNG’s default button sizes. Headings as in the shop. The label of a field on its border. Images have 6 px corners. Boxes are a little lighter than the page in dark mode. Red and green buttons keep shade 500. Details are in the [guideline](/guideline/rules) | 29 December 2026 |
 
 ## What could go wrong
 
