@@ -33,7 +33,7 @@ Three rules:
 | Designer | Agree with [the process](/process) or change it | Nothing |
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
-| Designer | Replace the old danger palette in Figma with the red of the theme, and answer the last [questions about the Button](/components/button#open-questions) | Nothing |
+| Designer | Answer the last [questions about the Button](/components/button#open-questions) | Nothing |
 | Designer | Change the corners of the product card in Figma to 8 px, as decided | Nothing |
 | Designer | Make the four small choices: “What is still missing” in the [guideline](/guideline/) | Nothing |
 | Coder | Put the lines marked “Change the shop” from the [guideline](/guideline/rules) into the shop, and read the values marked “Check Figma first” | The four choices, for shadows and TripsyShop’s lines |
