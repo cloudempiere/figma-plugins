@@ -33,6 +33,7 @@ The Button in Figma, on the page “Primeng Components”, has almost the same s
 | Size: Medium | Nothing, it is the default |
 | Icon-side: Right | `iconPos="right"` |
 | Icon-only: True | An icon without `label`. Give it an `ariaLabel` |
+| Severity: Plain | `[plain]="true"`, only with `variant="text"` or `variant="outlined"` |
 | Disabled: True | `[disabled]="true"` |
 | State: Idle, Hover, Active | Not a setting in code. The browser shows them |
 
@@ -74,13 +75,7 @@ In Figma, read on 28 December 2026 from the blue filled button:
 | Medium | 14 px | 10 px | 6 px | 33 px |
 | Large | 16 px | 12 px | 8 px | 40 px |
 
-In the shop code today. Figma decides, so the shop follows:
-
-| Size | Text | Padding left/right | Padding top/bottom |
-|---|---|---|---|
-| Small | 14 px | 14 px | 10 px |
-| Normal | 16 px | 20 px | 10 px |
-| Large | 18 px | 18 px | 14 px |
+These are PrimeNG’s own default sizes, and Demoshop uses the same ones. New buttons get no padding of their own. In the shop a button is 2 px higher, because the border comes on top. AquaSeed and TripsyShop keep their own sizes.
 
 All sizes: Poppins (set on the page; the theme still says Open Sans), semibold (600), corners 6 px, space between icon and text 8 px, no shadow. In the shop, height follows from text and padding.
 
@@ -96,26 +91,22 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 
 ## Open questions
 
-- **For the designer:** “Register” on Checkout has State “Active”, the pressed look. Should it be “Idle”?
-- **For the designer:** on a phone the button is 33 px high in Figma (Orders and Cart), the same as on a desktop. Our guideline suggests at least 44 px there. Which one is right?
-- **For the designer:** some buttons now start with a small letter: “reorder”, “pay”, “checkout”. Should they be “Reorder”, “Pay”, “Checkout”?
-- **For the designer:** may “Title case” go from the buttons on the pages?
-- **For the designer:** “INVOICE” has Severity “Plain”. PrimeNG has no such severity. Is it “Secondary”?
-- **For the designer:** the large button that is both rounded and outlined looks bigger than the other large ones, about 48 px high and not 40. Is that meant?
-- **For the coder:** the shop still has other spacing than Figma, see the tables above.
-- **For the designer:** some Figma colors were a little hard to read on 27 December. The minimum contrast is 4.5:
+- **For the designer:** “Title case” is a text setting in Figma (Type settings, Case). It turns “Add to cart” into “Add To Cart”. Can the buttons on the pages use “As typed”?
+- **For the designer:** “reorder”, “pay” and “checkout” started with a small letter. Are these the ones you fixed in Figma?
+- **For the designer:** the filled warning and info buttons have dark text in the shop, because white has only a contrast of about 2. Is that fine?
+- **For the designer:** some outlined and text buttons were also a little hard to read on 27 December: blue on hover 4.1 and pressed 3.7, warning 3.2, info 4.0. The minimum is 4.5. Do they stay too, like red and green?
 
-| Text | Contrast |
+## Answered on 29 December 2026
+
+| Question | Answer |
 |---|---|
-| White on the green button | 3.4 |
-| White on the red button | 4.0 |
-| Blue outlined and text button, hover | 4.1 |
-| Blue outlined and text button, pressed | 3.7 |
-| Outlined and text button in warning | 3.2 |
-| Outlined and text button in info | 4.0 |
-
-- **For the designer:** the filled warning and info buttons have dark text in the shop, because white has only about 2. Is that fine?
-- **For the coder:** the large button has less space at the sides (18 px) than the normal one (20 px).
+| “Register” on Checkout has State “Active” | It should be “Idle” |
+| Height on a phone | PrimeNG’s default, the same as on a desktop |
+| Paddings | PrimeNG’s defaults, without our own values. Figma is set up the same way |
+| The large button that is rounded and outlined looks bigger | PrimeNG’s default padding counts here too |
+| “INVOICE” has Severity “Plain” | PrimeNG has “Plain”. In code it is not a severity but a setting of its own, `[plain]="true"`, for text and outlined buttons |
+| White text on red and green is a little hard to read | Red and green stay at shade 500, as PrimeNG does. The contrast is 4.0 on red and 3.4 on green, below the usual 4.5. We accept that |
+| The red colors | The designer replaces the old danger palette in Figma |
 
 <style scoped>
 .was { padding: 7px 14px; border-radius: 3px; background: #5260ff; color: #fff; font-weight: 600; font-size: 13px; text-transform: uppercase }

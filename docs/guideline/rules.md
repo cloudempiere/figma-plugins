@@ -7,7 +7,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 - Only what is agreed may block a change. The shop does not follow it everywhere yet, so it counts for new and changed views. All else gives a comment at most.
 - **Figma is the master.** Where the designer's answer and Figma differ, the value in Figma counts.
 - "Check Figma first" means nobody has read that value in Figma yet. Do not change the shop before that. **Decide** means an open question.
-- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026. The lines from the designer's 6 answers were updated on 29 December 2026.
+- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026. The lines from the designer's later answers were updated on 29 December 2026.
 - A review finding names the component and the detail, for example "Product card, main price: semibold".
 
 | App | Theme | text-base | Dark mode |
@@ -69,12 +69,15 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
 | Edge | No line and no shadow | Shadow only, no line | The same in the grid. In the list a light 1 px line | Fits |
-| Mouse over | The style “Card shadow” | A shadow, and it moves up 2 px | A shadow, it does not move | **Change the shop**: hover:-translate-y-0.5 |
+| Mouse over | The style “Card shadow” | A shadow, and it moves up 2 px | The same | Fits |
 | Corners | 0 on the card. The image has about 2 px, measured on a picture | 8 px, like the other large boxes | 8 px | Fits: Figma still has to change to 8 px |
-| Space inside | Not read | 16 px | 16 px | Check Figma first |
-| Main price | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+| Space inside | 8 px | 16 px | 8 px | Fits |
+| Main price | 16 px, medium. The old price stands next to it, 16 px, regular | Semibold | The same | Fits |
 | Behind the cards in dark mode | Not read | The same color as the page, no grey area | The same | Fits |
-| Order of image, name, price, stock and button | Not compared | No answer yet |  | Check Figma first: Compare with the shop |
+| The card itself in dark mode | Figma has no dark mode | A little lighter than the page | The same in Demoshop | Fits |
+| Order | Image, code, name, price, stock, quantity, total, button | No answer yet | The same | Fits |
+| Height | Not read | No answer yet | All cards in a row are equally high, with or without a discount | Fits: Asked for by the shop |
+| On the button | Only a cart icon | No answer yet | The text “Add to cart” | **Decide**: Suggestion: text on a desktop, icon on a phone |
 
 ### Cart list and small cart
 
@@ -187,10 +190,10 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
 | Corners | Not compared | 6 px | 6 px | Check Figma first |
-| Button, small | 8 px at the sides, 4 px above and below, text 12 px |  | 14 px, 10 px, text 14 px | **Change the shop**: As in Figma |
-| Button, normal (Medium in Figma) | 10 px at the sides, 6 px above and below, text 14 px |  | 20 px, 10 px, text 16 px | **Change the shop**: As in Figma |
-| Button, large | 12 px at the sides, 8 px above and below, text 16 px |  | 18 px, 14 px, text 18 px | **Change the shop**: As in Figma |
-| Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only. The product card still says “Add to Cart” | **Change the shop**: “Add to cart” |
+| Button, small | 8 px at the sides, 4 px above and below, text 12 px | PrimeNG’s default | The same in Demoshop | Fits |
+| Button, normal (Medium in Figma) | 10 px at the sides, 6 px above and below, text 14 px | PrimeNG’s default | The same in Demoshop | Fits |
+| Button, large | 12 px at the sides, 8 px above and below, text 16 px | PrimeNG’s default | The same in Demoshop | Fits |
+| Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only | Fits: Figma still has to remove “Title case” |
 
 ## Rules for every component
 
@@ -219,21 +222,24 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Text contrast | At least 4.5; large text and icons at least 3 | Fix in the theme, not in a template | suggested |
 | Red | Only for errors and deleting | severity="danger" | suggested |
 | Dark mode | Every view works in light and dark, if the app has dark mode | .app-dark; bg-surface-0, text-color | in theme |
+| Boxes in dark mode | A little lighter than the page, because a shadow is hard to see there | shop-box, or box-background. Demoshop sets --p-box-background | agreed |
 | Font | Comes from the app. Never set it in a component | Theme and styles.css of the app | suggested |
 | Text sizes | By class. text-xs is the smallest, 12 px in Demoshop. Only the number on the cart icon is 10 px | No text-[10px] or text-[11px] | agreed |
-| Heading sizes | Which size is used where | text-xl to text-4xl | **open** |
+| Heading sizes | h1 to h6: 36, 30, 24, 20, 18 and 16 px in Demoshop. On a phone h1 to h3 are 30, 24 and 20 px | Set by app-theme.css. PrimeNG has no heading sizes of its own | agreed |
 | Spacing steps | 1, 2, 3, 4, 6, 8 and 12 | p-4, gap-6; no p-[13px] | suggested |
-| Corners of images |  |  | **open** |
+| Corners of images | 6 px. An image that fills the top of a card follows the corners of the card | --p-border-radius-md | agreed |
 | Page width | Comes from the theme | Demoshop: --p-layout-container-max-width | **open** |
 | PrimeNG first | Use the PrimeNG part if there is one. No new MDB | p-button, p-select, p-message | suggested |
 | Styling PrimeNG | Tokens first, then Tailwind classes. No custom CSS on it | Theme, then the pt option | suggested |
 | Icons | Lucide | @clde/shared/ui/lucide-icon | in theme |
 | Filled buttons | One per area | variant="outlined" or "text" for the others | suggested |
-| Button sizes | Three | size="small", none, size="large" | in theme |
-| Form layout | Where the label, help and error text go | p-floatlabel is common today | **open** |
+| Button sizes | Three, with PrimeNG’s default sizes. New buttons get no padding of their own. The same on a phone | size="small", none, size="large" | agreed |
+| Red and green buttons | Shade 500, as PrimeNG does. White text on them has a contrast of 4.0 and 3.4. This is a known exception from the rule for text | severity="danger", severity="success" | agreed |
+| Plain buttons | “Plain” exists for text and outlined buttons, not for filled ones | [plain]="true", not a severity | in theme |
+| Form layout | The label moves onto the border of the field. Help and error text stand below the field | p-floatlabel variant="on" | agreed |
 | Loading, empty and error | Lists and forms have all three | p-skeleton, p-message | suggested |
 | Error messages | Follow the error guide | ERROR_HANDLING_UX_GUIDE.md | in theme |
 | Keyboard focus | Always visible | --p-focus-ring-color | suggested |
-| Touch targets | At least 44 px on a phone | Check small buttons | suggested |
+| Touch targets | At least 44 px on a phone. Buttons keep PrimeNG’s size |  | suggested |
 | Phone, tablet and desktop | What changes on each | sm, md, lg, xl | **open** |
 | What an app may change | Token values, font and logo. Names, components and rules stay | One theme per app in primeng-preset.ts | suggested |
