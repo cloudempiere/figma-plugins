@@ -38,7 +38,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 - Only what is agreed may block a change. The shop does not follow it everywhere yet, so it counts for new and changed views. All else gives a comment at most.
 - **Figma is the master.** Where the designer's answer and Figma differ, the value in Figma counts.
 - "Check Figma first" means nobody has read that value in Figma yet. Do not change the shop before that. **Decide** means an open question.
-- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026.
+- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026. The lines from the designer's 6 answers were updated on 29 December 2026.
 - A review finding names the component and the detail, for example "Product card, main price: semibold".
 
 | App | Theme | text-base | Dark mode |
