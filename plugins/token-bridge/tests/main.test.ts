@@ -24,6 +24,29 @@ describe('found in the review of 27 Dec 2026', () => {
     await p.ask({ type: 'merge', from: a.id, to: b.id, map: {}, one: true });
     expect(loose.main.name).toBe('New');
   });
+  it('reads the file once when it replaces one button on a page, and again when its copies change too', async () => {
+    const a = component('Old', [text('a')]), b = component('New', [text('b')]), inside = use(a), main = component('Page', [inside]), loose = use(a), all = a.getInstancesAsync;
+    let reads = 0;
+    a.getInstancesAsync = () => { reads++; return all.call(a); };
+    put(a, b, main, loose);
+    p.select(loose);
+    const m = { type: 'merge', from: a.id, to: b.id, map: {}, one: true } as const;
+    expect([(await p.get('compared', m)).compared!.left, reads]).toEqual([1, 1]);
+    p.select(inside); reads = 0;
+    const { request } = await p.get('review', m);
+    expect([(await p.get('compared', { ...request, mains: [main.id] } as any)).compared!.left, reads]).toEqual([0, 3]);
+  });
+  it('does not read the other instances again after it replaced one button on a page', async () => {
+    const [small, large] = ['Size=Small', 'Size=Large'].map(n => component(n, [text('a')])), a = set('Old', [small, large]), b = component('New', [text('b')]), loose = use(small), other = use(large);
+    put(a, b, loose, other);
+    const page = other.parent, swap = loose.swapComponent;
+    let reads = 0;
+    Object.defineProperty(other, 'parent', { configurable: true, get: () => { reads++; return page; } });
+    loose.swapComponent = (x: any) => { swap.call(loose, x); reads = 0; };
+    p.select(loose);
+    const { compared } = await p.get('compared', { type: 'merge', from: a.id, to: b.id, map: { [small.id]: b.id, [large.id]: b.id }, one: true });
+    expect([compared!.left, compared!.pairs.map(x => x.uses), compared!.tried, reads]).toEqual([1, [0, 1], true, 0]);
+  });
   it('links a hidden layer of an instance, although an icon search made Figma skip hidden layers', async () => {
     const main = component('Card', [add('FRAME', { name: 'Hidden', visible: false, ...px(8) })]);
     const copy = use(main);
@@ -303,6 +326,15 @@ describe('Duplicates', () => {
     p.cancelAt(/^Comparing/); expect(await p.ask({ type: 'merge-all', picks: [{ from: a.id, to: b.id }] })).toEqual([]);
     expect(notes()).toEqual(['Cancelled', 'Cancelled', ...Array(3).fill('Cancelled; nothing was changed')]);
   });
+  it('says where the instances are, the largest group first', async () => {
+    const [a, b] = pair(), card = component('Size=S', [use(a), use(a)]);
+    const at = async () => (await p.get('compared', { type: 'compare', from: a.id, to: b.id, map: {} })).compared!.pairs[0].places.map(x => [x.name, x.page, x.copy, x.ids.length]);
+    const loose = use(a), copy = use(null, { name: 'Card' });
+    copy.appendChild(use(a)); copy.appendChild(use(a)); copy.appendChild(use(a));
+    put(set('Card', [card]), copy, loose, add('FRAME', { name: 'Shop' }, [add('FRAME', { name: 'Row' }, [use(a)])]));
+    a.getInstancesAsync = async () => page.findAllWithCriteria({ types: ['INSTANCE'] }).filter((n: any) => n.main === a);
+    expect(await at()).toEqual([['Card', page.name, true, 3], ['Card', page.name, false, 2], [page.name, page.name, false, 1], ['Shop', page.name, false, 1]]);
+  });
   it('finds them, compares variants of a set, and says when nothing is there to replace', async () => {
     const a = set('Chip', [component('State=On', [text('a')]), component('State=Off', [text('a')])]), b = component('Tag', [text('a')]);
     put(a, b);
@@ -327,7 +359,7 @@ describe('Duplicates', () => {
     // Cancelled while counting: the change itself is done.
     list[2].locked = false;
     let seen = 0;
-    p.hear(m => { if (m.type === 'busy' && m.text === 'Comparing…' && ++seen > 4) p.tell({ type: 'cancel' }); if (m.type === 'busy' && /^Replacing/.test(m.text)) seen = 9; });
+    p.hear(m => { if (m.type === 'busy' && m.text.startsWith('Comparing…') && ++seen > 4) p.tell({ type: 'cancel' }); if (m.type === 'busy' && /^Replacing/.test(m.text)) seen = 9; });
     expect((await p.ask(merge(a, b, false))).map(m => (m as any).text)).toEqual(['Replaced 1 instance of "Old". Undo in Figma reverts this step.']);
   });
   it('replaces several pairs at once, asks for main components, and leaves different ones alone', async () => {
@@ -346,6 +378,13 @@ describe('Duplicates', () => {
     p.cancelAt(/^Replacing… 1/);
     const done = await p.get('done', { type: 'merge-all', picks: [{ from: wide.id, to: b.id }, { from: a.id, to: b.id }] });
     expect(done.text).toBe('Stopped. Replaced 1 instance in 2 pairs. 1 left alone, because their variant is really different. Undo in Figma reverts this step.');
+  });
+  it('selects the replaced one before the undo step closes, so one undo reverts both', async () => {
+    const [a, b] = pair(), [one] = put(use(a), use(a)), seen: string[][] = [];
+    const figma = (globalThis as any).figma, commit = figma.commitUndo;
+    figma.commitUndo = () => { commit(); seen.push(page.selection.map((n: any) => n.id)); };
+    await p.ask(merge(a, b, true));
+    expect([one.main, seen]).toEqual([b, [[], [one.id]]]);
   });
   it('corrects one of our own buttons, only when it is selected', async () => {
     const spacing = px(4, { paddingRight: 4, paddingTop: 2, paddingBottom: 2, itemSpacing: 4 });
@@ -411,12 +450,12 @@ describe('Build', () => {
     const { request, mains } = await p.get('review', build);
     expect(mains).toMatchObject([{ name: 'Button', layers: 30, what: ['Reset to the values of the shop theme'] }]);
     expect(await p.ask({ ...request, mains: [] } as any)).toEqual([]);
-    p.cancelAt(/^Building Button… 2 /);
+    p.cancelAt(/^Building Button… 2\/\d/);
     expect((await p.get('done', { ...request, mains: [button.id] } as any)).text).toBe('Stopped. Button: 0 variants made, 2 updated. Undo in Figma reverts it.');
     expect(notes()).toEqual(['Nothing was changed']);
   });
   it('leaves nothing behind when it is cancelled', async () => {
-    p.cancelAt(/^Building Button… 2 /);
+    p.cancelAt(/^Building Button… 2\/\d/);
     expect(await p.ask(build)).toEqual([{ type: 'build-info', exists: false }]);
     expect([notes(), page.children.length]).toEqual([['Cancelled; nothing was built'], 0]);
   });

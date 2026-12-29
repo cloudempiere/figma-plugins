@@ -16,7 +16,7 @@ const diff = async (a: any, b: any) => { const r = compare(await snap(a), await 
 const put = (...list: any[]) => { list.forEach(n => page.appendChild(n)); return list; };
 const all = { has: () => true } as unknown as ReadonlySet<string>;
 const go = async (a: any, b: any, one = false, mains = all, map = {}) => {
-  const c = (await comparePair(a.id, b.id, map, async () => false))!;
+  const c = (await comparePair(a.id, b.id, map, () => async () => false))!;
   return mergeUses(usesOf(c, one), c.to, one, mains, async () => false);
 };
 
@@ -98,9 +98,26 @@ describe('one variant for many', () => {
     const icon = () => add('VECTOR', { name: 'v' });
     const old = set('Button', [component('Kind=Primary', [text('Buy')]), component('Kind=Danger', [icon(), icon(), icon(), icon()])]), kit = set('button', [component('Severity=Primary', [text('Buy')])]);
     page.appendChild(old); page.appendChild(kit);
-    const to = async (map: any) => (await comparePair(old.id, kit.id, map, async () => false))!.pairs.map(p => p.to?.name ?? '');
+    const to = async (map: any) => (await comparePair(old.id, kit.id, map, () => async () => false))!.pairs.map(p => p.to?.name ?? '');
     expect(await to({})).toEqual(['Severity=Primary', '']);
     expect(await to({ [old.children[0].id]: '', [old.children[1].id]: kit.children[0].id })).toEqual(['', 'Severity=Primary']);
+  });
+});
+
+describe('an MDB button and a kit button with many variants', () => {
+  it('tells how many variants are compared, and counts both sides when both have to be read', async () => {
+    const a = set('A', [component('S=1'), component('S=2')]), b = set('B', [component('S=1'), component('S=2'), component('S=3')]), seen: string[] = [];
+    page.appendChild(a); page.appendChild(b);
+    await comparePair(a.id, b.id, {}, total => { let done = 0; return async n => { done += n; seen.push(`${done} of ${total}`); return false; }; });
+    expect(seen).toEqual(['1 of 5', '2 of 5', '3 of 5', '4 of 5', '5 of 5']);
+  });
+  it('reads only the new variants that the list needs', async () => {
+    const read: string[] = [], kit = set('button', ['Primary', 'Danger', 'Info'].map(x => component(`Severity=${x}`, [text('Buy')])));
+    for (const v of kit.children) { const t = v.children[0], styles = t.getStyledTextSegments; t.getStyledTextSegments = (...x: any[]) => { read.push(v.name); return styles.apply(t, x); }; }
+    const old = set('Button', [component('Variant=Danger', [text('Buy')])]);
+    page.name = 'MDB'; put(old, kit);
+    const c = (await comparePair(old.id, kit.id, {}, () => async () => false))!;
+    expect([c.pairs[0].to!.name, c.pairs[0].listed, read]).toEqual(['Severity=Danger', '', ['Severity=Danger']]);
   });
 });
 
@@ -118,7 +135,7 @@ describe('many pairs at once', () => {
     const a = set('A', [component('S=1', [text('Milk'), box()]), component('S=2', [box({ name: 'Other' }), box(), box()])]);
     const b = set('B', [component('S=1', [text('Milk'), box()]), component('S=2', [text('Total')])]);
     put(a, b, use(a.children[0]), use(a.children[1]));
-    const c = (await comparePair(a.id, b.id, { [a.children[1].id]: b.children[1].id }, async () => false))!;
+    const c = (await comparePair(a.id, b.id, { [a.children[1].id]: b.children[1].id }, () => async () => false))!;
     const { uses, kept } = likeUses(c);
     expect([uses.map(u => u.from.name), kept]).toEqual([['S=1'], 1]);
   });
@@ -153,7 +170,7 @@ describe('finding candidates', () => {
     const old = full('⚫ OLD · Card'), fresh = full('Tile'), section = add('SECTION', { name: '⚪ Try-outs' }, [full('Sketch')]);
     put(old, fresh, use(old), use(old), section);
     expect(await found()).toEqual([['⚫ OLD · Card', 'Tile', 100, 2]]);
-    expect((await comparePair(fresh.id, old.id, {}, async () => false))!.warn).toContain('is marked OLD');
+    expect((await comparePair(fresh.id, old.id, {}, () => async () => false))!.warn).toContain('is marked OLD');
     put(full('OLD: Box', blue), full('OLD: Crate', blue)); fresh.remove();
     expect(await found()).toEqual([]);
   });
@@ -161,7 +178,7 @@ describe('finding candidates', () => {
     const used = full('UOM 1'), idle = full('UOM 2'), live = full('Selector'); put(add('SECTION', { name: '📦 Archive' }, [used, idle]), live, use(used), use(used));
     const r = (await detect((await localComponents(() => {}, () => false))!, () => {}, async () => false))!;
     expect([r.list.map(c => [c.from, c.to, c.old, c.uses]), r.archived]).toEqual([[[used.id, live.id, 'Archive', 2]], 1]);
-    expect((await comparePair(live.id, used.id, {}, async () => false))!.warn).toContain('is in the archive');
+    expect((await comparePair(live.id, used.id, {}, () => async () => false))!.warn).toContain('is in the archive');
     expect(retired(full('Archive button'))).toBe('');
   });
   it('still lists an archived one in use when its only match is archived too', async () => {
@@ -200,14 +217,14 @@ describe('replacing', () => {
     expect([first.done, uses.map(u => u.main.name)]).toEqual([[uses[0].id], ['cart 3', 'cart 1', 'cart 1']]);
     expect(uses[0].children[0].characters).toBe('Milk');
     expect((await go(a, b)).done.length).toBe(2);
-    const c = (await comparePair(a.id, b.id, {}, async () => false))!;
+    const c = (await comparePair(a.id, b.id, {}, () => async () => false))!;
     expect([c.pairs[0].uses.length, a.removed]).toEqual([0, false]);
   });
   it('pairs variants by content, asks when none is close, and uses the one a person chose', async () => {
     const a = set('cart 1', [component('Property 1=Phone', [box(), text('a')]), component('Property 1=Odd', [add('ELLIPSE')])]);
     const b = set('cart 3', [component('Size=Large', [box({ width: 300 }), text('b'), text('d')]), component('Size=Small', [box(), text('c')])]);
     put(a, b); const [u, odd] = put(use(a.children[0]), use(a.children[1]));
-    const c = (await comparePair(a.id, b.id, {}, async () => false))!;
+    const c = (await comparePair(a.id, b.id, {}, () => async () => false))!;
     expect(c.pairs.map(p => [p.to?.name, p.result?.match])).toEqual([['Size=Small', 100], [undefined, undefined]]);
     expect((await go(a, b)).done).toEqual([u.id]);
     expect([u.main, odd.main]).toEqual([b.children[1], a.children[1]]);
@@ -230,7 +247,7 @@ describe('replacing', () => {
     const [locked, set1] = put(use(a, { locked: true }), use(a, { componentProperties: { 'Show icon#1:2': { type: 'BOOLEAN', value: false } } }));
     a.componentPropertyDefinitions = { 'Show icon#1:2': { type: 'BOOLEAN', defaultValue: true } };
     b.appendChild(use(a));
-    const c = (await comparePair(a.id, b.id, {}, async () => false))!;
+    const c = (await comparePair(a.id, b.id, {}, () => async () => false))!;
     expect(c.settings).toEqual(['Show icon']);
     expect((await go(a, b)).skipped.map(s => s.reason).sort()).toEqual(['Is part of "cart 3" itself', 'Layer is locked', 'The setting "show icon" would be lost']);
     expect([locked.main, set1.main]).toEqual([a, a]);
@@ -264,5 +281,40 @@ describe('the whole flow, from panel to plugin', () => {
     const last = await ask({ ...review.request, mains: [main.id] });
     expect(last[0].text).toContain('No instances are left in this file.');
     expect([inner.main, uses[1].main, a.removed]).toEqual([b, b, false]);
+  });
+});
+
+describe('trying on a copy first', () => {
+  /** Buttons that count how often they were copied for a trial. */
+  const buttons = (labels: string[], from: any) => {
+    const tries: string[] = [];
+    const list = labels.map(l => {
+      const u = use(from), clone = u.clone;
+      u.children[0].characters = l;
+      u.clone = function () { tries.push(l); return clone.call(this); };
+      return u;
+    });
+    return { list: put(...list), tries };
+  };
+  it('tries each kind of button once, and another text again', async () => {
+    const [a, b] = put(component('Old', [text('Save')]), component('New', [text('Text')], { fills: blue }));
+    const { list, tries } = buttons(['Save', 'Save', 'Pay', 'Save', 'Pay'], a);
+    expect(await go(a, b)).toMatchObject({ done: list.map(u => u.id), skipped: [] });
+    expect(tries).toEqual(['Save', 'Pay']);
+    expect(list.map(u => [u.main === b, u.children[0].characters])).toEqual(['Save', 'Save', 'Pay', 'Save', 'Pay'].map(l => [true, l]));
+  });
+  it('tries again when a setting or the font differs', async () => {
+    const [a, b] = put(component('Old', [text('Save')]), component('New', [text('Text')]));
+    const { list, tries } = buttons(['Save', 'Save', 'Save'], a);
+    list[1].componentProperties = { 'Wide#1:1': { type: 'BOOLEAN', value: true } };
+    list[2].children[0].hasMissingFont = true;
+    await go(a, b);
+    expect(tries).toEqual(['Save', 'Save', 'Save']);
+  });
+  it('never trusts a kind that failed', async () => {
+    const [a, b] = put(component('Old', [text('Save')]), component('New'));
+    const { list, tries } = buttons(['Save', 'Save'], a);
+    expect((await go(a, b)).skipped.map(s => s.reason)).toEqual(Array(2).fill('Text would be lost: "Save"'));
+    expect([tries.length, list.every(u => u.main === a)]).toEqual([2, true]);
   });
 });

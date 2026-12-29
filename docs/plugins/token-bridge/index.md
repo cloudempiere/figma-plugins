@@ -26,6 +26,7 @@ Use this and not Figma’s own swap, which does not know which old variant belon
 | Tab | What it does |
 |---|---|
 | Start | Checks the page and shows the next step |
+| Migrate | Prepares “button primeng” from the PrimeNG kit. Not needed for the current Demoshop file |
 | External | Finds components from other files, deleted ones and detached instances. Replaces them with a component of this file, or creates the missing one |
 | Duplicates | Finds components with the same content, and replaces the instances of one with the other. You choose which one stays |
 | Scan | Finds loose values and suggests a variable for each. Look through the list, then **Apply**. Only exact matches are ticked for you |

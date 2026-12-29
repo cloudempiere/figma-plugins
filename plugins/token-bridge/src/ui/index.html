@@ -4,6 +4,7 @@
 <body>
 <nav role="tablist" aria-label="Sections">
   <button role="tab" id="tab-start" aria-controls="start" aria-selected="true">Start</button>
+  <button role="tab" id="tab-migrate" aria-controls="migrate" aria-selected="false">Migrate</button>
   <button role="tab" id="tab-sources" aria-controls="sources" aria-selected="false">External</button>
   <button role="tab" id="tab-merge" aria-controls="merge" aria-selected="false">Duplicates</button>
   <button role="tab" id="tab-scan" aria-controls="scan" aria-selected="false">Scan</button>
@@ -18,6 +19,7 @@
 <div id="message" role="status" aria-live="polite" hidden></div>
 <main>
   <section role="tabpanel" id="start" aria-labelledby="tab-start"></section>
+  <section role="tabpanel" id="migrate" aria-labelledby="tab-migrate" hidden></section>
   <section role="tabpanel" id="sources" aria-labelledby="tab-sources" hidden></section>
   <section role="tabpanel" id="merge" aria-labelledby="tab-merge" hidden></section>
   <section role="tabpanel" id="scan" aria-labelledby="tab-scan" hidden></section>

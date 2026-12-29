@@ -27,7 +27,7 @@ export async function startPlugin(): Promise<Plugin> {
   (globalThis as any).__html__ = '';
   // Every piece of work seems to take long, so the plugin pauses, reports progress and looks at Cancel each time.
   let now = 0;
-  vi.spyOn(Date, 'now').mockImplementation(() => (now += 60));
+  vi.spyOn(Date, 'now').mockImplementation(() => (now += 600));
   vi.resetModules();
   await import('../src/plugin/main');
   const tell = (m: ToPlugin) => figma.ui.onmessage(m);

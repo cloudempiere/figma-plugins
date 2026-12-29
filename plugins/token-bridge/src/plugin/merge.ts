@@ -1,6 +1,6 @@
 /** Compares two components of the file and replaces the instances of one with the other. */
 
-import { closest, codeOf, findCandidates, type Candidate, type Entry } from '../core/candidates';
+import { closest, codeOf, findCandidates, type Candidate, type Code, type Entry } from '../core/candidates';
 import { compare, type Children, type Comparison, type Snap } from '../core/compare';
 import { levelOf, type Level } from '../core/level';
 import { pickVariant, settingName } from '../core/sources';
@@ -12,7 +12,7 @@ import { guard, onPage } from './mains';
 import { onMdbPage } from './parts';
 import { reasonOf } from './pace';
 import { isLocked } from './scan';
-import { snap } from './snap';
+import { ownVariants, snap } from './snap';
 import { isNested, seen, settingsOf, swapTo, tidy, variantsOf, type Local, type OwnIcon, type Owner } from './sources';
 
 /** Variant that goes → variant that stays. Empty means: leave its copies alone. */
@@ -45,8 +45,8 @@ function sizesOf(to: Owner): Record<'' | 'small' | 'large', Owner | null> {
   return { '': named(base), small: named(`${base}-small`), large: named(`${base}-large`) };
 }
 
-/** Compares every variant of `from` with the one that would take its place. Changes nothing. Null when cancelled. */
-export async function comparePair(fromId: string, toId: string, map: VariantMap, step: () => Promise<boolean>): Promise<Compared | null> {
+/** Compares every variant of `from` with the one that would take its place. Changes nothing. Null when cancelled. `counting` hears how many variants there are, and gives the step to call after each one. */
+export async function comparePair(fromId: string, toId: string, map: VariantMap, counting: (total: number) => Step): Promise<Compared | null> {
   const [from, to] = [await componentAt(fromId), await componentAt(toId)];
   // Old and new parts use other words, so for an MDB part and a PrimeNG part the list decides.
   const has = (o: Owner, name: string) => variantsOf(o).some(v => Object.keys(settingsOf(v)).some(k => plainName(k) === name));
@@ -54,11 +54,11 @@ export async function comparePair(fromId: string, toId: string, map: VariantMap,
   const kit = /^button(?:-(small|large))?$/i.exec(from.name.trim()), fromKit = !!kit && has(from, 'severity') && !has(from, 'variant'), ours = has(to, 'severity') && has(to, 'variant');
   if (from.id === to.id) {
     if (!ours) throw new Error('Choose two different components.');
-    const pairs: Pair[] = [], variants = variantsOf(to);
+    const pairs: Pair[] = [], variants = variantsOf(to), step = counting(variants.length);
     for (const v of variants) {
       const own = await snap(v);
       pairs.push({ from: v, to: v, uses: (await v.getInstancesAsync()).filter(n => !n.removed && onPage(n)), result: compare(own, own) });
-      if (await step()) return null;
+      if (await step(1)) return null;
     }
     return { from, to, pairs, variants, settings: [], warn: '' };
   }
@@ -69,29 +69,34 @@ export async function comparePair(fromId: string, toId: string, map: VariantMap,
     return w && ours ? forOurs(w) : w;
   };
   const sizes = !translate(part, {}) ? null : ours ? { '': to, small: null, large: null } : sizesOf(to);
-  const variants = sizes ? [...new Set([to, ...Object.values(sizes)])].flatMap(o => (o ? variantsOf(o) : [])) : variantsOf(to), pairs: Pair[] = [], snaps: Snap[] = [];
-  for (const v of variants) { snaps.push(await snap(v)); if (await step()) return null; }
-  const codes = snaps.map(s => codeOf(s));
-  for (const v of variantsOf(from)) {
-    const mine = settingsOf(v), { index, lost } = pickVariant(mine, {}, variants.map(settingsOf));
-    const own = await snap(v), code = codeOf(own), near = closest(code, codes);
+  const variants = sizes ? [...new Set([to, ...Object.values(sizes)])].flatMap(o => (o ? variantsOf(o) : [])) : variantsOf(to), pairs: Pair[] = [], snaps = new Map<number, Snap>(), codes: Code[] = [], words = variants.map(settingsOf);
+  // The names of all variants in a set, read once per set instead of once per variant.
+  const siblings = new Map<unknown, ReturnType<typeof ownVariants>>();
+  const own = (v: ComponentNode) => { const key = v.parent?.type === 'COMPONENT_SET' ? v.parent.id : v.id; if (!siblings.has(key)) siblings.set(key, ownVariants(v)); return siblings.get(key)!; };
+  const snapOf = async (i: number) => { if (!snaps.has(i)) snaps.set(i, await snap(variants[i], null, own(variants[i]))); return snaps.get(i)!; };
+  // Only without a list does every variant have to be read: a kit button has hundreds, and the list needs a few of them.
+  const old = variantsOf(from), step = counting(old.length + (sizes ? 0 : variants.length));
+  if (!sizes) for (const i of variants.keys()) { codes.push(codeOf(await snapOf(i))); if (await step(1)) return null; }
+  for (const v of old) {
+    const mine = settingsOf(v), { index, lost } = pickVariant(mine, {}, words);
+    const mySnap = await snap(v, null, own(v)), code = codeOf(mySnap), near = sizes ? { index: -1, score: 0 } : closest(code, codes);
     const named = Object.keys(mine).length && !lost.length ? index : -1;
     // Content decides. Equal settings only help between variants that are equally close, or when the content is far apart.
-    const score = named < 0 ? -1 : closest(code, [codes[named]]).score;
+    const score = named < 0 || sizes ? -1 : closest(code, [codes[named]]).score;
     const auto = named >= 0 && (score >= near.score || near.score < 2) ? named : near.score >= 0.6 || (variants.length === 1 && from.type === 'COMPONENT') ? near.index : -1;
     const wish = sizes ? wishOf(mine) : null;
     let listed: string | undefined, found = auto;
     if (wish && sizes) {
-      const owner = sizes[wish.size], own = owner ? variantsOf(owner) : [], at = variantLike(wish.settings, own.map(settingsOf));
+      const owner = sizes[wish.size], start = owner ? variants.indexOf(variantsOf(owner)[0]) : 0, at = owner ? variantLike(wish.settings, words.slice(start, start + variantsOf(owner).length)) : -1;
       const need = Object.entries(wish.settings).map(([k, x]) => `${k}: ${x}`).join(', ');
       listed = wish.stop || (!owner ? `Needs "${sizes['']?.name ?? to.name}-${wish.size}", which is not in this file yet` : at < 0 ? `Needs "${owner.name}" with ${need || 'normal settings'}, which is not in this file yet` : '');
-      found = listed ? -1 : variants.indexOf(own[at]);
+      found = listed ? -1 : start + at;
     }
     const chosen = map[v.id] === undefined ? found : variants.findIndex(x => x.id === map[v.id]);
     const uses = (await v.getInstancesAsync()).filter(n => !n.removed && onPage(n));
-    const target = chosen < 0 ? null : wish && Object.values(wish.show).includes(false) ? await snap(variants[chosen], null, undefined, wish.show) : snaps[chosen];
-    pairs.push({ from: v, to: variants[chosen] ?? null, uses, result: target && compare(own, target), show: wish?.show, listed: listed === '' && chosen !== found ? undefined : listed });
-    if (await step()) return null;
+    const target = chosen < 0 ? null : wish && Object.values(wish.show).includes(false) ? await snap(variants[chosen], null, own(variants[chosen]), wish.show) : await snapOf(chosen);
+    pairs.push({ from: v, to: variants[chosen] ?? null, uses, result: target && compare(mySnap, target), show: wish?.show, listed: listed === '' && chosen !== found ? undefined : listed });
+    if (await step(1)) return null;
   }
   const gone = retired(to), state = gone === 'Archive' ? 'in the archive' : gone || statusOf(to) === 'IDEA' ? `marked ${gone || 'IDEA'}` : '';
   const known = new Set(settingsIn(to).map(settingName));
@@ -188,7 +193,7 @@ export function likeUses(c: Compared): { uses: Use[]; kept: number } {
 export interface Merged { done: string[]; resized: string[]; restyled: string[]; skipped: Skip[]; stopped: boolean }
 /** With `one` it stops after the first copy that could be replaced. */
 export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: ReadonlySet<string>, step: Step, own?: OwnIcon): Promise<Merged> {
-  const out: Merged = { done: [], resized: [], restyled: [], skipped: [], stopped: false };
+  const out: Merged = { done: [], resized: [], restyled: [], skipped: [], stopped: false }, tried = new Set<string>();
   for (const { node, from, to: variant, show } of uses) {
     try {
       if (node.removed || (await node.getMainComponentAsync())?.id !== from.id) throw new Error('Changed since the comparison');
@@ -196,7 +201,7 @@ export async function mergeUses(uses: Use[], to: Owner, one: boolean, mains: Rea
       for (let p: any = node.parent; p; p = p.parent) if (p.id === to.id) throw new Error(`Is part of "${to.name}" itself`);
       guard(node, true, mains);
       const { width, height } = node, look = seen(node);
-      if (from.id === variant.id) await tidy(node, variant); else await swapTo(node, from, variant, show, own);
+      if (from.id === variant.id) await tidy(node, variant); else await swapTo(node, from, variant, show, own, tried);
       if (Math.abs(node.width - width) > 1 || Math.abs(node.height - height) > 1) out.resized.push(node.id);
       if (seen(node) !== look) out.restyled.push(node.id);
       out.done.push(node.id);

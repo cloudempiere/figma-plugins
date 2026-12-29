@@ -1,6 +1,60 @@
 # Changelog
 
-Every version is tested in a simulated file. Also worked in real Figma, in a copy of the shop file: Build Button, replacing a button with its icon, correcting a button and swapping icons. Not tried there yet: changing shadows, linking variables, and undo.
+Every version is tested in a simulated file. Also worked in real Figma, in a copy of the shop file: Build Button, replacing a button with its icon, correcting a button, swapping icons, and undo of "Replace one". Not tried there yet: changing shadows, linking variables, and undo of the larger steps.
+
+## 0.30.13 (2026-12-28)
+- **Duplicates**: one Undo in Figma now takes back "Replace one", and also correcting a selected button. It took two before: the first only took back the selection.
+
+## 0.30.12 (2026-12-28)
+- **Duplicates**: the text said that instances inside other instances "follow by themselves". That is not always true: one that someone changed by hand can stay old. The text now says so, and points to "Where they are".
+- **Duplicates**: the window now says what the count leaves out: detached instances, instances whose main component was deleted, and other files.
+
+## 0.30.11 (2026-12-28)
+- **Duplicates**: after comparing, each row that has instances shows "Where they are": the component around them, the page, and a **Show** link that selects them in Figma. It changes nothing. Useful for the ones that are left after replacing.
+
+## 0.30.10 (2026-12-28)
+- **Duplicates**: the old button "Primary solid" is now replaced by a text button: blue text, no background. Despite its name it is light blue, as in the filters of the product catalog. It became solid blue before. Buttons that were already replaced do not change by themselves.
+
+## 0.30.9 (2026-12-28)
+- **Duplicates**: a button whose icon is switched on but was hidden by hand, such as "View Details" in the order list, is now replaced and shows no icon. It was skipped with "Its icon was not found". An icon that is drawn directly in the button is still skipped, so it cannot get lost.
+
+## 0.30.8 (2026-12-28)
+- **Duplicates** and **External**: meant to make "Replacing…" faster when many are alike. Each kind of button is tried on a copy once, not every time. Another text, icon or setting is still tried first.
+- "Replacing…" pauses less often, so Figma has to redraw large components less often. Cancel still works, up to half a second later.
+- In a copy of the shop file: 1,034 buttons in about 11 minutes. Before it took 15 to 20 minutes.
+
+## 0.30.7 (2026-12-28)
+- **Migrate** and **Build**: the counter now shows how far it is, such as "Preparing the button… 969/2382". It only said how many were done.
+
+## 0.30.6 (2026-12-28)
+- **Migrate**: the text of "button primeng" is now centered, as in PrimeNG and in the old button. It was on the left, which shows on a wide button such as "Log In".
+- **Migrate**: the button now uses the font of this file (`font/family/sans`) instead of the font of the PrimeNG kit.
+- Both are set in the main components, so buttons that were replaced already follow. Run **Migrate** again in a file where it ran before; it changes only these two.
+
+## 0.30.5 (2026-12-28)
+- **Duplicates**: comparing now shows a counter, such as "Comparing… 120/632", and "Replace one" too. All long steps use the same counter.
+- **Duplicates**: the list after comparing is drawn faster and uses less memory. Each row had a dropdown with every variant of the new button; now a dropdown is filled when it is opened.
+
+## 0.30.4 (2026-12-28)
+- **Duplicates**: after "Replace one" of a button on a page, Figma is free again sooner. The plugin no longer counts all the other buttons a second time.
+
+## 0.30.3 (2026-12-27)
+- **Duplicates**: "Replace one" no longer compares the whole file a second time when the button lies on a page.
+
+## 0.30.2 (2026-12-27)
+- **Duplicates**: comparing an MDB button with "button primeng" is faster. The plugin reads only the new buttons it needs, not all of them. The result is the same.
+
+## 0.30.1 (2026-12-27)
+- **Migrate** pauses less often, so Figma has to redraw the large button sets less often. In real Figma, a fresh copy of the shop file took under 4½ minutes for 4,469 values: about 17 per second, before about 6. Part of that may come from keeping the buttons out of view.
+
+## 0.30.0 (2026-12-27)
+- New tab **Migrate**: prepares "button primeng" for the shop. It uses the colors of this file, and makes "button primeng-small" and "button primeng-large" with their own spacing, text size and icon-only size.
+- It shows each step with the old and the new value, and what the last run changed.
+- It looks at the file first and does only what is open, so running it twice changes nothing. Worked in real Figma, in a copy of the shop file: finishing the small and the large button (2,481 values, about 7 minutes). Also worked in a fresh copy, where they did not exist yet.
+
+## 0.29.0 (2026-12-27)
+- **Duplicates**: replacing an MDB button with the button of the PrimeNG kit, such as "button primeng", now keeps its icon: left, right, or an icon without text. Before, these buttons were skipped. The other sample icon is switched off.
+- The color of that icon comes from the new button. The plugin does not set it. Not tried in real Figma yet.
 
 ## 0.28.4 (2026-12-27)
 - **Scan**: a fully see-through color, such as the invisible border of our Button, is no longer listed as a loose value.

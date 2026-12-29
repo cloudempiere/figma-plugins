@@ -5,6 +5,7 @@ import type { Candidate } from './core/candidates';
 import type { Level } from './core/level';
 import type { Children, Comparison } from './core/compare';
 import type { HealthIssue } from './core/health';
+import type { PackageChange } from './core/package';
 import type { PlanItem } from './core/plan';
 import type { Origin } from './core/sources';
 import type { Kind, Notice, Target, Value, VarInfo } from './core/types';
@@ -23,7 +24,9 @@ export interface UiShadow { key: string; css: string; style: string; to: string 
 /** One component that is not in this file. `to` is the suggested one in this file; empty means create it. `prime` is the PrimeNG part. */
 export interface UiSource { key: string; name: string; origin: Origin; to: string; note: string; prime: string; uses: number; nested: number; locked: number }
 /** One variant of the component that goes. `to` is the variant that takes its place; empty means its copies stay. */
-export interface UiPair { id: string; name: string; to: string; uses: number; result: Comparison | null; listed?: string }
+/** Instances in the same place: `name` is the component around them, `copy` is true inside an instance of it. */
+export interface UiPlace { name: string; page: string; copy: boolean; ids: string[] }
+export interface UiPair { id: string; name: string; to: string; uses: number; places: UiPlace[]; result: Comparison | null; listed?: string }
 /** `tried` is true once one copy was replaced with exactly these choices. `left` counts every copy, `nested` those that follow an instance around them, `inMains` those placed in a main component. */
 export interface UiCompared { from: string; to: string; toName: string; fromName: string; pairs: UiPair[]; variants: { id: string; name: string }[]; settings: string[]; warn: string; left: number; nested: number; inMains: number; tried: boolean }
 /** Archived or OLD, still used, and nothing similar outside the archive. */
@@ -34,6 +37,8 @@ export type UiCandidate = Candidate & { uses: number; match: number; children: C
 export interface UiLocal { id: string; name: string; page: string; old: '' | 'OLD' | 'Archive'; mdb: string | null; level?: Level }
 /** What the Start screen shows about a page. */
 export interface Checked { where: string; icons: number; iconsOpen: number; variables: number; values: number; ready: number; shadows: number }
+/** One step of Migrate. `id` is empty when the component has to be made. `open` still has to change, `done` was changed by the last run. */
+export interface UiStep { title: string; name: string; id: string; open: PackageChange[]; done: PackageChange[] }
 /** Where to look. Some searches also take the whole file. */
 export type Where = 'selection' | 'page';
 /** One row a person ticked, and the variable they chose. */
@@ -77,6 +82,8 @@ export type ToPlugin =
   | { type: 'link-shadows'; picks: { key: string; to: string }[]; mains?: string[] }
   | { type: 'build-info' }
   | { type: 'build-button'; severities: string[]; variants: string[]; mains?: string[] }
+  | { type: 'package' }
+  | { type: 'run-package'; mains?: string[] }
   | { type: 'plan'; primary: string; surface: string }
   | { type: 'create'; names: string[]; primary: string; surface: string }
   | { type: 'fix'; keys: string[] }
@@ -100,6 +107,8 @@ export type ToUi =
   | { type: 'left'; left: Record<string, number> }
   | { type: 'shadows'; shadows: UiShadow[]; where: string }
   | { type: 'build-info'; exists: boolean }
+  /** `stop` says why nothing can be done. */
+  | { type: 'package'; steps: UiStep[]; stop: string }
   | { type: 'plan'; items: PlanItem[]; palettes: string[] }
   | { type: 'review'; request: Change; plain: number; mains: UiMain[] }
   | { type: 'done'; text: string; skipped: SkipGroup[]; check?: SkipGroup[] }

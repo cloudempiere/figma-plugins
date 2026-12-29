@@ -258,7 +258,7 @@ function textsOf(node: Box): TextNode[] {
 const readTexts = (node: Box) => textsOf(node).map(t => ({ name: t.name, text: t.characters }));
 
 /** Figma refuses to change a text before its fonts are loaded. */
-async function loadFonts(t: TextNode) {
+export async function loadFonts(t: TextNode) {
   if (t.hasMissingFont) throw new Error('Its font is not installed');
   await Promise.all(t.getStyledTextSegments(['fontName']).map(s => figma.loadFontAsync(s.fontName)));
 }
@@ -279,6 +279,9 @@ function propsOf(n: InstanceNode): ComponentProperties {
 
 /** The setting of our Button that says which icon; "icon" itself switches it on. */
 export const ICON_NAME = 'icon name';
+/** What switches an icon on, and the setting that says which icon: first our Button, then the button of the kit. */
+const SLOTS = [['icon', ICON_NAME], ['show left icon', 'left icon'], ['show right icon', 'right icon'], ['icon only', 'icon']] as const;
+const slotIn = (show: Record<string, boolean>) => SLOTS.find(([on]) => show[on]);
 type Sizing = 'FIXED' | 'HUG' | 'FILL';
 interface Before { icon?: ComponentNode; texts: { name: string; text: string }[]; props: ComponentProperties; width: number; height: number; across: Sizing; down: Sizing }
 const readBefore = (n: Box): Before => ({
@@ -287,10 +290,12 @@ const readBefore = (n: Box): Before => ({
 
 /** Finds the same icon in this file for one that comes from a library. */
 export type OwnIcon = (icon: ComponentNode) => ComponentNode | null;
-/** The one icon that shows in this layer: a copy without text. */
-async function iconIn(node: InstanceNode, own: OwnIcon): Promise<ComponentNode> {
+const DRAWN = ['VECTOR', 'BOOLEAN_OPERATION', 'ELLIPSE', 'RECTANGLE', 'POLYGON', 'STAR', 'LINE'] as const;
+/** The one icon that shows in this layer: a copy without text. Null when its icon was hidden by hand, so that nothing but text shows. */
+async function iconIn(node: InstanceNode, own: OwnIcon): Promise<ComponentNode | null> {
   const shown = (n: any) => { for (let p = n; p && p.id !== node.id; p = p.parent) if (p.visible === false) return false; return true; };
-  const all = node.findAllWithCriteria({ types: ['INSTANCE'] }).filter(n => shown(n) && !n.findAllWithCriteria({ types: ['TEXT'] }).length);
+  const icons = node.findAllWithCriteria({ types: ['INSTANCE'] }).filter(n => !n.findAllWithCriteria({ types: ['TEXT'] }).length), all = icons.filter(shown);
+  if (icons.length && !all.length && !node.findAllWithCriteria({ types: [...DRAWN] }).some(shown)) return null;
   const top = all.filter(n => !all.some(o => { for (let p: BaseNode | null = n.parent; p && p.id !== node.id; p = p.parent) if (p.id === o.id) return true; return false; }));
   if (top.length !== 1) throw new Error(top.length ? 'Has more than one icon' : 'Its icon was not found');
   const main = await top[0].getMainComponentAsync();
@@ -341,7 +346,7 @@ function iconLikeText(node: InstanceNode) {
   if (icon?.type !== 'INSTANCE' || label?.type !== 'TEXT' || typeof label.fills === 'symbol') return;
   const px = label.fontSize;
   if (typeof px === 'number' && Math.abs(icon.width - px) > 0.5) try { icon.resize(px, px); } catch { /* Figma may refuse this inside an instance; the closest size is in place already. */ }
-  for (const s of icon.findAllWithCriteria({ types: ['VECTOR', 'BOOLEAN_OPERATION', 'ELLIPSE', 'RECTANGLE', 'POLYGON', 'STAR', 'LINE'] })) {
+  for (const s of icon.findAllWithCriteria({ types: [...DRAWN] })) {
     const drawn = (v: unknown) => Array.isArray(v) && v.some(p => p.visible !== false);
     if (drawn(s.fills)) s.fills = label.fills;
     if (drawn(s.strokes)) s.strokes = label.fills;
@@ -363,13 +368,16 @@ async function exchange(node: InstanceNode, to: ComponentNode, b: Before, usual:
     if (mine && mine[1].value !== old.value) change[mine[0]] = old.value;
   }
   for (const [name, p] of now) if (p.type === 'BOOLEAN' && !(name in change) && settingName(name) in show && p.value !== show[settingName(name)]) change[name] = show[settingName(name)];
-  if (b.icon) {
+  const slot = slotIn(show);
+  if (b.icon && slot) {
     const own = (type: string, name: string) => now.find(([n, p]) => p.type === type && settingName(n) === name)?.[0];
-    const on = own('BOOLEAN', 'icon'), which = own('INSTANCE_SWAP', ICON_NAME);
-    if (!on || !which) throw new Error('Its icon would be lost: the new button has no setting for it');
-    const label = to.children.find(n => n.name === 'label');
-    const px = label?.type === 'TEXT' && typeof label.fontSize === 'number' ? label.fontSize : b.icon.width;
-    Object.assign(change, { [on]: true, [which]: iconFor(b.icon, px).id });
+    const on = own('BOOLEAN', slot[0]), which = own('INSTANCE_SWAP', slot[1]);
+    // "Icon only" is a variant, so there is nothing to switch on.
+    if ((!on && slot[0] !== 'icon only') || !which) throw new Error('Its icon would be lost: the new button has no setting for it');
+    // As large as the text, or as the sample icon when there is no text.
+    const [label] = to.findAllWithCriteria({ types: ['TEXT'] }), [sample] = to.findAllWithCriteria({ types: ['INSTANCE'] });
+    const px = label && typeof label.fontSize === 'number' ? label.fontSize : (sample ?? b.icon).width;
+    Object.assign(change, { ...(on ? { [on]: true } : {}), [which]: iconFor(b.icon, px).id });
   }
   if (Object.keys(change).length) {
     for (const t of textsOf(node)) await loadFonts(t);
@@ -377,7 +385,7 @@ async function exchange(node: InstanceNode, to: ComponentNode, b: Before, usual:
   }
   // Only the list for our own Button says something about "icon".
   if ('icon' in show) await ownSpacing(node, to);
-  if (b.icon) iconLikeText(node);
+  if (b.icon && 'icon' in show) iconLikeText(node);
   await restoreTexts(node, b.texts);
   restoreSize(node, b);
 }
@@ -402,13 +410,30 @@ async function swapOne(node: InstanceNode, owner: Owner) {
   await swapTo(node, main, component);
 }
 
+/** All that decides whether a swap loses something: two buttons with the same answer need one trial. */
+const kindOf = (node: InstanceNode, main: ComponentNode | null, to: ComponentNode, show: Record<string, boolean>, b: Before) => JSON.stringify([
+  main?.id, to.id, show, b.icon?.id, b.texts, textsOf(node).map(t => t.hasMissingFont), Object.entries(b.props).map(([n, p]) => [n, p.type, p.value]),
+]);
+
 /** With `listed` the translation list chose the new part: it says which layers to show. Texts stay exactly as typed. */
-export async function swapTo(node: InstanceNode, main: ComponentNode | null, to: ComponentNode, show: Record<string, boolean> = {}, own: OwnIcon = () => null): Promise<void> {
+export async function swapTo(node: InstanceNode, main: ComponentNode | null, to: ComponentNode, show: Record<string, boolean> = {}, own: OwnIcon = () => null, tried = new Set<string>()): Promise<void> {
   const before = readBefore(node), usual = usualProps(main);
-  if (show.icon) before.icon = await iconIn(node, own);
+  const slot = slotIn(show);
+  if (slot) {
+    const icon = await iconIn(node, own);
+    if (icon) before.icon = icon;
+    // Without a text too it would be an empty button.
+    else if (slot[0] === 'icon only' || !before.texts.length) throw new Error('Its icon was not found');
+    else show = { ...show, [slot[0]]: false };
+  }
   // First on a copy: when something would be lost, the design itself was never touched.
-  const trial = node.clone();
-  try { await exchange(trial, to, before, usual, show); } finally { trial.remove(); }
+  // In a long run the same kind of button is tried once: `tried` remembers which went well.
+  const kind = kindOf(node, main, to, show, before);
+  if (!tried.has(kind)) {
+    const trial = node.clone();
+    try { await exchange(trial, to, before, usual, show); } finally { trial.remove(); }
+    tried.add(kind);
+  }
   try { await exchange(node, to, before, usual, show); } catch (e) { if (main) node.swapComponent(main); throw e; }
 }
 

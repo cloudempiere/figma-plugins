@@ -18,7 +18,7 @@ const linksIn = (n: any) => [n.boundVariables ?? {}, ...[n.fills, n.strokes, n.e
 const SIZING: Record<string, string> = { FIXED: 'fixed', HUG: 'fits its content', FILL: 'fills the space' };
 
 /** The variants of the same set, by name. A hover that leads to one of them is the same in two sets, although the ids differ. */
-const ownVariants = (n: any): ReadonlyMap<string, string> => new Map((n.parent?.type === 'COMPONENT_SET' ? n.parent.children : [n]).map((c: any) => [c.id, `own variant ${c.name}`]));
+export const ownVariants = (n: any): ReadonlyMap<string, string> => new Map((n.parent?.type === 'COMPONENT_SET' ? n.parent.children : [n]).map((c: any) => [c.id, `own variant ${c.name}`]));
 const clicksOf = (n: any, own: ReadonlyMap<string, string>) => JSON.stringify((n.reactions ?? []).map((r: any) => [r.trigger, r.actions ?? r.action]), (k, v) => (k === 'destinationId' ? own.get(v) ?? v : v));
 
 /** Reads one layer and everything visible in it. Changes nothing. Layers that a setting in `show` switches off count as hidden. */

@@ -351,15 +351,32 @@ describe('Duplicates', () => {
     expect(p.took()).toEqual([{ type: 'compare', from: 'b', to: 'a', map: {} }, { type: 'compare', from: 'a', to: 'b', map: {} }]);
   });
 
-  const cmp = (more: any = {}) => p.get({ type: 'compared', compared: { from: 'a', to: 'b', fromName: 'A', toName: 'B', pairs: [], variants: [{ id: 'b1', name: 'One' }], settings: [], warn: '', left: 3, nested: 0, inMains: 0, tried: false, ...more } } as any);
+  const cmp = (more: any = {}) => p.get({ type: 'compared', compared: { from: 'a', to: 'b', fromName: 'A', toName: 'B', variants: [{ id: 'b1', name: 'One' }], settings: [], warn: '', left: 3, nested: 0, inMains: 0, tried: false, ...more, pairs: (more.pairs ?? []).map((x: any) => ({ places: [], ...x })) } } as any);
   const same = { match: 100, verdict: 'same', diffs: [], children: kids() };
+  it('puts all variants in a dropdown only when it is opened', () => {
+    locals([local('a', 'A'), local('b', 'B')], [pair('a', 'b')]);
+    p.press('Compare A with B');
+    cmp({ pairs: [{ id: 'a1', name: 'S=1', to: 'b1', uses: 1, result: same, listed: '' }], variants: ['b1', 'b2', 'b3'].map(id => ({ id, name: id })) });
+    const box = p.shown().querySelector<HTMLSelectElement>('[aria-label="Variant that replaces S=1"]')!, seen = () => [box.value, [...box.options].map(o => o.value)];
+    expect(seen()).toEqual(['b1', ['', 'b1']]);
+    box.dispatchEvent(new (box.ownerDocument.defaultView as any).Event('focus'));
+    expect(seen()).toEqual(['b1', ['', 'b1', 'b2', 'b3']]);
+  });
+  it('shows where the instances are', () => {
+    locals([local('a', 'A'), local('b', 'B')], [pair('a', 'b')]);
+    p.press('Compare A with B'); p.took();
+    cmp({ pairs: [{ id: 'a1', name: 'S=1', to: 'b1', uses: 3, result: same, places: [{ name: 'Filters', page: 'Catalog', copy: true, ids: ['x', 'y'] }, { name: 'Cart', page: 'Shop', copy: false, ids: ['z'] }] }] });
+    for (const w of ['2 in copies of "Filters" · Catalog', '1 in "Cart" · Shop']) expect(p.text()).toContain(w);
+    p.shown().querySelector<HTMLButtonElement>('[aria-label="Show the 2 in copies of Filters"]')!.click();
+    expect(p.took()).toEqual([{ type: 'show-nodes', nodeIds: ['x', 'y'] }]);
+  });
   it('compares, replaces one, then the rest', () => {
     locals([local('a', 'A'), local('b', 'B')], [pair('a', 'b', { uses: 9 })]);
     p.press('Compare A with B'); p.took();
     const diffs = Array.from({ length: 7 }, (_, i) => ({ kind: i ? 'look' : 'note', text: `diff ${i}` }));
     const pairs = [{ id: 'a1', name: 'S=1', to: 'b1', uses: 2, result: same, listed: '' }, { id: 'a2', name: 'S=2', to: 'b1', uses: 0, result: { ...same, match: 70, verdict: 'part', diffs, children: kids({ changed: ['x'] }) } }, { id: 'a3', name: 'S=3', to: '', uses: 1, result: null, listed: 'Needs "x"' }, { id: 'a4', name: 'S=4', to: '', uses: 1, result: null, listed: 'Needs "x"' }, { id: 'a5', name: 'S=5', to: '', uses: 1, result: null, listed: 'Other' }, { id: 'a6', name: 'S=6', to: '', uses: 0, result: null }];
     cmp({ pairs, nested: 1, inMains: 2, warn: 'Marked IDEA', settings: ['Icon'] });
-    for (const w of ['1 of 6 variants identical.', '3 instances of "A"', '2 in main components', '1 in other instances', 'Marked IDEA', '"B" has no setting "Icon"', '3 are left alone', '2: Needs "x"', 'No variant is close enough', '1 more']) expect(p.text()).toContain(w);
+    for (const w of ['1 of 6 variants identical.', '3 instances of "A"', '2 in main components', '1 in other instances: they follow their main component, unless someone changed it there by hand. "Where they are" shows them', 'Not counted: detached instances, instances whose main component was deleted, and other files', 'Marked IDEA', '"B" has no setting "Icon"', '3 are left alone', '2: Needs "x"', 'No variant is close enough', '1 more']) expect(p.text()).toContain(w);
     expect(disabled('Replace the rest')).toBe(true);
     p.press(/^Show both|^Show in Figma/, p.shown().querySelector('.list')!);
     expect(p.took()).toEqual([{ type: 'show-nodes', nodeIds: ['a1', 'b1'] }]);

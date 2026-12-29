@@ -33,7 +33,7 @@ function loadFont(font: FontName): Promise<void> {
 
 let fonts: Promise<Font[]> | undefined;
 /** Loads every style of a family, because Figma picks the style when a weight or family changes. */
-async function loadFamily(family: string): Promise<void> {
+export async function loadFamily(family: string): Promise<void> {
   const list = (await (fonts ??= figma.listAvailableFontsAsync())).filter(f => f.fontName.family === family);
   if (!list.length) throw new Error(`Font "${family}" is not available here`);
   await Promise.all(list.map(f => loadFont(f.fontName)));
