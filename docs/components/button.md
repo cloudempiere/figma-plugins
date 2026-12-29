@@ -97,6 +97,8 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 ## Open questions
 
 - **For the designer:** “Register” on Checkout has State “Active”, the pressed look. Should it be “Idle”?
+- **For the designer:** on a phone the button is 33 px high in Figma (Orders and Cart), the same as on a desktop. Our guideline suggests at least 44 px there. Which one is right?
+- **For the designer:** some buttons now start with a small letter: “reorder”, “pay”, “checkout”. Should they be “Reorder”, “Pay”, “Checkout”?
 - **For the designer:** may “Title case” go from the buttons on the pages?
 - **For the designer:** “INVOICE” has Severity “Plain”. PrimeNG has no such severity. Is it “Secondary”?
 - **For the designer:** the large button that is both rounded and outlined looks bigger than the other large ones, about 48 px high and not 40. Is that meant?

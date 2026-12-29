@@ -7,7 +7,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 - Only what is agreed may block a change. The shop does not follow it everywhere yet, so it counts for new and changed views. All else gives a comment at most.
 - **Figma is the master.** Where the designer's answer and Figma differ, the value in Figma counts.
 - "Check Figma first" means nobody has read that value in Figma yet. Do not change the shop before that. **Decide** means an open question.
-- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026.
+- The values in Figma and in the shop are those of Demoshop, read on 27 December 2026. The lines from the designer's 6 answers were updated on 29 December 2026.
 - A review finding names the component and the detail, for example "Product card, main price: semibold".
 
 | App | Theme | text-base | Dark mode |
@@ -27,7 +27,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
 | Edge | Shadow 0 6 12, black 7%. No line | Shadow only, no line | The same | Fits |
-| Corners | 8 px | One size per shop for all large boxes | 12 px | **Change the shop**: 8 px |
+| Corners | 8 px | One size per shop for all large boxes | 8 px | Fits |
 | Space inside | 24 px, also on the one phone screen we checked | 24 px, and 16 px on a phone | 24 px everywhere | Fits |
 | Title | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
 | Final total | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
@@ -43,7 +43,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 |---|---|---|---|---|
 | Selected | 2 px, main blue | 2 px line in the main color | 2 px, main color | Fits |
 | Not selected | 2 px, grey | No answer yet | 2 px, grey | Fits |
-| Corners | 8 px | No answer yet | 12 px | **Change the shop**: 8 px |
+| Corners | 8 px | No answer yet | 8 px | Fits |
 | Space inside | 16 px | 16 px | 16 px | Fits |
 | Space between the cards | 8 px | No answer yet | 8 px for delivery | Fits |
 
@@ -68,11 +68,12 @@ The [guideline](./) as text: first each component with its real names, then the 
 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
-| Edge | No line and no shadow | Shadow only, no line | A light 1 px line, no shadow | **Change the shop**: Remove the line |
+| Edge | No line and no shadow | Shadow only, no line | The same in the grid. In the list a light 1 px line | Fits |
 | Mouse over | The style “Card shadow” | A shadow, and it moves up 2 px | A shadow, it does not move | **Change the shop**: hover:-translate-y-0.5 |
-| Corners | 0 on the outer frame | One size per shop for all large boxes | 12 px | Check Figma first: The parts inside the card |
+| Corners | 0 on the card. The image has about 2 px, measured on a picture | 8 px, like the other large boxes | 8 px | Fits: Figma still has to change to 8 px |
 | Space inside | Not read | 16 px | 16 px | Check Figma first |
 | Main price | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
+| Behind the cards in dark mode | Not read | The same color as the page, no grey area | The same | Fits |
 | Order of image, name, price, stock and button | Not compared | No answer yet |  | Check Figma first: Compare with the shop |
 
 ### Cart list and small cart
@@ -87,7 +88,8 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Prices | Not read | Semibold | Medium | Check Figma first: Expected: font-semibold |
 | Corners of the notice | Not read | 6 px | 8 px | Check Figma first: Expected: --p-border-radius-md |
 | Corners of the icon buttons | Not read | 6 px | 4 px | Check Figma first: Expected: --p-border-radius-md |
-| Button text | Capitals in the old MDB buttons | No forced capitals | Forced capitals on the cart page and in the small cart | **Decide**: See “Capital letters” |
+| Button text | Capitals in the old MDB buttons | No forced capitals | No forced capitals | Fits |
+| Notice about the order conditions | Not read | amber-50, and green-50 when they are met | The same | Fits |
 
 ### Search panel
 
@@ -98,7 +100,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
 | Dividing lines | Not read | 1 px | 2 px | Check Figma first: Expected: border-b, border-t |
-| “Show all” | Capitals, says a note in the code | No forced capitals | Forced capitals | **Decide**: See “Capital letters” |
+| “Show all” | Capitals, says a note in the code | No forced capitals | No forced capitals | Fits |
 | Shadow | Not read | The same as dialogs or dropdowns | Its own shadow | Check Figma first: Expected: Use one of the two |
 
 ### Page header and menu
@@ -174,7 +176,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 
 | Detail | In Figma | Designer's answer | In the shop | Next |
 |---|---|---|---|---|
-| Titles | Not read | Semibold, no forced capitals | Semibold, forced capitals | Check Figma first: Expected: Remove the class uppercase |
+| Button text | Not read | Semibold, no forced capitals | Semibold, no forced capitals | Check Figma first |
 
 ### Buttons, fields and messages
 
@@ -188,7 +190,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Button, small | 8 px at the sides, 4 px above and below, text 12 px |  | 14 px, 10 px, text 14 px | **Change the shop**: As in Figma |
 | Button, normal (Medium in Figma) | 10 px at the sides, 6 px above and below, text 14 px |  | 20 px, 10 px, text 16 px | **Change the shop**: As in Figma |
 | Button, large | 12 px at the sides, 8 px above and below, text 16 px |  | 18 px, 14 px, text 18 px | **Change the shop**: As in Figma |
-| Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only, except where “uppercase” is set | **Decide**: See “Capital letters” |
+| Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only. The product card still says “Add to Cart” | **Change the shop**: “Add to cart” |
 
 ## Rules for every component
 
@@ -208,16 +210,17 @@ The [guideline](./) as text: first each component with its real names, then the 
 | AquaSeed is more compact | All its spacing is about 12% smaller, on purpose | The same classes: p-4 is 14 px there, p-6 is 21 px | agreed |
 | TripsyShop: font weights | Titles are medium and buttons bold, because its font has no semibold |  | agreed |
 | TripsyShop: darker lines | Its lines are almost invisible today (#F3F5F9) | --p-content-border-color in its theme | agreed |
-| Capital letters | Only the first letter is a capital, in buttons, links, titles, labels and messages: “Add to cart”. Names and short forms stay as they are: PrimeNG, VAT, PDF | For buttons, base.css of the theme already says so | suggested |
-| No forced capitals | The text itself is written correctly in the translation files | No uppercase, no capitalize | suggested |
-| Capitals in small captions and promo banners | May these stay in capitals? | e-wallet balance, stock by source, price checks, promo-banner, promo-grid, promo-slide | **open** |
+| Capital letters | Only the first letter is a capital, in buttons, links, titles, labels and messages: “Add to cart”. Names and short forms stay as they are: PrimeNG, VAT, PDF | For buttons, base.css of the theme already says so | agreed |
+| No forced capitals | The text itself is written correctly in the translation files | No uppercase, no capitalize. Promo banners are the exception | agreed |
+| Capitals in small captions and promo banners | Small captions: no forced capitals. Promo banners may keep them | Captions: e-wallet balance, stock by source, price checks, order confirmation. Banners: promo-banner, promo-grid, promo-slide | agreed |
 | Main color | Always “primary”. Each app’s theme sets it | bg-primary, --p-primary-color | in theme |
-| Color names | Use theme names only. No Tailwind colors, no typed-in values | Don’t: text-red-500, bg-[#F8F3E9]. Do: text-danger, text-success. In Demoshop and TripsyShop these still need to be connected to the theme | suggested |
+| Color names | Use theme names only. No Tailwind colors, no typed-in values | Don’t: text-red-500, bg-[#F8F3E9]. Do: text-danger, text-success | suggested |
+| Error, success and warning texts | Demoshop: shade 700 of red, green and amber. In dark mode a lighter shade, 400. The other shops keep their own shades | text-danger, text-success, text-warning. The shades are in styles.css of the app | agreed |
 | Text contrast | At least 4.5; large text and icons at least 3 | Fix in the theme, not in a template | suggested |
 | Red | Only for errors and deleting | severity="danger" | suggested |
 | Dark mode | Every view works in light and dark, if the app has dark mode | .app-dark; bg-surface-0, text-color | in theme |
 | Font | Comes from the app. Never set it in a component | Theme and styles.css of the app | suggested |
-| Text sizes | By class. text-xs is the smallest | No text-[10px] or text-[11px] | suggested |
+| Text sizes | By class. text-xs is the smallest, 12 px in Demoshop. Only the number on the cart icon is 10 px | No text-[10px] or text-[11px] | agreed |
 | Heading sizes | Which size is used where | text-xl to text-4xl | **open** |
 | Spacing steps | 1, 2, 3, 4, 6, 8 and 12 | p-4, gap-6; no p-[13px] | suggested |
 | Corners of images |  |  | **open** |

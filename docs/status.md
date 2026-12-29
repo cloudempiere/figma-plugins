@@ -34,10 +34,10 @@ Three rules:
 | Designer | Look at Button, Input and Dialog in [the PrimeNG kit](/components/kit#what-the-designer-can-do-now), and say what is missing | Nothing |
 | Designer | Build the Button in info, success, warn and contrast: Token Bridge, tab Build | Phase 1 |
 | Designer | Look at the [button colors that are still hard to read](/components/button#not-done-yet): make them darker, or keep them | Nothing |
-| Designer | Decide about capital letters, and make the four small choices: “What is still missing” in the [guideline](/guideline/) | Nothing |
+| Designer | Change the corners of the product card in Figma to 8 px, as decided | Nothing |
+| Designer | Make the four small choices: “What is still missing” in the [guideline](/guideline/) | Nothing |
 | Coder | Put the lines marked “Change the shop” from the [guideline](/guideline/rules) into the shop, and read the values marked “Check Figma first” | The four choices, for shadows and TripsyShop’s lines |
 | Coder | Update the Button in Token Bridge to the blue theme. Then a person checks it in the Figma copy, where it is still orange | Nothing |
-| Coder | Let the green “in stock” text in the shop use the theme’s green | Nothing |
 
 ## Not decided yet
 
@@ -54,6 +54,7 @@ Three rules:
 |---|---|---|
 | Demoshop’s main color | Blue `#5260ff`, and the other theme colors from Figma too. The code had become orange in January 2026, without a stated reason | 27 December 2026 |
 | Boxes, lines, corners, shadows, spacing and font weights | The designer’s 18 answers are in the [guideline](/guideline/rules), under each component. Where Figma shows another value, Figma counts | 27 December 2026 |
+| Capital letters, smallest text, colors of status texts and of the cart notice, corners of the product card | No forced capitals, except in promo banners. The smallest text is 12 px. Status texts in Demoshop use shade 700. The product card has 8 px corners. Details are in the [guideline](/guideline/rules) | 29 December 2026 |
 
 ## What could go wrong
 
