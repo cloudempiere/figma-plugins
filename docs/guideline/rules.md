@@ -193,8 +193,8 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Button, small | 8 px at the sides, 4 px above and below, text 12 px | PrimeNG’s default | The same in Demoshop | Fits |
 | Button, normal (Medium in Figma) | 10 px at the sides, 6 px above and below, text 14 px | PrimeNG’s default | The same in Demoshop | Fits |
 | Button, large | 12 px at the sides, 8 px above and below, text 16 px | PrimeNG’s default | The same in Demoshop | Fits |
-| Field, height | 45 px, as high as the main button of the form | No answer yet | 43 px in Demoshop, as high as the main button | Fits: PrimeNG’s large field is the closest to Figma, 2 px lower. PrimeNG’s normal field is 35 px |
-| Field, space inside | 12 px at the sides, text 16 px | No answer yet | The same in Demoshop | Fits: The same as PrimeNG’s large field |
+| Field, height | 45 px, not final yet, as high as the main button of the form | PrimeNG’s large field | 43 px in Demoshop, as high as the main button | Fits: Figma still has to unify its fields |
+| Field, space inside | 12 px at the sides, text 16 px, not final yet | PrimeNG’s paddings, not changed | The same in Demoshop | Fits: The same as PrimeNG’s large field |
 | Button text | No forced capitals in the new Button. Some buttons on the pages still have “Title case” | First letter only | First letter only | Fits: Figma still has to remove “Title case” |
 
 ## Rules for every component
@@ -236,7 +236,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | Icons | Lucide | @clde/shared/ui/lucide-icon | in theme |
 | Filled buttons | One per area | variant="outlined" or "text" for the others | suggested |
 | Button sizes | Three, with PrimeNG’s default sizes. New buttons get no padding of their own. The same on a phone | size="small", none, size="large" | agreed |
-| Field sizes | A field and the main button of its form are equally high. Forms use the size of PrimeNG’s large field (43 px, text 16 px), next to a large button. Search and the cart use PrimeNG’s normal size (35 px, text 14 px), next to a normal button. Fields get no padding of their own | Set in the Demoshop theme: pInputText is the 43 px field, pSize="small" the 35 px one. Main button of a login form: form-submit | agreed |
+| Field sizes | A field and the main button of its form are equally high. Forms use the size of PrimeNG’s large field (43 px, text 16 px), next to a large button. Search and the cart use PrimeNG’s normal size (35 px, text 14 px), next to a normal button. Fields get no padding of their own. If larger paddings are needed later, they change in the theme for all fields at once | Set in the Demoshop theme: pInputText is the 43 px field, pSize="small" the 35 px one. Main button of a login form: form-submit | agreed |
 | Loading in a button | A spinner turns in the text color of the button, for at least one full turn. The button keeps its size | ec-ui-lucide-icon--spinning, 0.5 s | agreed |
 | Red and green buttons | Shade 500, as PrimeNG does. White text on them has a contrast of 4.0 and 3.4. This is a known exception from the rule for text | severity="danger", severity="success" | agreed |
 | Plain buttons | “Plain” exists for text and outlined buttons, not for filled ones | [plain]="true", not a severity | in theme |
