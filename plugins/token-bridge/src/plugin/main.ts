@@ -7,22 +7,25 @@ import { checkHealth, type HealthIssue } from '../core/health';
 import { matchIcon } from '../core/icons';
 import { retired } from '../core/status';
 import { buildRows } from '../core/match';
+import { buttonSpecs } from '../core/button';
+import { BUTTON_PACKAGE, type PackageChange } from '../core/package';
 import { partOf } from '../core/parts';
 import { filePalettes, standardPlan } from '../core/plan';
 import { matchShadow } from '../core/shadows';
 import { DEFAULT_BASE, standardTokens } from '../core/standard';
 import type { Notice, Row, Token, Usage, VarInfo } from '../core/types';
-import type { Change, SkipGroup, ToPlugin, ToUi, UiRow, Where } from '../messages';
+import type { Change, SkipGroup, ToPlugin, ToUi, UiPlace, UiRow, Where } from '../messages';
 import { linkAll, type Skip } from './apply';
 import { buildButton, buttonExists, knownSet } from './build';
 import { fileIcons, findIcons, ownIcon, redrawsFor, stillMdb, swapIcons, type FileIcons, type IconGroup } from './icons';
 import { locate } from './mains';
 import { comparePair, detect, mergeUses, usesOf, whyNot, type Compared, type VariantMap, inMain, clash, likeUses, type Use } from './merge';
-import { pacer, reasonOf } from './pace';
+import { readPackage, runPackage, valuesToChange, type PackageState } from './package';
+import { LONG_SLICE_MS, pacer, reasonOf } from './pace';
 import { findParts, writeNotes, writtenNote, type PartGroup, onMdbPage } from './parts';
 import { findShadows, linkShadows, type ShadowGroup } from './shadows';
 import { readNode, scan } from './scan';
-import { findSources, isNested, localComponents, nothingFound, replaceSources, suggestLocal, type SourceGroup, variantsOf } from './sources';
+import { findSources, isNested, localComponents, nothingFound, ownerOf, replaceSources, suggestLocal, type SourceGroup, variantsOf } from './sources';
 import { VariableStore } from './variables';
 
 const store = new VariableStore();
@@ -50,6 +53,8 @@ let sourcePlace: Place | null = null;
 let tried = '';
 /** What was selected when the check screen opened: looking at a main component there selects something else. */
 let aimed: string[] = [];
+/** What the last run of Migrate changed, by component name. */
+let packed: Record<string, PackageChange[]> = {};
 let inspecting: { deep: boolean } | null = null;
 let cancelled = false;
 let inspectRunning = false;
@@ -224,29 +229,48 @@ async function searchSources() {
   });
 }
 
+/** The one counter for long work, such as "Replacing… 12/40". Shows the start at once. Call it with how many were handled since the last call; it resolves to true when the person pressed Cancel. */
+function counter(label: string, total: number, unit = '', slice?: number) {
+  let handled = 0;
+  const show = () => send({ type: 'busy', text: `${label}… ${handled}/${total}${unit}`, cancellable: true });
+  const rest = pacer(show, slice);
+  cancelled = false;
+  show();
+  return async (n: number) => { handled += n; await rest(); return cancelled; };
+}
+
 const choiceKey = (m: { from: string; to: string }, c: Compared) => JSON.stringify([m.from, m.to, c.pairs.map(p => p.to?.id ?? '')]);
 
 /** Compares two components for the panel. Null when it was cancelled. */
 async function runCompare(m: { from: string; to: string; map: VariantMap }): Promise<Compared | null> {
-  const busy = () => send({ type: 'busy', text: 'Comparing…', cancellable: true });
-  const rest = pacer(busy);
-  cancelled = false;
   figma.skipInvisibleInstanceChildren = false;
-  busy();
-  const c = await comparePair(m.from, m.to, m.map, async () => { await rest(); return cancelled; });
+  const c = await comparePair(m.from, m.to, m.map, total => counter('Comparing', total));
   if (!c) figma.notify('Cancelled; nothing was changed');
   return c;
 }
 
 const mdbOf = (n: BaseNode) => (onMdbPage(n) ? partOf(n.name)?.use ?? '' : null);
 const leftOf = (c: Compared) => c.pairs.reduce((n, p) => n + p.uses.length, 0);
-const sendCompared = (m: { from: string; to: string }, c: Compared) => send({
-  type: 'compared', compared: {
-    from: m.from, to: m.to, fromName: c.from.name, toName: c.to.name, settings: c.settings, warn: c.warn, variants: c.variants.map(v => ({ id: v.id, name: v.parent?.type === 'COMPONENT_SET' && v.parent !== c.to ? `${v.parent.name}: ${v.name}` : v.name })),
-    pairs: c.pairs.map(p => ({ id: p.from.id, name: p.from.name, to: p.to?.id ?? '', uses: p.uses.length, result: p.result, listed: p.listed })),
-    left: leftOf(c), nested: c.pairs.reduce((n, p) => n + p.uses.filter(isNested).length, 0), inMains: c.pairs.reduce((n, p) => n + p.uses.filter(u => !isNested(u) && inMain(u)).length, 0), tried: tried === choiceKey(m, c),
-  },
+/** Where instances are, the largest group first. */
+function placesOf(uses: readonly InstanceNode[]): UiPlace[] {
+  const found = new Map<string, UiPlace>();
+  for (const u of uses) {
+    let box = u.parent!;
+    while (!['INSTANCE', 'COMPONENT', 'PAGE'].includes(box.type) && box.parent!.type !== 'PAGE') box = box.parent!;
+    const { name } = box.type === 'COMPONENT' ? ownerOf(box) : box, page = pageOf(u)!.name, copy = box.type === 'INSTANCE', key = JSON.stringify([name, page, copy]);
+    const place = found.get(key) ?? { name, page, copy, ids: [] };
+    place.ids.push(u.id);
+    found.set(key, place);
+  }
+  return [...found.values()].sort((a, b) => b.ids.length - a.ids.length);
+}
+/** What the window shows of a comparison. Reads every instance, which is slow right after a change. */
+const summaryOf = (m: { from: string; to: string }, c: Compared) => ({
+  from: m.from, to: m.to, fromName: c.from.name, toName: c.to.name, settings: c.settings, warn: c.warn, variants: c.variants.map(v => ({ id: v.id, name: v.parent?.type === 'COMPONENT_SET' && v.parent !== c.to ? `${v.parent.name}: ${v.name}` : v.name })),
+  pairs: c.pairs.map(p => ({ id: p.from.id, name: p.from.name, to: p.to?.id ?? '', uses: p.uses.length, places: placesOf(p.uses), result: p.result, listed: p.listed })),
+  left: leftOf(c), nested: c.pairs.reduce((n, p) => n + p.uses.filter(isNested).length, 0), inMains: c.pairs.reduce((n, p) => n + p.uses.filter(u => !isNested(u) && inMain(u)).length, 0), tried: tried === choiceKey(m, c),
 });
+const sendCompared = (m: { from: string; to: string }, c: Compared) => send({ type: 'compared', compared: summaryOf(m, c) });
 
 /** The page or selection to search, or null when nothing is selected. */
 function placeFor(where: Where): Place | null {
@@ -312,6 +336,20 @@ async function searchParts() {
       uses: g.uses.length, mains: g.mains.length, library: g.library, unsure: g.unsure, written: writtenNote(g),
     })),
   });
+}
+
+/** Looks at the button of the kit and shows what is open. Null when it was cancelled or cannot be done. */
+async function searchPackage(): Promise<PackageState | null> {
+  cancelled = false;
+  figma.skipInvisibleInstanceChildren = false;
+  const busy = (text: string) => send({ type: 'busy', text, cancellable: true });
+  const locals = await localComponents((n, all) => busy(`Looking for the button… page ${n} of ${all}`), () => cancelled);
+  await store.refresh();
+  const rest = pacer(() => busy('Checking the button…'));
+  const state = locals && await readPackage(BUTTON_PACKAGE, locals, store, async () => { await rest(); return cancelled; });
+  if (!state) { figma.notify('Cancelled'); return null; }
+  send({ type: 'package', stop: state.stop, steps: state.steps.map(s => ({ title: s.title, name: s.name, id: s.set?.id ?? '', open: s.changes, done: packed[s.name] ?? [] })) });
+  return state.stop ? null : state;
 }
 
 const pageOf = (n: BaseNode): PageNode | null => { let p: BaseNode | null = n; while (p && p.type !== 'PAGE') p = p.parent; return p; };
@@ -431,12 +469,8 @@ async function handle(m: ToPlugin): Promise<void> {
       if (!mains) return;
       const total = m.picks.reduce((n, p) => n + (list.get(p.rowId)?.usages.length ?? 0), 0);
       const touched = new Set<SceneNode>();
-      let handled = 0, followed = 0, stopped = false;
-      const progress = () => send({ type: 'busy', text: `Applying… ${handled}/${total} values`, cancellable: true });
-      const rest = pacer(progress);
-      const step = async (n: number) => { handled += n; await rest(); return cancelled; };
-      cancelled = false;
-      progress();
+      let followed = 0, stopped = false;
+      const step = counter('Applying', total, ' values');
       const standard = new Map(standardTokens(base).map(t => [t.name, t]));
       const skips: Skip[] = [];
       let done = 0;
@@ -463,7 +497,7 @@ async function handle(m: ToPlugin): Promise<void> {
           } catch (e) {
             const reason = reasonOf(e);
             for (const u of row.usages) skips.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason });
-            handled += row.usages.length;
+            stopped = await step(row.usages.length);
           }
         }
       });
@@ -503,13 +537,9 @@ async function handle(m: ToPlugin): Promise<void> {
       const mains = await approved(m, [...redraws, ...moves].map(x => ({ id: x.id, what: `${x.mdb} → ${x.to}` })), true);
       if (!mains) return;
       const total = redraws.length + picks.reduce((n, p) => n + p.group.uses.filter(u => !u.main).length, 0);
-      let handled = 0;
-      const progress = () => send({ type: 'busy', text: `Swapping icons… ${handled}/${total}`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      const step = counter('Swapping icons', total);
       await asOneUndo(async () => {
-        const r = await swapIcons(picks, redraws, file, mains, async n => { handled += n; await rest(); return cancelled; });
+        const r = await swapIcons(picks, redraws, file, mains, step);
         const text = `${r.stopped ? 'Stopped. ' : ''}${r.redrawn ? `Redrew ${r.redrawn} icon ${r.redrawn === 1 ? 'component' : 'components'}; instances follow. ` : ''}${r.done || !r.redrawn ? `Swapped ${r.done} ${r.done === 1 ? 'icon' : 'icons'}. ` : ''}${r.followed ? `${r.followed} followed their component. ` : ''}Undo in Figma reverts all of it.`;
         send({ type: 'done', text, skipped: groupSkips(r.skipped) });
       });
@@ -535,13 +565,9 @@ async function handle(m: ToPlugin): Promise<void> {
       const mains = await approved(m, picks.flatMap(p => p.group.uses.map(u => ({ id: u.nodeId, what: `${p.group.name} → ${p.to === null ? 'a new component in this file' : names.get(p.to) ?? 'component in this file'}` }))), true);
       if (!mains) return;
       const total = picks.reduce((n, p) => n + p.group.uses.length, 0);
-      let handled = 0;
-      const progress = () => send({ type: 'busy', text: `Replacing… ${handled}/${total}`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      const step = counter('Replacing', total, '', LONG_SLICE_MS);
       await asOneUndo(async () => {
-        const r = await replaceSources(picks, mains, async n => { handled += n; await rest(); return cancelled; });
+        const r = await replaceSources(picks, mains, step);
         const made = r.created.length;
         const text = `${r.stopped ? 'Stopped. ' : ''}${made ? `${made} ${made === 1 ? 'component is' : 'components are'} now in this file. ` : ''}Replaced ${r.done} ${r.done === 1 ? 'use' : 'uses'}. ${r.followed ? `${r.followed} followed their component. ` : ''}Undo in Figma reverts all of it.`;
         send({ type: 'done', text, skipped: groupSkips(r.skipped), check: changed(r.resized, r.restyled) });
@@ -582,27 +608,30 @@ async function handle(m: ToPlugin): Promise<void> {
       if (!uses.length) return send({ type: 'error', text: fix ? 'First select one of our buttons in Figma.' : 'There is no instance to replace. Locked ones, and ones inside other components, are left alone.' });
       const mains = await approved(m, uses.map(u => ({ id: u.node.id, what: fix ? 'Icon and spacing of one button' : `${c.from.name} → ${c.to.name}` })), true);
       if (!mains) return;
-      let handled = 0;
-      const progress = () => send({ type: 'busy', text: fix ? 'Correcting…' : m.one ? 'Replacing one…' : `Replacing… ${handled}/${uses.length}`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      // Read before the change: right after it, Figma answers each question about its layers slowly.
+      const before = m.one ? summaryOf(m, c) : null;
+      const step = counter(fix ? 'Correcting' : 'Replacing', m.one ? 1 : uses.length, '', LONG_SLICE_MS);
       let r: Awaited<ReturnType<typeof mergeUses>> | undefined;
-      await asOneUndo(async () => { r = await mergeUses(uses, c.to, m.one, mains, async n => { handled += n; await rest(); return cancelled; }, ownIcon(ownIcons)); });
+      // Figma counts selecting as a step of its own, so it belongs to the same undo step as the change.
+      await asOneUndo(async () => {
+        r = await mergeUses(uses, c.to, m.one, mains, step, ownIcon(ownIcons));
+        if ((fix || m.one) && r.done.length) await show(r.done);
+      });
       const { done, stopped, skipped, resized, restyled } = r!;
       if (fix) {
-        if (done.length) await show(done);
         return send({ type: 'done', text: `Corrected ${done.length} ${done.length === 1 ? 'button' : 'buttons'}.${done.length ? ' Undo in Figma reverts this step.' : ''}`, skipped: groupSkips(skipped), check: changed(resized, restyled) });
       }
-      if (m.one && done.length) { tried = key; await show(done); }
-      const after = await runCompare(m);
-      const left = after ? leftOf(after) : null;
+      if (m.one && done.length) tried = key;
+      // One button that lies on a page changes nothing else, so the list is corrected by hand. In a main component its copies change too.
+      const alone = done.length > 0 && uses.find(u => u.node.id === done[0] && !inMain(u.node));
+      const after = before && alone ? { ...before, tried: true, left: before.left - 1, pairs: before.pairs.map(p => (p.id === alone.from.id ? { ...p, uses: p.uses - 1, places: p.places.map(x => ({ ...x, ids: x.ids.filter(id => id !== done[0]) })).filter(x => x.ids.length) } : p)) } : await runCompare(m).then(x => x && summaryOf(m, x));
+      const left = after ? after.left : null;
       const text = [stopped && 'Stopped.', `Replaced ${done.length} ${done.length === 1 ? 'instance' : 'instances'} of "${c.from.name}".`,
         m.one && done.length ? 'It is selected in Figma: look at it before you replace the rest.' : '',
         left === 0 ? `No instances are left in this file. Before you archive "${c.from.name}", check that no other file uses it.` : left !== null && `${left} left.`,
         done.length > 0 && 'Undo in Figma reverts this step.'].filter(Boolean).join(' ');
       send({ type: 'done', text, skipped: groupSkips(skipped), check: changed(resized, restyled) });
-      return after ? sendCompared(m, after) : undefined;
+      return after ? send({ type: 'compared', compared: after }) : undefined;
     }
 
     case 'merge-all': {
@@ -620,15 +649,12 @@ async function handle(m: ToPlugin): Promise<void> {
       if (!total) return send({ type: 'error', text: 'There is no instance to replace in these pairs. Variants that are really different are left alone.' });
       const mains = await approved(m, jobs.flatMap(({ c, uses }) => uses.map(u => ({ id: u.node.id, what: `${c.from.name} → ${c.to.name}` }))), true);
       if (!mains) return;
-      let handled = 0, stopped = false;
+      let stopped = false;
       const done: string[] = [], skipped: Skip[] = [], resized: string[] = [], restyled: string[] = [];
-      const progress = () => send({ type: 'busy', text: `Replacing… ${handled}/${total}`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      const step = counter('Replacing', total, '', LONG_SLICE_MS);
       await asOneUndo(async () => {
         for (const { c, uses } of jobs) {
-          const r = await mergeUses(uses, c.to, false, mains, async n => { handled += n; await rest(); return cancelled; }, ownIcon(ownIcons));
+          const r = await mergeUses(uses, c.to, false, mains, step, ownIcon(ownIcons));
           done.push(...r.done); skipped.push(...r.skipped); resized.push(...r.resized); restyled.push(...r.restyled);
           if ((stopped = r.stopped)) break;
         }
@@ -664,13 +690,9 @@ async function handle(m: ToPlugin): Promise<void> {
       const mains = await approved(m, picks.flatMap(p => p.group.uses.map(u => ({ id: u.nodeId, what: `Shadow → ${p.to}` }))), false);
       if (!mains) return;
       const total = picks.reduce((n, p) => n + p.group.uses.length, 0);
-      let handled = 0;
-      const progress = () => send({ type: 'busy', text: `Changing shadows… ${handled}/${total}`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      const step = counter('Changing shadows', total);
       await asOneUndo(async () => {
-        const r = await linkShadows(picks, mains, async n => { handled += n; await rest(); return cancelled; });
+        const r = await linkShadows(picks, mains, step);
         send({ type: 'done', text: `${r.stopped ? 'Stopped. ' : ''}Changed the shadow of ${r.done} ${r.done === 1 ? 'layer' : 'layers'}. ${r.followed ? `${r.followed} followed their component. ` : ''}Undo in Figma reverts all of it.`, skipped: groupSkips(r.skipped) });
       });
       return searchShadows();
@@ -684,13 +706,9 @@ async function handle(m: ToPlugin): Promise<void> {
       const mains = await approved(m, (set?.children ?? []).map(c => ({ id: c.id, what: 'Reset to the values of the shop theme' })), true);
       if (!mains) return;
       if (set && !mains.has(set.id)) return void figma.notify('Nothing was changed');
-      let handled = 0;
-      const progress = () => send({ type: 'busy', text: `Building Button… ${handled} variants`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      const step = counter('Building Button', buttonSpecs(m.severities, m.variants).length);
       await asOneUndo(async () => {
-        const r = await buildButton(m.severities, m.variants, async n => { handled += n; await rest(); return cancelled; });
+        const r = await buildButton(m.severities, m.variants, step);
         if (!r) return void figma.notify('Cancelled; nothing was built');
         send({ type: 'done', text: `${r.stopped ? 'Stopped. ' : ''}Button: ${r.made} variants made, ${r.updated} updated. Undo in Figma reverts it.`, skipped: [] });
         await show([r.set.id]);
@@ -715,16 +733,33 @@ async function handle(m: ToPlugin): Promise<void> {
     case 'write-notes': {
       const picks = m.picks.flatMap(p => { const group = parts.find(g => g.part.name === p.name); return group ? [{ group, use: p.use, shop: p.shop }] : []; });
       const total = picks.reduce((n, p) => n + p.group.mains.length, 0);
-      let handled = 0;
-      const progress = () => send({ type: 'busy', text: `Writing descriptions… ${handled}/${total}`, cancellable: true });
-      const rest = pacer(progress);
-      cancelled = false;
-      progress();
+      const step = counter('Writing descriptions', total);
       await asOneUndo(async () => {
-        const r = await writeNotes(picks, async n => { handled += n; await rest(); return cancelled; });
+        const r = await writeNotes(picks, step);
         send({ type: 'done', text: `${r.stopped ? 'Stopped. ' : ''}Wrote ${r.done} ${r.done === 1 ? 'description' : 'descriptions'}. Undo in Figma reverts all of it.`, skipped: groupSkips(r.skipped) });
       });
       return searchParts();
+    }
+
+    case 'package':
+      await searchPackage();
+      return;
+
+    case 'run-package': {
+      // Reads the file again: someone may have changed it, or pressed the button twice.
+      const state = await searchPackage();
+      if (!state) return;
+      if (state.steps.every(s => s.set && !s.fixes.length)) return send({ type: 'done', text: 'Everything is right already. Nothing was changed.', skipped: [] });
+      const mains = await approved(m, state.steps.flatMap(s => s.fixes.map(f => ({ id: f.variant.id, what: `${f.what}: ${showValue(undefined, f.from)} → ${showValue(undefined, f.to)}` }))), false);
+      if (!mains) return;
+      const step = counter('Preparing the button', valuesToChange(state, mains), '', LONG_SLICE_MS);
+      await asOneUndo(async () => {
+        const r = await runPackage(BUTTON_PACKAGE, state, mains, step);
+        packed = r.changes;
+        send({ type: 'done', text: `${r.stopped ? 'Stopped; run it again to finish. ' : ''}${r.made.length ? `Made ${r.made.map(n => `"${n}"`).join(' and ')}. ` : ''}Changed ${r.done} ${r.done === 1 ? 'value' : 'values'}. Undo in Figma reverts all of it.`, skipped: groupSkips(r.skipped) });
+      });
+      await searchPackage();
+      return;
     }
 
     case 'plan':

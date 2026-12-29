@@ -8,6 +8,11 @@ export const HELP = {
     steps: ['Try it on a copy of your file first.', 'Click "Check this page". It looks for icons, values and shadows.', 'Follow the highlighted step.'],
     changes: 'The check changes nothing.',
   },
+  migrate: {
+    what: 'Prepares the button of the PrimeNG kit, and shows what is done and what is next.',
+    steps: ['Save a version of the file in Figma first.', 'Click "Check the button". It lists what is open, with the old and the new value.', 'Click "Prepare button". If a component is changed that was there already, look at it and tick it.', 'Then replace the old buttons with Duplicates.'],
+    changes: 'Links the colors and the font of "button primeng" to this file, centers its text, and makes or corrects "button primeng-small" and "button primeng-large" next to it. What is right already stays, so you can run it again. Your old buttons do not change here.',
+  },
   sources: {
     what: 'Finds components whose main component is not in this file.',
     steps: ['Choose the selection, the page or the whole file, and click "Find external components".', 'For each one, choose a component from this file, or "Create it in this file". For a detached instance that means attach or convert.', 'Tick the ones you agree with and click Replace.'],

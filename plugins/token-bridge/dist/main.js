@@ -493,8 +493,8 @@
       ...Object.entries(WEIGHTS).map(([k, v]) => primitive(`font/weight/${k}`, "FLOAT", v, ["FONT_WEIGHT"], `var(--font-weight-${k})`))
     ];
   }
-  function paletteTokens(names = Object.keys(PALETTES)) {
-    return names.flatMap((p) => Object.entries(PALETTES[p]).map(([s, hex]) => primitive(`${p}/${s}`, "COLOR", fromHex(hex), COLOR_SCOPES, cssVar(`${p}/${s}`))));
+  function paletteTokens(names2 = Object.keys(PALETTES)) {
+    return names2.flatMap((p) => Object.entries(PALETTES[p]).map(([s, hex]) => primitive(`${p}/${s}`, "COLOR", fromHex(hex), COLOR_SCOPES, cssVar(`${p}/${s}`))));
   }
   var WHITE = primitive("white", "COLOR", fromHex("#ffffff"), COLOR_SCOPES, "var(--color-white)");
   var standardTokens = (base2) => [
@@ -858,15 +858,15 @@ ${v.collection}`, () => findCategory(v));
   function tokensJson(vars, aliases) {
     var _a, _b;
     const root = {};
-    const names = new Set(vars.map((v) => v.name));
-    const isGroup = (name) => [...names].some((n2) => n2.startsWith(name + "/"));
+    const names2 = new Set(vars.map((v) => v.name));
+    const isGroup = (name) => [...names2].some((n2) => n2.startsWith(name + "/"));
     const path = (name) => [...name.split("/"), ...isGroup(name) ? ["$root"] : []];
     for (const v of vars) {
       const cat = v.type === "FLOAT" ? (_a = categoryOf(v)) == null ? void 0 : _a.name : void 0;
       const px2 = v.type === "FLOAT" && cat !== "weight" && (cat !== void 0 && !/opacity/i.test(v.name));
       const to = aliases.get(v.id);
       const $type = v.type === "COLOR" ? "color" : v.type === "STRING" ? "fontFamily" : cat === "weight" ? "fontWeight" : px2 ? "dimension" : "number";
-      const $value = to && names.has(to) ? `{${path(to).join(".")}}` : isColor(v.value) ? { colorSpace: "srgb", components: [v.value.r, v.value.g, v.value.b].map((n2) => Math.round(n2 * 1e4) / 1e4), alpha: v.value.a, hex: toHex(v.value) } : px2 ? { value: v.value, unit: "px" } : v.value;
+      const $value = to && names2.has(to) ? `{${path(to).join(".")}}` : isColor(v.value) ? { colorSpace: "srgb", components: [v.value.r, v.value.g, v.value.b].map((n2) => Math.round(n2 * 1e4) / 1e4), alpha: v.value.a, hex: toHex(v.value) } : px2 ? { value: v.value, unit: "px" } : v.value;
       const parts2 = path(v.name);
       let at = root;
       for (const p of parts2.slice(0, -1)) at = (_b = at[p]) != null ? _b : at[p] = {};
@@ -896,7 +896,7 @@ ${v.collection}`, () => findCategory(v));
     var _a, _b;
     const issues = [];
     const local = vars.filter((v) => !v.remote);
-    const names = new Set(local.map((v) => `${v.collection}|${v.name}`));
+    const names2 = new Set(local.map((v) => `${v.collection}|${v.name}`));
     const tokens = standardTokens(base2);
     const group = (v) => {
       var _a2, _b2;
@@ -909,8 +909,8 @@ ${v.collection}`, () => findCategory(v));
       const std = cat && PREFIX[cat] && !role ? tokens.find((t) => t.name.startsWith(PREFIX[cat]) && sameValue(cat === "radius" ? "radius" : void 0, t.value, v.value)) : void 0;
       const to = (_b = std == null ? void 0 : std.name) != null ? _b : codeName(v.name);
       if (to && to !== v.name) {
-        const clash2 = names.has(`${v.collection}|${to}`);
-        if (!clash2) names.add(`${v.collection}|${to}`);
+        const clash2 = names2.has(`${v.collection}|${to}`);
+        if (!clash2) names2.add(`${v.collection}|${to}`);
         issues.push({
           key: `name|${v.id}`,
           variable: v.name,
@@ -1160,6 +1160,246 @@ ${v.collection}`, () => findCategory(v));
     if (statusOf(node) === "OLD") return "OLD";
     for (let n2 = node.parent; n2 && n2.type !== "DOCUMENT"; n2 = n2.parent) if (/(^|[^\p{L}])archived?($|[^\p{L}])/iu.test(n2.name)) return "Archive";
     return "";
+  }
+
+  // src/core/button-data.ts
+  var BUTTON = {
+    "button/primary/background": { "kind": "fill", "value": "#f58220", "ref": "primary-color" },
+    "button/primary/border/color": { "kind": "stroke", "value": "#f58220", "ref": "primary-color" },
+    "button/primary/color": { "kind": "text", "value": "#431407", "ref": "primary-contrast-color" },
+    "button/primary/hover/background": { "kind": "fill", "value": "#ea580c", "ref": "primary-hover-color" },
+    "button/primary/hover/border/color": { "kind": "stroke", "value": "#ea580c", "ref": "primary-hover-color" },
+    "button/primary/hover/color": { "kind": "text", "value": "#431407", "ref": "primary-contrast-color" },
+    "button/primary/active/background": { "kind": "fill", "value": "#c2410c", "ref": "primary-active-color" },
+    "button/primary/active/border/color": { "kind": "stroke", "value": "#c2410c", "ref": "primary-active-color" },
+    "button/primary/active/color": { "kind": "text", "value": "#431407", "ref": "primary-contrast-color" },
+    "button/primary/focus/ring/color": { "kind": "stroke", "value": "#f58220", "ref": "primary-color" },
+    "button/outlined/primary/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "primary-50" },
+    "button/outlined/primary/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "primary-100" },
+    "button/text/primary/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "primary-50" },
+    "button/text/primary/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "primary-100" },
+    "button/outlined/primary/border/color": { "kind": "stroke", "value": "#fed7aa", "ref": "primary-200" },
+    "button/outlined/primary/color": { "kind": "text", "value": "#f58220", "ref": "primary-color" },
+    "button/text/primary/color": { "kind": "text", "value": "#f58220", "ref": "primary-color" },
+    "button/secondary/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
+    "button/secondary/border/color": { "kind": "stroke", "value": "#edf0f2", "ref": "surface-100" },
+    "button/secondary/color": { "kind": "text", "value": "#7d879c", "ref": "surface-600" },
+    "button/secondary/hover/background": { "kind": "fill", "value": "#dee3e7", "ref": "surface-200" },
+    "button/secondary/hover/border/color": { "kind": "stroke", "value": "#dee3e7", "ref": "surface-200" },
+    "button/secondary/hover/color": { "kind": "text", "value": "#4b566b", "ref": "surface-700" },
+    "button/secondary/active/background": { "kind": "fill", "value": "#c9d1d8", "ref": "surface-300" },
+    "button/secondary/active/border/color": { "kind": "stroke", "value": "#c9d1d8", "ref": "surface-300" },
+    "button/secondary/active/color": { "kind": "text", "value": "#5f6674", "ref": "surface-800" },
+    "button/secondary/focus/ring/color": { "kind": "stroke", "value": "#7d879c", "ref": "surface-600" },
+    "button/outlined/secondary/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
+    "button/outlined/secondary/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
+    "button/text/secondary/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
+    "button/text/secondary/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
+    "button/outlined/secondary/border/color": { "kind": "stroke", "value": "#dee3e7", "ref": "surface-200" },
+    "button/outlined/secondary/color": { "kind": "text", "value": "#9da8b7", "ref": "surface-500" },
+    "button/text/secondary/color": { "kind": "text", "value": "#9da8b7", "ref": "surface-500" },
+    "button/success/background": { "kind": "fill", "value": "#22c55e", "ref": "green-500" },
+    "button/success/border/color": { "kind": "stroke", "value": "#22c55e", "ref": "green-500" },
+    "button/success/color": { "kind": "text", "value": "#ffffff" },
+    "button/success/hover/background": { "kind": "fill", "value": "#16a34a", "ref": "green-600" },
+    "button/success/hover/border/color": { "kind": "stroke", "value": "#16a34a", "ref": "green-600" },
+    "button/success/hover/color": { "kind": "text", "value": "#ffffff" },
+    "button/success/active/background": { "kind": "fill", "value": "#15803d", "ref": "green-700" },
+    "button/success/active/border/color": { "kind": "stroke", "value": "#15803d", "ref": "green-700" },
+    "button/success/active/color": { "kind": "text", "value": "#ffffff" },
+    "button/success/focus/ring/color": { "kind": "stroke", "value": "#22c55e", "ref": "green-500" },
+    "button/outlined/success/hover/background": { "kind": "fill", "value": "#f0fdf4", "ref": "green-50" },
+    "button/outlined/success/active/background": { "kind": "fill", "value": "#dcfce7", "ref": "green-100" },
+    "button/text/success/hover/background": { "kind": "fill", "value": "#f0fdf4", "ref": "green-50" },
+    "button/text/success/active/background": { "kind": "fill", "value": "#dcfce7", "ref": "green-100" },
+    "button/outlined/success/border/color": { "kind": "stroke", "value": "#bbf7d0", "ref": "green-200" },
+    "button/outlined/success/color": { "kind": "text", "value": "#22c55e", "ref": "green-500" },
+    "button/text/success/color": { "kind": "text", "value": "#22c55e", "ref": "green-500" },
+    "button/info/background": { "kind": "fill", "value": "#0ea5e9", "ref": "sky-500" },
+    "button/info/border/color": { "kind": "stroke", "value": "#0ea5e9", "ref": "sky-500" },
+    "button/info/color": { "kind": "text", "value": "#ffffff" },
+    "button/info/hover/background": { "kind": "fill", "value": "#0284c7", "ref": "sky-600" },
+    "button/info/hover/border/color": { "kind": "stroke", "value": "#0284c7", "ref": "sky-600" },
+    "button/info/hover/color": { "kind": "text", "value": "#ffffff" },
+    "button/info/active/background": { "kind": "fill", "value": "#0369a1", "ref": "sky-700" },
+    "button/info/active/border/color": { "kind": "stroke", "value": "#0369a1", "ref": "sky-700" },
+    "button/info/active/color": { "kind": "text", "value": "#ffffff" },
+    "button/info/focus/ring/color": { "kind": "stroke", "value": "#0ea5e9", "ref": "sky-500" },
+    "button/outlined/info/hover/background": { "kind": "fill", "value": "#f0f9ff", "ref": "sky-50" },
+    "button/outlined/info/active/background": { "kind": "fill", "value": "#e0f2fe", "ref": "sky-100" },
+    "button/text/info/hover/background": { "kind": "fill", "value": "#f0f9ff", "ref": "sky-50" },
+    "button/text/info/active/background": { "kind": "fill", "value": "#e0f2fe", "ref": "sky-100" },
+    "button/outlined/info/border/color": { "kind": "stroke", "value": "#bae6fd", "ref": "sky-200" },
+    "button/outlined/info/color": { "kind": "text", "value": "#0ea5e9", "ref": "sky-500" },
+    "button/text/info/color": { "kind": "text", "value": "#0ea5e9", "ref": "sky-500" },
+    "button/warn/background": { "kind": "fill", "value": "#f97316", "ref": "orange-500" },
+    "button/warn/border/color": { "kind": "stroke", "value": "#f97316", "ref": "orange-500" },
+    "button/warn/color": { "kind": "text", "value": "#ffffff" },
+    "button/warn/hover/background": { "kind": "fill", "value": "#ea580c", "ref": "orange-600" },
+    "button/warn/hover/border/color": { "kind": "stroke", "value": "#ea580c", "ref": "orange-600" },
+    "button/warn/hover/color": { "kind": "text", "value": "#ffffff" },
+    "button/warn/active/background": { "kind": "fill", "value": "#c2410c", "ref": "orange-700" },
+    "button/warn/active/border/color": { "kind": "stroke", "value": "#c2410c", "ref": "orange-700" },
+    "button/warn/active/color": { "kind": "text", "value": "#ffffff" },
+    "button/warn/focus/ring/color": { "kind": "stroke", "value": "#f97316", "ref": "orange-500" },
+    "button/outlined/warn/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "orange-50" },
+    "button/outlined/warn/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "orange-100" },
+    "button/text/warn/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "orange-50" },
+    "button/text/warn/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "orange-100" },
+    "button/outlined/warn/border/color": { "kind": "stroke", "value": "#fed7aa", "ref": "orange-200" },
+    "button/outlined/warn/color": { "kind": "text", "value": "#f97316", "ref": "orange-500" },
+    "button/text/warn/color": { "kind": "text", "value": "#f97316", "ref": "orange-500" },
+    "button/help/background": { "kind": "fill", "value": "#a855f7", "ref": "purple-500" },
+    "button/help/border/color": { "kind": "stroke", "value": "#a855f7", "ref": "purple-500" },
+    "button/help/color": { "kind": "text", "value": "#ffffff" },
+    "button/help/hover/background": { "kind": "fill", "value": "#9333ea", "ref": "purple-600" },
+    "button/help/hover/border/color": { "kind": "stroke", "value": "#9333ea", "ref": "purple-600" },
+    "button/help/hover/color": { "kind": "text", "value": "#ffffff" },
+    "button/help/active/background": { "kind": "fill", "value": "#7e22ce", "ref": "purple-700" },
+    "button/help/active/border/color": { "kind": "stroke", "value": "#7e22ce", "ref": "purple-700" },
+    "button/help/active/color": { "kind": "text", "value": "#ffffff" },
+    "button/help/focus/ring/color": { "kind": "stroke", "value": "#a855f7", "ref": "purple-500" },
+    "button/outlined/help/hover/background": { "kind": "fill", "value": "#faf5ff", "ref": "purple-50" },
+    "button/outlined/help/active/background": { "kind": "fill", "value": "#f3e8ff", "ref": "purple-100" },
+    "button/text/help/hover/background": { "kind": "fill", "value": "#faf5ff", "ref": "purple-50" },
+    "button/text/help/active/background": { "kind": "fill", "value": "#f3e8ff", "ref": "purple-100" },
+    "button/outlined/help/border/color": { "kind": "stroke", "value": "#e9d5ff", "ref": "purple-200" },
+    "button/outlined/help/color": { "kind": "text", "value": "#a855f7", "ref": "purple-500" },
+    "button/text/help/color": { "kind": "text", "value": "#a855f7", "ref": "purple-500" },
+    "button/danger/background": { "kind": "fill", "value": "#ef4444", "ref": "red-500" },
+    "button/danger/border/color": { "kind": "stroke", "value": "#ef4444", "ref": "red-500" },
+    "button/danger/color": { "kind": "text", "value": "#ffffff" },
+    "button/danger/hover/background": { "kind": "fill", "value": "#dc2626", "ref": "red-600" },
+    "button/danger/hover/border/color": { "kind": "stroke", "value": "#dc2626", "ref": "red-600" },
+    "button/danger/hover/color": { "kind": "text", "value": "#ffffff" },
+    "button/danger/active/background": { "kind": "fill", "value": "#b91c1c", "ref": "red-700" },
+    "button/danger/active/border/color": { "kind": "stroke", "value": "#b91c1c", "ref": "red-700" },
+    "button/danger/active/color": { "kind": "text", "value": "#ffffff" },
+    "button/danger/focus/ring/color": { "kind": "stroke", "value": "#ef4444", "ref": "red-500" },
+    "button/outlined/danger/hover/background": { "kind": "fill", "value": "#fef2f2", "ref": "red-50" },
+    "button/outlined/danger/active/background": { "kind": "fill", "value": "#fee2e2", "ref": "red-100" },
+    "button/text/danger/hover/background": { "kind": "fill", "value": "#fef2f2", "ref": "red-50" },
+    "button/text/danger/active/background": { "kind": "fill", "value": "#fee2e2", "ref": "red-100" },
+    "button/outlined/danger/border/color": { "kind": "stroke", "value": "#fecaca", "ref": "red-200" },
+    "button/outlined/danger/color": { "kind": "text", "value": "#ef4444", "ref": "red-500" },
+    "button/text/danger/color": { "kind": "text", "value": "#ef4444", "ref": "red-500" },
+    "button/contrast/background": { "kind": "fill", "value": "#000000", "ref": "surface-950" },
+    "button/contrast/border/color": { "kind": "stroke", "value": "#000000", "ref": "surface-950" },
+    "button/contrast/color": { "kind": "text", "value": "#ffffff", "ref": "surface-0" },
+    "button/contrast/hover/background": { "kind": "fill", "value": "#242020", "ref": "surface-900" },
+    "button/contrast/hover/border/color": { "kind": "stroke", "value": "#242020", "ref": "surface-900" },
+    "button/contrast/hover/color": { "kind": "text", "value": "#ffffff", "ref": "surface-0" },
+    "button/contrast/active/background": { "kind": "fill", "value": "#5f6674", "ref": "surface-800" },
+    "button/contrast/active/border/color": { "kind": "stroke", "value": "#5f6674", "ref": "surface-800" },
+    "button/contrast/active/color": { "kind": "text", "value": "#ffffff", "ref": "surface-0" },
+    "button/contrast/focus/ring/color": { "kind": "stroke", "value": "#000000", "ref": "surface-950" },
+    "button/outlined/contrast/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
+    "button/outlined/contrast/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
+    "button/text/contrast/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
+    "button/text/contrast/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
+    "button/outlined/contrast/border/color": { "kind": "stroke", "value": "#4b566b", "ref": "surface-700" },
+    "button/outlined/contrast/color": { "kind": "text", "value": "#000000", "ref": "surface-950" },
+    "button/text/contrast/color": { "kind": "text", "value": "#000000", "ref": "surface-950" },
+    "button/padding/x": { "kind": "space", "value": 20 },
+    "button/padding/y": { "kind": "space", "value": 10 },
+    "button/font/size": { "kind": "size", "value": 16, "ref": "form-field-font-size" },
+    "button/sm/padding/x": { "kind": "space", "value": 14, "ref": "form-field-sm-padding-x" },
+    "button/sm/padding/y": { "kind": "space", "value": 10, "ref": "form-field-sm-padding-y" },
+    "button/sm/font/size": { "kind": "size", "value": 14, "ref": "form-field-sm-font-size" },
+    "button/lg/padding/x": { "kind": "space", "value": 18, "ref": "form-field-lg-padding-x" },
+    "button/lg/padding/y": { "kind": "space", "value": 14, "ref": "form-field-lg-padding-y" },
+    "button/lg/font/size": { "kind": "size", "value": 18, "ref": "form-field-lg-font-size" },
+    "button/gap": { "kind": "space", "value": 8 },
+    "button/border/radius": { "kind": "radius", "value": 6, "ref": "border-radius-md" }
+  };
+  var BUTTON_FIXED = { "weight": 600, "disabledOpacity": 0.6, "ringWidth": 1, "ringOffset": 2 };
+
+  // src/core/button.ts
+  var SEVERITIES = ["primary", "secondary", "success", "info", "warn", "help", "danger", "contrast"];
+  var VARIANTS = ["filled", "outlined", "text"];
+  var SIZES = ["small", "normal", "large"];
+  var STATES = ["normal", "hover", "active", "focus", "disabled"];
+  var ICON_POS = ["left", "right"];
+  var FONT = { family: "Poppins", styles: ["SemiBold", "Semi Bold"], lineHeight: 150 };
+  var has = (t) => {
+    var _a, _b;
+    return ((_b = (_a = BUTTON[t]) == null ? void 0 : _a.value) != null ? _b : null) !== null;
+  };
+  function buttonSpec(severity, variant, size, state, iconPos = "left") {
+    const st = state === "hover" || state === "active" ? `${state}/` : "";
+    const z = size === "small" ? "sm/" : size === "large" ? "lg/" : "";
+    const filled = variant === "filled";
+    const own = filled ? `button/${severity}` : `button/${variant}/${severity}`;
+    const background = `${own}/${st}background`;
+    const border = filled ? `${own}/${st}border/color` : `${own}/border/color`;
+    return __spreadProps(__spreadValues(__spreadValues({
+      name: `severity=${severity}, variant=${variant}, size=${size}, state=${state}, iconPos=${iconPos}`,
+      severity,
+      variant,
+      size,
+      state,
+      iconPos
+    }, has(background) ? { background } : {}), has(border) ? { border } : {}), {
+      color: filled ? `${own}/${st}color` : `${own}/color`,
+      ring: `button/${severity}/focus/ring/color`,
+      paddingX: `button/${z}padding/x`,
+      paddingY: `button/${z}padding/y`,
+      fontSize: `button/${z}font/size`
+    });
+  }
+  var buttonSpecs = (severities, variants) => {
+    const known3 = (all, some) => all.filter((x) => some.includes(x));
+    return known3(SEVERITIES, severities).flatMap((s) => known3(VARIANTS, variants).flatMap((v) => SIZES.flatMap((z) => STATES.flatMap((st) => ICON_POS.map((p) => buttonSpec(s, v, z, st, p))))));
+  };
+  var tokenOf = (name) => {
+    const t = BUTTON[name];
+    if (!t) throw new Error(`"${name}" is not a button token`);
+    return t;
+  };
+  var DESCRIPTION = [
+    "PrimeNG Button (p-button), drawn from the shop theme DemoShopPreset by Token Bridge. Not the official PrimeNG kit.",
+    'Code: <p-button label="Save" severity="danger" variant="outlined" size="small" />',
+    'Icon: <p-button label="Save" icon="..." iconPos="right" />. "icon" switches it on, "icon name" says which one.',
+    "Leave out in code: severity=primary, variant=filled, size=normal, iconPos=left. The state property is for design only, except disabled."
+  ].join("\n");
+
+  // src/core/package.ts
+  var BUTTON_PACKAGE = {
+    base: "button primeng",
+    // The font of the shop. The kit's button follows the font of the kit.
+    font: "font/family/sans",
+    // The kit library and the file have variables with these names. The button must use those of the file.
+    colors: [
+      "button/primary/background",
+      "button/primary/border/color",
+      "button/primary/hover/background",
+      "button/primary/hover/border/color",
+      "button/primary/active/background",
+      "button/primary/active/border/color",
+      "button/outlined/primary/color",
+      "button/outlined/primary/border/color",
+      "button/outlined/primary/hover/background",
+      "button/outlined/primary/active/background",
+      "button/text/primary/color",
+      "button/text/primary/hover/background",
+      "button/text/primary/active/background",
+      "button/link/color",
+      "button/link/hover/color"
+    ],
+    sizes: [
+      { title: "Small", name: "button primeng-small", token: "button/sm" },
+      { title: "Large", name: "button primeng-large", token: "button/lg" }
+    ]
+  };
+  var sizeTokens = (token) => ({ x: `${token}/padding/x`, y: `${token}/padding/y`, font: `${token}/font/size`, width: `${token}/icon/only/width` });
+  function summary(list) {
+    const by = /* @__PURE__ */ new Map();
+    for (const { what, from, to } of list) {
+      const key = [what, showValue(void 0, from), showValue(void 0, to)].join("|"), had = by.get(key);
+      if (had) had.count++;
+      else by.set(key, { what, from, to, count: 1 });
+    }
+    return [...by.values()];
   }
 
   // src/core/part-data.ts
@@ -1961,13 +2201,13 @@ ${note}` : note;
     y: Math.max(m.y, Math.abs(s.y)),
     a: 1 - (1 - m.a) * (1 - s.a)
   }), { blur: 0, y: 0, a: 0 });
-  function matchShadow(layers2, names = []) {
+  function matchShadow(layers2, names2 = []) {
     const css = shadowCss(layers2);
     const same2 = SHADOWS.find((s) => shadowCss(s.layers) === css);
     if (same2) return { to: same2.name, exact: true, note: "Same look" };
     if (layers2.some((s) => s.inner)) return { to: null, exact: false, note: "Inner shadow; the shop has none" };
     if (layers2.some((s) => Math.max(s.r, s.g, s.b) - Math.min(s.r, s.g, s.b) > 0.25)) return { to: null, exact: false, note: "Colored shadow; choose one or leave it" };
-    if (names.length && names.filter((x) => /\bcards?\b/i.test(x)).length * 2 > names.length) return { to: NO_SHADOW, exact: false, note: "Cards in the shop have no shadow" };
+    if (names2.length && names2.filter((x) => /\bcards?\b/i.test(x)).length * 2 > names2.length) return { to: NO_SHADOW, exact: false, note: "Cards in the shop have no shadow" };
     const own = strength(layers2);
     const far = (s) => {
       const o = strength(s);
@@ -1979,11 +2219,12 @@ ${note}` : note;
   // src/plugin/pace.ts
   var reasonOf = (e) => e instanceof Error ? e.message : String(e);
   var SLICE_MS = 50;
+  var LONG_SLICE_MS = 500;
   function pacer(onPause = () => {
-  }) {
+  }, slice = SLICE_MS) {
     let start = Date.now();
     return () => {
-      if (Date.now() - start < SLICE_MS) return void 0;
+      if (Date.now() - start < slice) return void 0;
       onPause();
       return new Promise((r) => setTimeout(r, 0)).then(() => {
         start = Date.now();
@@ -2490,207 +2731,6 @@ ${note}` : note;
     return out;
   }
 
-  // src/core/button-data.ts
-  var BUTTON = {
-    "button/primary/background": { "kind": "fill", "value": "#f58220", "ref": "primary-color" },
-    "button/primary/border/color": { "kind": "stroke", "value": "#f58220", "ref": "primary-color" },
-    "button/primary/color": { "kind": "text", "value": "#431407", "ref": "primary-contrast-color" },
-    "button/primary/hover/background": { "kind": "fill", "value": "#ea580c", "ref": "primary-hover-color" },
-    "button/primary/hover/border/color": { "kind": "stroke", "value": "#ea580c", "ref": "primary-hover-color" },
-    "button/primary/hover/color": { "kind": "text", "value": "#431407", "ref": "primary-contrast-color" },
-    "button/primary/active/background": { "kind": "fill", "value": "#c2410c", "ref": "primary-active-color" },
-    "button/primary/active/border/color": { "kind": "stroke", "value": "#c2410c", "ref": "primary-active-color" },
-    "button/primary/active/color": { "kind": "text", "value": "#431407", "ref": "primary-contrast-color" },
-    "button/primary/focus/ring/color": { "kind": "stroke", "value": "#f58220", "ref": "primary-color" },
-    "button/outlined/primary/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "primary-50" },
-    "button/outlined/primary/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "primary-100" },
-    "button/text/primary/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "primary-50" },
-    "button/text/primary/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "primary-100" },
-    "button/outlined/primary/border/color": { "kind": "stroke", "value": "#fed7aa", "ref": "primary-200" },
-    "button/outlined/primary/color": { "kind": "text", "value": "#f58220", "ref": "primary-color" },
-    "button/text/primary/color": { "kind": "text", "value": "#f58220", "ref": "primary-color" },
-    "button/secondary/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
-    "button/secondary/border/color": { "kind": "stroke", "value": "#edf0f2", "ref": "surface-100" },
-    "button/secondary/color": { "kind": "text", "value": "#7d879c", "ref": "surface-600" },
-    "button/secondary/hover/background": { "kind": "fill", "value": "#dee3e7", "ref": "surface-200" },
-    "button/secondary/hover/border/color": { "kind": "stroke", "value": "#dee3e7", "ref": "surface-200" },
-    "button/secondary/hover/color": { "kind": "text", "value": "#4b566b", "ref": "surface-700" },
-    "button/secondary/active/background": { "kind": "fill", "value": "#c9d1d8", "ref": "surface-300" },
-    "button/secondary/active/border/color": { "kind": "stroke", "value": "#c9d1d8", "ref": "surface-300" },
-    "button/secondary/active/color": { "kind": "text", "value": "#5f6674", "ref": "surface-800" },
-    "button/secondary/focus/ring/color": { "kind": "stroke", "value": "#7d879c", "ref": "surface-600" },
-    "button/outlined/secondary/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
-    "button/outlined/secondary/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
-    "button/text/secondary/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
-    "button/text/secondary/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
-    "button/outlined/secondary/border/color": { "kind": "stroke", "value": "#dee3e7", "ref": "surface-200" },
-    "button/outlined/secondary/color": { "kind": "text", "value": "#9da8b7", "ref": "surface-500" },
-    "button/text/secondary/color": { "kind": "text", "value": "#9da8b7", "ref": "surface-500" },
-    "button/success/background": { "kind": "fill", "value": "#22c55e", "ref": "green-500" },
-    "button/success/border/color": { "kind": "stroke", "value": "#22c55e", "ref": "green-500" },
-    "button/success/color": { "kind": "text", "value": "#ffffff" },
-    "button/success/hover/background": { "kind": "fill", "value": "#16a34a", "ref": "green-600" },
-    "button/success/hover/border/color": { "kind": "stroke", "value": "#16a34a", "ref": "green-600" },
-    "button/success/hover/color": { "kind": "text", "value": "#ffffff" },
-    "button/success/active/background": { "kind": "fill", "value": "#15803d", "ref": "green-700" },
-    "button/success/active/border/color": { "kind": "stroke", "value": "#15803d", "ref": "green-700" },
-    "button/success/active/color": { "kind": "text", "value": "#ffffff" },
-    "button/success/focus/ring/color": { "kind": "stroke", "value": "#22c55e", "ref": "green-500" },
-    "button/outlined/success/hover/background": { "kind": "fill", "value": "#f0fdf4", "ref": "green-50" },
-    "button/outlined/success/active/background": { "kind": "fill", "value": "#dcfce7", "ref": "green-100" },
-    "button/text/success/hover/background": { "kind": "fill", "value": "#f0fdf4", "ref": "green-50" },
-    "button/text/success/active/background": { "kind": "fill", "value": "#dcfce7", "ref": "green-100" },
-    "button/outlined/success/border/color": { "kind": "stroke", "value": "#bbf7d0", "ref": "green-200" },
-    "button/outlined/success/color": { "kind": "text", "value": "#22c55e", "ref": "green-500" },
-    "button/text/success/color": { "kind": "text", "value": "#22c55e", "ref": "green-500" },
-    "button/info/background": { "kind": "fill", "value": "#0ea5e9", "ref": "sky-500" },
-    "button/info/border/color": { "kind": "stroke", "value": "#0ea5e9", "ref": "sky-500" },
-    "button/info/color": { "kind": "text", "value": "#ffffff" },
-    "button/info/hover/background": { "kind": "fill", "value": "#0284c7", "ref": "sky-600" },
-    "button/info/hover/border/color": { "kind": "stroke", "value": "#0284c7", "ref": "sky-600" },
-    "button/info/hover/color": { "kind": "text", "value": "#ffffff" },
-    "button/info/active/background": { "kind": "fill", "value": "#0369a1", "ref": "sky-700" },
-    "button/info/active/border/color": { "kind": "stroke", "value": "#0369a1", "ref": "sky-700" },
-    "button/info/active/color": { "kind": "text", "value": "#ffffff" },
-    "button/info/focus/ring/color": { "kind": "stroke", "value": "#0ea5e9", "ref": "sky-500" },
-    "button/outlined/info/hover/background": { "kind": "fill", "value": "#f0f9ff", "ref": "sky-50" },
-    "button/outlined/info/active/background": { "kind": "fill", "value": "#e0f2fe", "ref": "sky-100" },
-    "button/text/info/hover/background": { "kind": "fill", "value": "#f0f9ff", "ref": "sky-50" },
-    "button/text/info/active/background": { "kind": "fill", "value": "#e0f2fe", "ref": "sky-100" },
-    "button/outlined/info/border/color": { "kind": "stroke", "value": "#bae6fd", "ref": "sky-200" },
-    "button/outlined/info/color": { "kind": "text", "value": "#0ea5e9", "ref": "sky-500" },
-    "button/text/info/color": { "kind": "text", "value": "#0ea5e9", "ref": "sky-500" },
-    "button/warn/background": { "kind": "fill", "value": "#f97316", "ref": "orange-500" },
-    "button/warn/border/color": { "kind": "stroke", "value": "#f97316", "ref": "orange-500" },
-    "button/warn/color": { "kind": "text", "value": "#ffffff" },
-    "button/warn/hover/background": { "kind": "fill", "value": "#ea580c", "ref": "orange-600" },
-    "button/warn/hover/border/color": { "kind": "stroke", "value": "#ea580c", "ref": "orange-600" },
-    "button/warn/hover/color": { "kind": "text", "value": "#ffffff" },
-    "button/warn/active/background": { "kind": "fill", "value": "#c2410c", "ref": "orange-700" },
-    "button/warn/active/border/color": { "kind": "stroke", "value": "#c2410c", "ref": "orange-700" },
-    "button/warn/active/color": { "kind": "text", "value": "#ffffff" },
-    "button/warn/focus/ring/color": { "kind": "stroke", "value": "#f97316", "ref": "orange-500" },
-    "button/outlined/warn/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "orange-50" },
-    "button/outlined/warn/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "orange-100" },
-    "button/text/warn/hover/background": { "kind": "fill", "value": "#fff7ed", "ref": "orange-50" },
-    "button/text/warn/active/background": { "kind": "fill", "value": "#ffedd5", "ref": "orange-100" },
-    "button/outlined/warn/border/color": { "kind": "stroke", "value": "#fed7aa", "ref": "orange-200" },
-    "button/outlined/warn/color": { "kind": "text", "value": "#f97316", "ref": "orange-500" },
-    "button/text/warn/color": { "kind": "text", "value": "#f97316", "ref": "orange-500" },
-    "button/help/background": { "kind": "fill", "value": "#a855f7", "ref": "purple-500" },
-    "button/help/border/color": { "kind": "stroke", "value": "#a855f7", "ref": "purple-500" },
-    "button/help/color": { "kind": "text", "value": "#ffffff" },
-    "button/help/hover/background": { "kind": "fill", "value": "#9333ea", "ref": "purple-600" },
-    "button/help/hover/border/color": { "kind": "stroke", "value": "#9333ea", "ref": "purple-600" },
-    "button/help/hover/color": { "kind": "text", "value": "#ffffff" },
-    "button/help/active/background": { "kind": "fill", "value": "#7e22ce", "ref": "purple-700" },
-    "button/help/active/border/color": { "kind": "stroke", "value": "#7e22ce", "ref": "purple-700" },
-    "button/help/active/color": { "kind": "text", "value": "#ffffff" },
-    "button/help/focus/ring/color": { "kind": "stroke", "value": "#a855f7", "ref": "purple-500" },
-    "button/outlined/help/hover/background": { "kind": "fill", "value": "#faf5ff", "ref": "purple-50" },
-    "button/outlined/help/active/background": { "kind": "fill", "value": "#f3e8ff", "ref": "purple-100" },
-    "button/text/help/hover/background": { "kind": "fill", "value": "#faf5ff", "ref": "purple-50" },
-    "button/text/help/active/background": { "kind": "fill", "value": "#f3e8ff", "ref": "purple-100" },
-    "button/outlined/help/border/color": { "kind": "stroke", "value": "#e9d5ff", "ref": "purple-200" },
-    "button/outlined/help/color": { "kind": "text", "value": "#a855f7", "ref": "purple-500" },
-    "button/text/help/color": { "kind": "text", "value": "#a855f7", "ref": "purple-500" },
-    "button/danger/background": { "kind": "fill", "value": "#ef4444", "ref": "red-500" },
-    "button/danger/border/color": { "kind": "stroke", "value": "#ef4444", "ref": "red-500" },
-    "button/danger/color": { "kind": "text", "value": "#ffffff" },
-    "button/danger/hover/background": { "kind": "fill", "value": "#dc2626", "ref": "red-600" },
-    "button/danger/hover/border/color": { "kind": "stroke", "value": "#dc2626", "ref": "red-600" },
-    "button/danger/hover/color": { "kind": "text", "value": "#ffffff" },
-    "button/danger/active/background": { "kind": "fill", "value": "#b91c1c", "ref": "red-700" },
-    "button/danger/active/border/color": { "kind": "stroke", "value": "#b91c1c", "ref": "red-700" },
-    "button/danger/active/color": { "kind": "text", "value": "#ffffff" },
-    "button/danger/focus/ring/color": { "kind": "stroke", "value": "#ef4444", "ref": "red-500" },
-    "button/outlined/danger/hover/background": { "kind": "fill", "value": "#fef2f2", "ref": "red-50" },
-    "button/outlined/danger/active/background": { "kind": "fill", "value": "#fee2e2", "ref": "red-100" },
-    "button/text/danger/hover/background": { "kind": "fill", "value": "#fef2f2", "ref": "red-50" },
-    "button/text/danger/active/background": { "kind": "fill", "value": "#fee2e2", "ref": "red-100" },
-    "button/outlined/danger/border/color": { "kind": "stroke", "value": "#fecaca", "ref": "red-200" },
-    "button/outlined/danger/color": { "kind": "text", "value": "#ef4444", "ref": "red-500" },
-    "button/text/danger/color": { "kind": "text", "value": "#ef4444", "ref": "red-500" },
-    "button/contrast/background": { "kind": "fill", "value": "#000000", "ref": "surface-950" },
-    "button/contrast/border/color": { "kind": "stroke", "value": "#000000", "ref": "surface-950" },
-    "button/contrast/color": { "kind": "text", "value": "#ffffff", "ref": "surface-0" },
-    "button/contrast/hover/background": { "kind": "fill", "value": "#242020", "ref": "surface-900" },
-    "button/contrast/hover/border/color": { "kind": "stroke", "value": "#242020", "ref": "surface-900" },
-    "button/contrast/hover/color": { "kind": "text", "value": "#ffffff", "ref": "surface-0" },
-    "button/contrast/active/background": { "kind": "fill", "value": "#5f6674", "ref": "surface-800" },
-    "button/contrast/active/border/color": { "kind": "stroke", "value": "#5f6674", "ref": "surface-800" },
-    "button/contrast/active/color": { "kind": "text", "value": "#ffffff", "ref": "surface-0" },
-    "button/contrast/focus/ring/color": { "kind": "stroke", "value": "#000000", "ref": "surface-950" },
-    "button/outlined/contrast/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
-    "button/outlined/contrast/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
-    "button/text/contrast/hover/background": { "kind": "fill", "value": "#fafafa", "ref": "surface-50" },
-    "button/text/contrast/active/background": { "kind": "fill", "value": "#edf0f2", "ref": "surface-100" },
-    "button/outlined/contrast/border/color": { "kind": "stroke", "value": "#4b566b", "ref": "surface-700" },
-    "button/outlined/contrast/color": { "kind": "text", "value": "#000000", "ref": "surface-950" },
-    "button/text/contrast/color": { "kind": "text", "value": "#000000", "ref": "surface-950" },
-    "button/padding/x": { "kind": "space", "value": 20 },
-    "button/padding/y": { "kind": "space", "value": 10 },
-    "button/font/size": { "kind": "size", "value": 16, "ref": "form-field-font-size" },
-    "button/sm/padding/x": { "kind": "space", "value": 14, "ref": "form-field-sm-padding-x" },
-    "button/sm/padding/y": { "kind": "space", "value": 10, "ref": "form-field-sm-padding-y" },
-    "button/sm/font/size": { "kind": "size", "value": 14, "ref": "form-field-sm-font-size" },
-    "button/lg/padding/x": { "kind": "space", "value": 18, "ref": "form-field-lg-padding-x" },
-    "button/lg/padding/y": { "kind": "space", "value": 14, "ref": "form-field-lg-padding-y" },
-    "button/lg/font/size": { "kind": "size", "value": 18, "ref": "form-field-lg-font-size" },
-    "button/gap": { "kind": "space", "value": 8 },
-    "button/border/radius": { "kind": "radius", "value": 6, "ref": "border-radius-md" }
-  };
-  var BUTTON_FIXED = { "weight": 600, "disabledOpacity": 0.6, "ringWidth": 1, "ringOffset": 2 };
-
-  // src/core/button.ts
-  var SEVERITIES = ["primary", "secondary", "success", "info", "warn", "help", "danger", "contrast"];
-  var VARIANTS = ["filled", "outlined", "text"];
-  var SIZES = ["small", "normal", "large"];
-  var STATES = ["normal", "hover", "active", "focus", "disabled"];
-  var ICON_POS = ["left", "right"];
-  var FONT = { family: "Poppins", styles: ["SemiBold", "Semi Bold"], lineHeight: 150 };
-  var has = (t) => {
-    var _a, _b;
-    return ((_b = (_a = BUTTON[t]) == null ? void 0 : _a.value) != null ? _b : null) !== null;
-  };
-  function buttonSpec(severity, variant, size, state, iconPos = "left") {
-    const st = state === "hover" || state === "active" ? `${state}/` : "";
-    const z = size === "small" ? "sm/" : size === "large" ? "lg/" : "";
-    const filled = variant === "filled";
-    const own = filled ? `button/${severity}` : `button/${variant}/${severity}`;
-    const background = `${own}/${st}background`;
-    const border = filled ? `${own}/${st}border/color` : `${own}/border/color`;
-    return __spreadProps(__spreadValues(__spreadValues({
-      name: `severity=${severity}, variant=${variant}, size=${size}, state=${state}, iconPos=${iconPos}`,
-      severity,
-      variant,
-      size,
-      state,
-      iconPos
-    }, has(background) ? { background } : {}), has(border) ? { border } : {}), {
-      color: filled ? `${own}/${st}color` : `${own}/color`,
-      ring: `button/${severity}/focus/ring/color`,
-      paddingX: `button/${z}padding/x`,
-      paddingY: `button/${z}padding/y`,
-      fontSize: `button/${z}font/size`
-    });
-  }
-  var buttonSpecs = (severities, variants) => {
-    const known3 = (all, some) => all.filter((x) => some.includes(x));
-    return known3(SEVERITIES, severities).flatMap((s) => known3(VARIANTS, variants).flatMap((v) => SIZES.flatMap((z) => STATES.flatMap((st) => ICON_POS.map((p) => buttonSpec(s, v, z, st, p))))));
-  };
-  var tokenOf = (name) => {
-    const t = BUTTON[name];
-    if (!t) throw new Error(`"${name}" is not a button token`);
-    return t;
-  };
-  var DESCRIPTION = [
-    "PrimeNG Button (p-button), drawn from the shop theme DemoShopPreset by Token Bridge. Not the official PrimeNG kit.",
-    'Code: <p-button label="Save" severity="danger" variant="outlined" size="small" />',
-    'Icon: <p-button label="Save" icon="..." iconPos="right" />. "icon" switches it on, "icon name" says which one.',
-    "Leave out in code: severity=primary, variant=filled, size=normal, iconPos=left. The state property is for design only, except disabled."
-  ].join("\n");
-
   // src/plugin/home.ts
   async function homeFrame(id, name, width) {
     const old = id ? await figma.getNodeByIdAsync(id) : null;
@@ -2772,7 +2812,7 @@ ${note}` : note;
     const wanted = Object.entries(definitionsOf(from)).filter(([, d]) => d.type !== "VARIANT");
     if (!wanted.length) return;
     const pairs = variants.flatMap(([a, b]) => [...sameLayers(a, b)]);
-    const names = /* @__PURE__ */ new Map();
+    const names2 = /* @__PURE__ */ new Map();
     for (const [name, d] of wanted) {
       let value = d.defaultValue;
       if (d.type === "INSTANCE_SWAP") {
@@ -2784,14 +2824,14 @@ ${note}` : note;
         if (main) value = main.id;
       }
       try {
-        names.set(name, (_b = find(definitionsOf(to), name, d.type)) != null ? _b : to.addComponentProperty(name.replace(/#[^#]*$/, ""), d.type, value));
+        names2.set(name, (_b = find(definitionsOf(to), name, d.type)) != null ? _b : to.addComponentProperty(name.replace(/#[^#]*$/, ""), d.type, value));
       } catch (e) {
       }
     }
     for (const [a, b] of pairs) {
       const add = {};
       for (const [field, name] of Object.entries((_c = a.componentPropertyReferences) != null ? _c : {})) {
-        const mine = names.get(name);
+        const mine = names2.get(name);
         if (mine && !((_d = b.componentPropertyReferences) == null ? void 0 : _d[field])) add[field] = mine;
       }
       if (!Object.keys(add).length) continue;
@@ -3047,6 +3087,8 @@ ${note}` : note;
     }
   }
   var ICON_NAME = "icon name";
+  var SLOTS = [["icon", ICON_NAME], ["show left icon", "left icon"], ["show right icon", "right icon"], ["icon only", "icon"]];
+  var slotIn = (show2) => SLOTS.find(([on]) => show2[on]);
   var readBefore = (n2) => ({
     texts: readTexts(n2),
     props: n2.type === "INSTANCE" ? propsOf(n2) : {},
@@ -3055,12 +3097,14 @@ ${note}` : note;
     across: n2.layoutSizingHorizontal,
     down: n2.layoutSizingVertical
   });
+  var DRAWN2 = ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "RECTANGLE", "POLYGON", "STAR", "LINE"];
   async function iconIn(node, own) {
     const shown2 = (n2) => {
       for (let p = n2; p && p.id !== node.id; p = p.parent) if (p.visible === false) return false;
       return true;
     };
-    const all = node.findAllWithCriteria({ types: ["INSTANCE"] }).filter((n2) => shown2(n2) && !n2.findAllWithCriteria({ types: ["TEXT"] }).length);
+    const icons2 = node.findAllWithCriteria({ types: ["INSTANCE"] }).filter((n2) => !n2.findAllWithCriteria({ types: ["TEXT"] }).length), all = icons2.filter(shown2);
+    if (icons2.length && !all.length && !node.findAllWithCriteria({ types: [...DRAWN2] }).some(shown2)) return null;
     const top = all.filter((n2) => !all.some((o) => {
       for (let p = n2.parent; p && p.id !== node.id; p = p.parent) if (p.id === o.id) return true;
       return false;
@@ -3118,7 +3162,7 @@ ${note}` : note;
       icon.resize(px2, px2);
     } catch (e) {
     }
-    for (const s of icon.findAllWithCriteria({ types: ["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "RECTANGLE", "POLYGON", "STAR", "LINE"] })) {
+    for (const s of icon.findAllWithCriteria({ types: [...DRAWN2] })) {
       const drawn = (v) => Array.isArray(v) && v.some((p) => p.visible !== false);
       if (drawn(s.fills)) s.fills = label2.fills;
       if (drawn(s.strokes)) s.strokes = label2.fills;
@@ -3136,23 +3180,24 @@ ${note}` : note;
       if (mine && mine[1].value !== old.value) change[mine[0]] = old.value;
     }
     for (const [name, p] of now) if (p.type === "BOOLEAN" && !(name in change) && settingName(name) in show2 && p.value !== show2[settingName(name)]) change[name] = show2[settingName(name)];
-    if (b.icon) {
+    const slot = slotIn(show2);
+    if (b.icon && slot) {
       const own = (type, name) => {
         var _a;
         return (_a = now.find(([n2, p]) => p.type === type && settingName(n2) === name)) == null ? void 0 : _a[0];
       };
-      const on = own("BOOLEAN", "icon"), which = own("INSTANCE_SWAP", ICON_NAME);
-      if (!on || !which) throw new Error("Its icon would be lost: the new button has no setting for it");
-      const label2 = to.children.find((n2) => n2.name === "label");
-      const px2 = (label2 == null ? void 0 : label2.type) === "TEXT" && typeof label2.fontSize === "number" ? label2.fontSize : b.icon.width;
-      Object.assign(change, { [on]: true, [which]: iconFor(b.icon, px2).id });
+      const on = own("BOOLEAN", slot[0]), which = own("INSTANCE_SWAP", slot[1]);
+      if (!on && slot[0] !== "icon only" || !which) throw new Error("Its icon would be lost: the new button has no setting for it");
+      const [label2] = to.findAllWithCriteria({ types: ["TEXT"] }), [sample] = to.findAllWithCriteria({ types: ["INSTANCE"] });
+      const px2 = label2 && typeof label2.fontSize === "number" ? label2.fontSize : (sample != null ? sample : b.icon).width;
+      Object.assign(change, __spreadProps(__spreadValues({}, on ? { [on]: true } : {}), { [which]: iconFor(b.icon, px2).id }));
     }
     if (Object.keys(change).length) {
       for (const t of textsOf(node)) await loadFonts2(t);
       node.setProperties(change);
     }
     if ("icon" in show2) await ownSpacing(node, to);
-    if (b.icon) iconLikeText(node);
+    if (b.icon && "icon" in show2) iconLikeText(node);
     await restoreTexts(node, b.texts);
     restoreSize(node, b);
   }
@@ -3175,14 +3220,36 @@ ${note}` : note;
     if (lost.length) throw new Error(`"${owner.name}" has no ${lost.join(", ")}`);
     await swapTo(node, main, component);
   }
-  async function swapTo(node, main, to, show2 = {}, own = () => null) {
+  var kindOf = (node, main, to, show2, b) => {
+    var _a;
+    return JSON.stringify([
+      main == null ? void 0 : main.id,
+      to.id,
+      show2,
+      (_a = b.icon) == null ? void 0 : _a.id,
+      b.texts,
+      textsOf(node).map((t) => t.hasMissingFont),
+      Object.entries(b.props).map(([n2, p]) => [n2, p.type, p.value])
+    ]);
+  };
+  async function swapTo(node, main, to, show2 = {}, own = () => null, tried2 = /* @__PURE__ */ new Set()) {
     const before = readBefore(node), usual = usualProps(main);
-    if (show2.icon) before.icon = await iconIn(node, own);
-    const trial = node.clone();
-    try {
-      await exchange(trial, to, before, usual, show2);
-    } finally {
-      trial.remove();
+    const slot = slotIn(show2);
+    if (slot) {
+      const icon = await iconIn(node, own);
+      if (icon) before.icon = icon;
+      else if (slot[0] === "icon only" || !before.texts.length) throw new Error("Its icon was not found");
+      else show2 = __spreadProps(__spreadValues({}, show2), { [slot[0]]: false });
+    }
+    const kind = kindOf(node, main, to, show2, before);
+    if (!tried2.has(kind)) {
+      const trial = node.clone();
+      try {
+        await exchange(trial, to, before, usual, show2);
+      } finally {
+        trial.remove();
+      }
+      tried2.add(kind);
     }
     try {
       await exchange(node, to, before, usual, show2);
@@ -3331,16 +3398,16 @@ ${note}` : note;
     const { groups, seen: seen2 } = found;
     let count2 = seen2.size;
     const rest = pacer(() => progress(count2));
-    const done = (stopped) => ({ groups: [...groups.values()].sort((a, b) => b.uses.length - a.uses.length), cancelled: stopped });
+    const done = (stopped2) => ({ groups: [...groups.values()].sort((a, b) => b.uses.length - a.uses.length), cancelled: stopped2 });
     for (const root of roots) {
       if (root.removed) continue;
       const inside = "findAllWithCriteria" in root ? root.findAllWithCriteria({ types: ["INSTANCE", "COMPONENT"] }) : [];
       const list = (root.type === "INSTANCE" || root.type === "COMPONENT" ? [root, ...inside] : inside.length ? inside : iconAround(root)).filter((n2) => n2.width <= MAX && n2.height <= MAX);
       for (let i = 0; i < list.length; i += BATCH3) {
         const batch = list.slice(i, i + BATCH3).filter((n2) => !n2.removed);
-        const names = await Promise.all(batch.map(iconOf));
+        const names2 = await Promise.all(batch.map(iconOf));
         for (const [k, node] of batch.entries()) {
-          const mdb = names[k];
+          const mdb = names2[k];
           if (!mdb || node.removed || seen2.has(node.id)) continue;
           seen2.add(node.id);
           count2++;
@@ -3367,12 +3434,12 @@ ${note}` : note;
       const uses = [];
       for (let i = 0; i < g.uses.length; i += BATCH3) {
         const batch = g.uses.slice(i, i + BATCH3);
-        const names = await Promise.all(batch.map(async (u) => {
+        const names2 = await Promise.all(batch.map(async (u) => {
           const n2 = await figma.getNodeByIdAsync(u.nodeId);
           return n2 && !n2.removed && (n2.type === "INSTANCE" || n2.type === "COMPONENT") ? iconOf(n2) : null;
         }));
         batch.forEach((u, k) => {
-          if (names[k] === g.mdb) uses.push(u);
+          if (names2[k] === g.mdb) uses.push(u);
         });
         await rest();
       }
@@ -3639,10 +3706,10 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const home2 = (_a = (await figma.variables.getLocalVariableCollectionsAsync()).find((c) => c.name === COLLECTION)) != null ? _a : figma.variables.createVariableCollection(COLLECTION);
     const byName2 = new Map(local.filter((v) => v.variableCollectionId === home2.id).map((v) => [v.name, v]));
     const shared = new Map(local.filter((v) => v.variableCollectionId !== home2.id).map((v) => [v.name.replace(/\//g, "-"), v]));
-    const names = /* @__PURE__ */ new Set(["button/gap", "button/border/radius"]);
-    for (const s of specs) for (const n2 of [s.background, s.border, s.color, s.ring, s.paddingX, s.paddingY, s.fontSize]) if (n2) names.add(n2);
+    const names2 = /* @__PURE__ */ new Set(["button/gap", "button/border/radius"]);
+    for (const s of specs) for (const n2 of [s.background, s.border, s.color, s.ring, s.paddingX, s.paddingY, s.fontSize]) if (n2) names2.add(n2);
     const out = /* @__PURE__ */ new Map();
-    for (const name of names) {
+    for (const name of names2) {
       const t = tokenOf(name);
       const type = typeof t.value === "number" ? "FLOAT" : "COLOR";
       const value = typeof t.value === "number" ? t.value : fromHex(t.value);
@@ -3795,7 +3862,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const vars = await variablesFor(specs);
     const fresh = [];
     for (const c of (_a = old == null ? void 0 : old.children) != null ? _a : []) if (!/, iconPos=/.test(c.name)) c.name += ", iconPos=left";
-    let updated = 0, stopped = false;
+    let updated = 0, stopped2 = false;
     let made;
     try {
       for (const s of specs) {
@@ -3810,11 +3877,11 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           style(comp, s, vars, font, icon);
         }
         if (await step2(1)) {
-          stopped = true;
+          stopped2 = true;
           break;
         }
       }
-      if (stopped && !old) {
+      if (stopped2 && !old) {
         for (const c of fresh) c.remove();
         return null;
       }
@@ -3836,7 +3903,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       set.documentationLinks = [{ uri: "https://primeng.org/button" }];
       connect(set, icon);
       place(set);
-      return { set, made: fresh.length, updated, stopped };
+      return { set, made: fresh.length, updated, stopped: stopped2 };
     } catch (e) {
       for (const c of fresh) if (!c.removed && ((_b = c.parent) == null ? void 0 : _b.type) !== "COMPONENT_SET") c.remove();
       if (made && !made.children.length) made.remove();
@@ -4056,13 +4123,11 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   // src/core/translate.ts
   var same = {};
   var color = (severity) => ({ set: { severity } });
-  var ICON2 = "Has an icon, and the new button would show a check mark instead";
   var ONLY = "Shows only an icon, which is not in the list yet";
   var LISTS = {
     "p-button": {
       variant: {
         base: same,
-        solid: same,
         primary: color("Primary"),
         secondary: color("Secondary"),
         success: color("Success"),
@@ -4072,7 +4137,9 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         light: color("Secondary"),
         dark: color("Contrast"),
         outline: { set: { outlined: "True" } },
-        link: { set: { text: "True" } }
+        link: { set: { text: "True" } },
+        // "Primary solid" is light blue with blue text in the shop file, despite its name. Text chosen by the user, 28 Dec 2026.
+        solid: { set: { text: "True" } }
       },
       size: { default: same, medium: same, normal: same, large: { size: "large" }, small: { size: "small" } },
       shape: { default: same, rectangular: same, rounded: { set: { rounded: "True" } } },
@@ -4113,19 +4180,19 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       wish.stop || (wish.stop = (_d = m.stop) != null ? _d : "");
     }
     if (icon) {
-      wish.icon = side;
-      wish.show = { icon: true };
-      wish.stop || (wish.stop = side ? ICON2 : ONLY);
+      wish.icon = side || "only";
+      wish.show = __spreadProps(__spreadValues({}, side ? {} : { "icon only": true }), { "show left icon": side === "left", "show right icon": side === "right" });
+      if (!side) wish.settings["icon only"] = "True";
     }
     return wish;
   }
   function forOurs(w) {
     const { severity, outlined, text, rounded, disabled, state } = w.settings;
-    const stop = (w.icon && w.stop === ICON2 ? "" : w.stop) || (rounded ? "Is rounded, which the Button of this file does not have yet" : outlined && text ? "Is outlined and text at once" : "");
+    const stop = w.stop || (w.icon === "only" ? ONLY : rounded ? "Is rounded, which the Button of this file does not have yet" : outlined && text ? "Is outlined and text at once" : "");
     return {
       settings: __spreadValues({ severity: (severity != null ? severity : "primary").toLowerCase(), variant: outlined ? "outlined" : text ? "text" : "filled", size: w.size || "normal", state: disabled ? "disabled" : (state != null ? state : "normal").toLowerCase() }, w.icon ? { iconpos: w.icon } : {}),
       size: "",
-      show: __spreadProps(__spreadValues({}, w.show), { icon: !!w.show.icon, "show left icon": false, "show right icon": false }),
+      show: { icon: !!w.icon, "show left icon": false, "show right icon": false },
       icon: w.icon,
       stop
     };
@@ -4172,7 +4239,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
       return g;
     };
-    const done = (stopped) => ({ groups: [...groups.values()].sort((a, b) => b.uses.length - a.uses.length || a.part.name.localeCompare(b.part.name)), cancelled: stopped });
+    const done = (stopped2) => ({ groups: [...groups.values()].sort((a, b) => b.uses.length - a.uses.length || a.part.name.localeCompare(b.part.name)), cancelled: stopped2 });
     for (const root of roots) {
       if (root.removed) continue;
       const all = [root, ..."findAllWithCriteria" in root ? root.findAllWithCriteria({ types: ["COMPONENT_SET", "COMPONENT", "INSTANCE"] }) : []];
@@ -4374,18 +4441,18 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     };
     return { "": named(base2), small: named(`${base2}-small`), large: named(`${base2}-large`) };
   }
-  async function comparePair(fromId, toId, map, step2) {
+  async function comparePair(fromId, toId, map, counting) {
     var _a, _b, _c, _d, _e;
     const [from, to] = [await componentAt(fromId), await componentAt(toId)];
     const has2 = (o, name) => variantsOf(o).some((v) => Object.keys(settingsOf(v)).some((k) => plainName(k) === name));
     const kit = /^button(?:-(small|large))?$/i.exec(from.name.trim()), fromKit = !!kit && has2(from, "severity") && !has2(from, "variant"), ours = has2(to, "severity") && has2(to, "variant");
     if (from.id === to.id) {
       if (!ours) throw new Error("Choose two different components.");
-      const pairs2 = [], variants2 = variantsOf(to);
+      const pairs2 = [], variants2 = variantsOf(to), step3 = counting(variants2.length);
       for (const v of variants2) {
-        const own = await snap(v);
-        pairs2.push({ from: v, to: v, uses: (await v.getInstancesAsync()).filter((n2) => !n2.removed && onPage(n2)), result: compare(own, own) });
-        if (await step2()) return null;
+        const own2 = await snap(v);
+        pairs2.push({ from: v, to: v, uses: (await v.getInstancesAsync()).filter((n2) => !n2.removed && onPage(n2)), result: compare(own2, own2) });
+        if (await step3(1)) return null;
       }
       return { from, to, pairs: pairs2, variants: variants2, settings: [], warn: "" };
     }
@@ -4397,31 +4464,42 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       return w && ours ? forOurs(w) : w;
     };
     const sizes = !translate(part, {}) ? null : ours ? { "": to, small: null, large: null } : sizesOf(to);
-    const variants = sizes ? [.../* @__PURE__ */ new Set([to, ...Object.values(sizes)])].flatMap((o) => o ? variantsOf(o) : []) : variantsOf(to), pairs = [], snaps = [];
-    for (const v of variants) {
-      snaps.push(await snap(v));
-      if (await step2()) return null;
+    const variants = sizes ? [.../* @__PURE__ */ new Set([to, ...Object.values(sizes)])].flatMap((o) => o ? variantsOf(o) : []) : variantsOf(to), pairs = [], snaps = /* @__PURE__ */ new Map(), codes = [], words2 = variants.map(settingsOf);
+    const siblings = /* @__PURE__ */ new Map();
+    const own = (v) => {
+      var _a2;
+      const key = ((_a2 = v.parent) == null ? void 0 : _a2.type) === "COMPONENT_SET" ? v.parent.id : v.id;
+      if (!siblings.has(key)) siblings.set(key, ownVariants(v));
+      return siblings.get(key);
+    };
+    const snapOf = async (i) => {
+      if (!snaps.has(i)) snaps.set(i, await snap(variants[i], null, own(variants[i])));
+      return snaps.get(i);
+    };
+    const old = variantsOf(from), step2 = counting(old.length + (sizes ? 0 : variants.length));
+    if (!sizes) for (const i of variants.keys()) {
+      codes.push(codeOf(await snapOf(i)));
+      if (await step2(1)) return null;
     }
-    const codes = snaps.map((s) => codeOf(s));
-    for (const v of variantsOf(from)) {
-      const mine = settingsOf(v), { index, lost } = pickVariant(mine, {}, variants.map(settingsOf));
-      const own = await snap(v), code = codeOf(own), near2 = closest(code, codes);
+    for (const v of old) {
+      const mine = settingsOf(v), { index, lost } = pickVariant(mine, {}, words2);
+      const mySnap = await snap(v, null, own(v)), code = codeOf(mySnap), near2 = sizes ? { index: -1, score: 0 } : closest(code, codes);
       const named = Object.keys(mine).length && !lost.length ? index : -1;
-      const score = named < 0 ? -1 : closest(code, [codes[named]]).score;
+      const score = named < 0 || sizes ? -1 : closest(code, [codes[named]]).score;
       const auto = named >= 0 && (score >= near2.score || near2.score < 2) ? named : near2.score >= 0.6 || variants.length === 1 && from.type === "COMPONENT" ? near2.index : -1;
       const wish = sizes ? wishOf(mine) : null;
       let listed, found = auto;
       if (wish && sizes) {
-        const owner = sizes[wish.size], own2 = owner ? variantsOf(owner) : [], at = variantLike(wish.settings, own2.map(settingsOf));
+        const owner = sizes[wish.size], start = owner ? variants.indexOf(variantsOf(owner)[0]) : 0, at = owner ? variantLike(wish.settings, words2.slice(start, start + variantsOf(owner).length)) : -1;
         const need = Object.entries(wish.settings).map(([k, x]) => `${k}: ${x}`).join(", ");
         listed = wish.stop || (!owner ? `Needs "${(_d = (_c = sizes[""]) == null ? void 0 : _c.name) != null ? _d : to.name}-${wish.size}", which is not in this file yet` : at < 0 ? `Needs "${owner.name}" with ${need || "normal settings"}, which is not in this file yet` : "");
-        found = listed ? -1 : variants.indexOf(own2[at]);
+        found = listed ? -1 : start + at;
       }
       const chosen = map[v.id] === void 0 ? found : variants.findIndex((x) => x.id === map[v.id]);
       const uses = (await v.getInstancesAsync()).filter((n2) => !n2.removed && onPage(n2));
-      const target = chosen < 0 ? null : wish && Object.values(wish.show).includes(false) ? await snap(variants[chosen], null, void 0, wish.show) : snaps[chosen];
-      pairs.push({ from: v, to: (_e = variants[chosen]) != null ? _e : null, uses, result: target && compare(own, target), show: wish == null ? void 0 : wish.show, listed: listed === "" && chosen !== found ? void 0 : listed });
-      if (await step2()) return null;
+      const target = chosen < 0 ? null : wish && Object.values(wish.show).includes(false) ? await snap(variants[chosen], null, own(variants[chosen]), wish.show) : await snapOf(chosen);
+      pairs.push({ from: v, to: (_e = variants[chosen]) != null ? _e : null, uses, result: target && compare(mySnap, target), show: wish == null ? void 0 : wish.show, listed: listed === "" && chosen !== found ? void 0 : listed });
+      if (await step2(1)) return null;
     }
     const gone = retired(to), state = gone === "Archive" ? "in the archive" : gone || statusOf(to) === "IDEA" ? `marked ${gone || "IDEA"}` : "";
     const known3 = new Set(settingsIn(to).map(settingName));
@@ -4522,7 +4600,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   }
   async function mergeUses(uses, to, one, mains, step2, own) {
     var _a;
-    const out = { done: [], resized: [], restyled: [], skipped: [], stopped: false };
+    const out = { done: [], resized: [], restyled: [], skipped: [], stopped: false }, tried2 = /* @__PURE__ */ new Set();
     for (const { node, from, to: variant, show: show2 } of uses) {
       try {
         if (node.removed || ((_a = await node.getMainComponentAsync()) == null ? void 0 : _a.id) !== from.id) throw new Error("Changed since the comparison");
@@ -4531,7 +4609,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         guard(node, true, mains);
         const { width, height } = node, look2 = seen(node);
         if (from.id === variant.id) await tidy2(node, variant);
-        else await swapTo(node, from, variant, show2, own);
+        else await swapTo(node, from, variant, show2, own, tried2);
         if (Math.abs(node.width - width) > 1 || Math.abs(node.height - height) > 1) out.resized.push(node.id);
         if (seen(node) !== look2) out.restyled.push(node.id);
         out.done.push(node.id);
@@ -4544,6 +4622,195 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     return out;
   }
 
+  // src/plugin/package.ts
+  var stopped = (stop) => ({ steps: [], vars: /* @__PURE__ */ new Map(), stop });
+  var boundTo = (node, field) => {
+    var _a, _b;
+    const b = (_a = node.boundVariables) == null ? void 0 : _a[field];
+    return (_b = Array.isArray(b) ? b[0] : b) == null ? void 0 : _b.id;
+  };
+  function layersOf(variant) {
+    const out = [{ node: variant, own: true }];
+    const walk = (parent, set) => {
+      for (const node of parent.children) {
+        const inside = set != null ? set : node.type === "INSTANCE" ? new Set(node.overrides.map((o) => o.id)) : null;
+        out.push({ node, own: !inside || inside.has(node.id) });
+        if ("children" in node) walk(node, inside);
+      }
+    };
+    walk(variant, null);
+    return out;
+  }
+  async function colorFixes(variant, colors, vars, nameOf2) {
+    var _a, _b, _c;
+    const out = [];
+    for (const { node, own } of layersOf(variant)) for (const field of ["fills", "strokes"]) {
+      const paints2 = field in node ? node[field] : [];
+      if (!Array.isArray(paints2)) continue;
+      for (const [i, p] of paints2.entries()) {
+        const id = p.type === "SOLID" ? (_b = (_a = p.boundVariables) == null ? void 0 : _a.color) == null ? void 0 : _b.id : void 0;
+        if (p.type !== "SOLID" || !id) continue;
+        const name = await nameOf2(id);
+        if (!colors.has(name)) continue;
+        const { variable, value } = vars.get(name);
+        if (variable.id === id) continue;
+        out.push({ variant, what: name, from: __spreadProps(__spreadValues({}, p.color), { a: (_c = p.opacity) != null ? _c : 1 }), to: value, run() {
+          var _a2;
+          if (!own) throw new Error("This color comes from the icon itself; change it in the icon component");
+          const now = [...node[field]], old = now[i];
+          now[i] = __spreadProps(__spreadValues({}, figma.variables.setBoundVariableForPaint(old, "color", variable)), { opacity: (_a2 = old.opacity) != null ? _a2 : 1 });
+          node[field] = now;
+        } });
+      }
+    }
+    return out;
+  }
+  var SIDE = { MIN: "left", MAX: "right", SPACE_BETWEEN: "spread" };
+  function textFixes(variant, font) {
+    const out = [], { variable, value } = font;
+    if (variant.primaryAxisAlignItems !== "CENTER") out.push({ variant, what: "Position of the text", from: SIDE[variant.primaryAxisAlignItems], to: "center", run() {
+      variant.primaryAxisAlignItems = "CENTER";
+    } });
+    for (const node of variant.children) {
+      if (node.type !== "TEXT" || boundTo(node, "fontFamily") === variable.id) continue;
+      out.push({ variant, what: "Font", from: node.getStyledTextSegments(["fontName"])[0].fontName.family, to: value, async run() {
+        await loadFonts2(node);
+        await loadFamily(value);
+        node.setBoundVariable("fontFamily", variable);
+      } });
+    }
+    return out;
+  }
+  function sizeFixes(variant, token, vars) {
+    const names2 = sizeTokens(token), out = [];
+    const need = (node, what, fields, name, before = () => {
+    }) => {
+      const { variable, value } = vars.get(name);
+      if (fields.every((f) => boundTo(node, f) === variable.id)) return;
+      out.push({ variant, what, from: node[fields[0]], to: value, async run() {
+        await before();
+        for (const f of fields) node.setBoundVariable(f, variable);
+      } });
+    };
+    const alone = Object.entries(settingsOf(variant)).some(([k, v]) => k.trim().toLowerCase() === "icon only" && /^true$/i.test(v));
+    need(variant, "Space above and below", ["paddingTop", "paddingBottom"], names2.y);
+    if (!alone) need(variant, "Space at the sides", ["paddingLeft", "paddingRight"], names2.x);
+    for (const { node, own } of layersOf(variant)) {
+      if (node.type === "TEXT" && own && (node.parent === variant || boundTo(node, "fontSize"))) need(node, "Text size", ["fontSize"], names2.font, () => loadFonts2(node));
+    }
+    if (alone) {
+      need(variant, "Only an icon: width", ["width"], names2.width, () => {
+        variant.layoutSizingHorizontal = "FIXED";
+      });
+      need(variant, "Only an icon: height", ["height"], names2.width, () => {
+        variant.layoutSizingVertical = "FIXED";
+      });
+    }
+    return out;
+  }
+  var variantsIn = (set) => set.children;
+  var pageOf = (n2) => {
+    let p = n2;
+    while (p.type !== "PAGE") p = p.parent;
+    return p;
+  };
+  function names() {
+    const known3 = /* @__PURE__ */ new Map();
+    return async (id) => {
+      var _a, _b;
+      if (!known3.has(id)) known3.set(id, (_b = (_a = await figma.variables.getVariableByIdAsync(id)) == null ? void 0 : _a.name) != null ? _b : "");
+      return known3.get(id);
+    };
+  }
+  async function openIn(set, size, pack, vars, pause) {
+    const out = [], colors = new Set(pack.colors), nameOf2 = names();
+    for (const v of variantsIn(set)) {
+      out.push(...await colorFixes(v, colors, vars, nameOf2), ...textFixes(v, vars.get(pack.font)), ...size ? sizeFixes(v, size.token, vars) : []);
+      if (await pause()) return null;
+    }
+    return out;
+  }
+  async function readPackage(pack, locals, store2, pause) {
+    var _a, _b;
+    const named = (name) => locals.filter((l) => l.node.name.trim().toLowerCase() === name && !retired(l.node));
+    const all = [pack.base, ...pack.sizes.map((s) => s.name)].map((name) => ({ name, hits: named(name) }));
+    const twice = all.find((a) => a.hits.length > 1);
+    if (twice) return stopped(`There are ${twice.hits.length} components called "${twice.name}". Keep one, and rename or archive the other.`);
+    const [base2, ...sizes] = all.map((a) => {
+      var _a2, _b2;
+      return (_b2 = (_a2 = a.hits[0]) == null ? void 0 : _a2.node) != null ? _b2 : null;
+    });
+    if (!base2) return stopped(`"${pack.base}" is not in this file. Bring it in from the PrimeNG kit first.`);
+    const flat = [base2, ...sizes].find((n2) => n2 && n2.type !== "COMPONENT_SET");
+    if (flat) return stopped(`"${flat.name}" has no variants, so it is not the button of the kit.`);
+    const away = sizes.find((n2) => n2 && pageOf(n2) !== pageOf(base2));
+    if (away) return stopped(`"${away.name}" is on page "${pageOf(away).name}". Move it to page "${pageOf(base2).name}", next to "${pack.base}".`);
+    const vars = /* @__PURE__ */ new Map(), missing = [];
+    for (const name of [pack.font, ...pack.colors, ...pack.sizes.flatMap((s) => Object.values(sizeTokens(s.token)))]) {
+      const own = store2.infos.filter((v) => !v.remote && v.name === name);
+      if (own.some((v) => !sameValue(void 0, v.value, own[0].value))) return stopped(`This file has two variables called "${name}" with different values. Keep one.`);
+      if (own.length) vars.set(name, { variable: store2.get(own[0].id), value: own[0].value });
+      else missing.push(name);
+    }
+    if (missing.length) return stopped(`This file has no variable called ${missing.slice(0, 3).map((n2) => `"${n2}"`).join(", ")}${missing.length > 3 ? ` and ${missing.length - 3} more` : ""}. Bring in the variables of the PrimeNG kit first.`);
+    const steps = [];
+    for (const [i, size] of [null, ...pack.sizes].entries()) {
+      const set = [base2, ...sizes][i];
+      const open2 = await openIn(set != null ? set : base2, size, pack, vars, pause);
+      if (!open2) return null;
+      steps.push({ title: (_a = size == null ? void 0 : size.title) != null ? _a : "Colors and text", name: (_b = size == null ? void 0 : size.name) != null ? _b : pack.base, set, size, fixes: set ? open2 : [], changes: summary(open2) });
+    }
+    return { steps, vars, stop: "" };
+  }
+  function valuesToChange(state, mains) {
+    const count2 = (list) => list.reduce((n2, c) => n2 + c.count, 0);
+    const [base2] = state.steps, open2 = (s) => mains.has(s.set.id) ? s.fixes.length : 0;
+    return state.steps.reduce((n2, s) => n2 + (s.set ? open2(s) : count2(s.changes) - open2(base2)), 0);
+  }
+  async function runPackage(pack, state, mains, handled) {
+    const r = { made: [], changes: {}, done: 0, skipped: [], stopped: false }, ok = new Set(mains);
+    const base2 = state.steps[0].set;
+    for (const step2 of state.steps) {
+      let set = step2.set, fixes = step2.fixes;
+      if (!set) {
+        set = base2.clone();
+        set.name = step2.name;
+        ok.add(set.id);
+        const page = pageOf(base2), right = Math.max(...page.children.filter((n2) => n2.id !== set.id).map((n2) => n2.x + n2.width));
+        page.appendChild(set);
+        set.x = right + 40;
+        set.y = base2.y;
+        r.made.push(step2.name);
+        fixes = await openIn(set, step2.size, pack, state.vars, () => handled(0));
+      } else if (fixes.length && !ok.has(set.id)) {
+        r.skipped.push({ nodeId: set.id, nodeName: set.name, reason: "In a main component you did not tick" });
+        continue;
+      }
+      if (!fixes) {
+        r.stopped = true;
+        break;
+      }
+      const did = [];
+      for (const f of fixes) {
+        try {
+          guard(f.variant, false, ok);
+          await f.run();
+          did.push(f);
+        } catch (e) {
+          r.skipped.push({ nodeId: f.variant.id, nodeName: f.variant.name, reason: reasonOf(e) });
+        }
+        if (await handled(1)) {
+          r.stopped = true;
+          break;
+        }
+      }
+      r.done += did.length;
+      r.changes[step2.name] = summary(did);
+      if (r.stopped) break;
+    }
+    return r;
+  }
+
   // src/plugin/shadows.ts
   var TYPES2 = ["FRAME", "COMPONENT", "INSTANCE", "GROUP", "RECTANGLE", "ELLIPSE", "POLYGON", "STAR", "VECTOR", "LINE", "BOOLEAN_OPERATION", "TEXT"];
   var shown = (node) => {
@@ -4551,7 +4818,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     return ((_a = node.effects) != null ? _a : []).filter((e) => e.visible !== false);
   };
   var isShadow = (e) => e.type === "DROP_SHADOW" || e.type === "INNER_SHADOW";
-  var layersOf = (effects) => effects.filter(isShadow).map((e) => {
+  var layersOf2 = (effects) => effects.filter(isShadow).map((e) => {
     var _a;
     return {
       inner: e.type === "INNER_SHADOW",
@@ -4585,7 +4852,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const styles = /* @__PURE__ */ new Map();
     const seen2 = /* @__PURE__ */ new Set();
     const rest = pacer(() => progress(seen2.size));
-    const done = (stopped) => ({ groups: [...groups.values()].sort((a, b) => b.uses.length - a.uses.length), cancelled: stopped });
+    const done = (stopped2) => ({ groups: [...groups.values()].sort((a, b) => b.uses.length - a.uses.length), cancelled: stopped2 });
     for (const root of roots) {
       if (root.removed) continue;
       const nodes = [root, ..."findAllWithCriteria" in root ? root.findAllWithCriteria({ types: [...TYPES2] }) : []];
@@ -4593,7 +4860,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         await rest();
         if (cancelled2()) return done(true);
         if (node.removed || seen2.has(node.id) || !("effects" in node)) continue;
-        const layers2 = layersOf(shown(node));
+        const layers2 = layersOf2(shown(node));
         if (!layers2.length) continue;
         seen2.add(node.id);
         const id = node.effectStyleId || "";
@@ -4614,7 +4881,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     if (!shop) throw new Error(`"${name}" is not a shop shadow`);
     const old = (await figma.getLocalEffectStylesAsync()).find((s) => s.name === styleName(name));
     if (old) {
-      if (shadowCss(layersOf(old.effects)) !== shadowCss(shop.layers)) throw new Error(`The style "${old.name}" exists with other values`);
+      if (shadowCss(layersOf2(old.effects)) !== shadowCss(shop.layers)) throw new Error(`The style "${old.name}" exists with other values`);
       return old.id;
     }
     const style2 = figma.createEffectStyle();
@@ -4639,7 +4906,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           const effects = node && !node.removed && "effects" in node ? shown(node) : null;
           if (!effects) throw new Error("Layer no longer exists");
           const already = instance && !!id && node.effectStyleId === id;
-          if (already || shadowCss(layersOf(effects)) !== group.css) {
+          if (already || shadowCss(layersOf2(effects)) !== group.css) {
             if (!instance) throw new Error("Changed since the search");
             out.followed++;
           } else {
@@ -4682,6 +4949,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   var sourcePlace = null;
   var tried = "";
   var aimed = [];
+  var packed = {};
   var inspecting = null;
   var cancelled = false;
   var inspectRunning = false;
@@ -4880,20 +5148,25 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       })
     });
   }
+  function counter(label2, total, unit = "", slice) {
+    let handled = 0;
+    const show2 = () => send({ type: "busy", text: `${label2}\u2026 ${handled}/${total}${unit}`, cancellable: true });
+    const rest = pacer(show2, slice);
+    cancelled = false;
+    show2();
+    return async (n2) => {
+      handled += n2;
+      await rest();
+      return cancelled;
+    };
+  }
   var choiceKey = (m, c) => JSON.stringify([m.from, m.to, c.pairs.map((p) => {
     var _a, _b;
     return (_b = (_a = p.to) == null ? void 0 : _a.id) != null ? _b : "";
   })]);
   async function runCompare(m) {
-    const busy = () => send({ type: "busy", text: "Comparing\u2026", cancellable: true });
-    const rest = pacer(busy);
-    cancelled = false;
     figma.skipInvisibleInstanceChildren = false;
-    busy();
-    const c = await comparePair(m.from, m.to, m.map, async () => {
-      await rest();
-      return cancelled;
-    });
+    const c = await comparePair(m.from, m.to, m.map, (total) => counter("Comparing", total));
     if (!c) figma.notify("Cancelled; nothing was changed");
     return c;
   }
@@ -4902,29 +5175,40 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     return onMdbPage(n2) ? (_b = (_a = partOf(n2.name)) == null ? void 0 : _a.use) != null ? _b : "" : null;
   };
   var leftOf = (c) => c.pairs.reduce((n2, p) => n2 + p.uses.length, 0);
-  var sendCompared = (m, c) => send({
-    type: "compared",
-    compared: {
-      from: m.from,
-      to: m.to,
-      fromName: c.from.name,
-      toName: c.to.name,
-      settings: c.settings,
-      warn: c.warn,
-      variants: c.variants.map((v) => {
-        var _a;
-        return { id: v.id, name: ((_a = v.parent) == null ? void 0 : _a.type) === "COMPONENT_SET" && v.parent !== c.to ? `${v.parent.name}: ${v.name}` : v.name };
-      }),
-      pairs: c.pairs.map((p) => {
-        var _a, _b;
-        return { id: p.from.id, name: p.from.name, to: (_b = (_a = p.to) == null ? void 0 : _a.id) != null ? _b : "", uses: p.uses.length, result: p.result, listed: p.listed };
-      }),
-      left: leftOf(c),
-      nested: c.pairs.reduce((n2, p) => n2 + p.uses.filter(isNested).length, 0),
-      inMains: c.pairs.reduce((n2, p) => n2 + p.uses.filter((u) => !isNested(u) && inMain2(u)).length, 0),
-      tried: tried === choiceKey(m, c)
+  function placesOf(uses) {
+    var _a;
+    const found = /* @__PURE__ */ new Map();
+    for (const u of uses) {
+      let box = u.parent;
+      while (!["INSTANCE", "COMPONENT", "PAGE"].includes(box.type) && box.parent.type !== "PAGE") box = box.parent;
+      const { name } = box.type === "COMPONENT" ? ownerOf(box) : box, page = pageOf2(u).name, copy = box.type === "INSTANCE", key = JSON.stringify([name, page, copy]);
+      const place2 = (_a = found.get(key)) != null ? _a : { name, page, copy, ids: [] };
+      place2.ids.push(u.id);
+      found.set(key, place2);
     }
+    return [...found.values()].sort((a, b) => b.ids.length - a.ids.length);
+  }
+  var summaryOf = (m, c) => ({
+    from: m.from,
+    to: m.to,
+    fromName: c.from.name,
+    toName: c.to.name,
+    settings: c.settings,
+    warn: c.warn,
+    variants: c.variants.map((v) => {
+      var _a;
+      return { id: v.id, name: ((_a = v.parent) == null ? void 0 : _a.type) === "COMPONENT_SET" && v.parent !== c.to ? `${v.parent.name}: ${v.name}` : v.name };
+    }),
+    pairs: c.pairs.map((p) => {
+      var _a, _b;
+      return { id: p.from.id, name: p.from.name, to: (_b = (_a = p.to) == null ? void 0 : _a.id) != null ? _b : "", uses: p.uses.length, places: placesOf(p.uses), result: p.result, listed: p.listed };
+    }),
+    left: leftOf(c),
+    nested: c.pairs.reduce((n2, p) => n2 + p.uses.filter(isNested).length, 0),
+    inMains: c.pairs.reduce((n2, p) => n2 + p.uses.filter((u) => !isNested(u) && inMain2(u)).length, 0),
+    tried: tried === choiceKey(m, c)
   });
+  var sendCompared = (m, c) => send({ type: "compared", compared: summaryOf(m, c) });
   function placeFor(where) {
     const page = figma.currentPage;
     if (where === "page") return { rootIds: [page.id], label: `page "${page.name}"` };
@@ -5017,7 +5301,28 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       })
     });
   }
-  var pageOf = (n2) => {
+  async function searchPackage() {
+    cancelled = false;
+    figma.skipInvisibleInstanceChildren = false;
+    const busy = (text) => send({ type: "busy", text, cancellable: true });
+    const locals = await localComponents((n2, all) => busy(`Looking for the button\u2026 page ${n2} of ${all}`), () => cancelled);
+    await store.refresh();
+    const rest = pacer(() => busy("Checking the button\u2026"));
+    const state = locals && await readPackage(BUTTON_PACKAGE, locals, store, async () => {
+      await rest();
+      return cancelled;
+    });
+    if (!state) {
+      figma.notify("Cancelled");
+      return null;
+    }
+    send({ type: "package", stop: state.stop, steps: state.steps.map((s) => {
+      var _a, _b, _c;
+      return { title: s.title, name: s.name, id: (_b = (_a = s.set) == null ? void 0 : _a.id) != null ? _b : "", open: s.changes, done: (_c = packed[s.name]) != null ? _c : [] };
+    }) });
+    return state.stop ? null : state;
+  }
+  var pageOf2 = (n2) => {
     let p = n2;
     while (p && p.type !== "PAGE") p = p.parent;
     return p;
@@ -5025,10 +5330,10 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
   var SHOW_LIMIT = 500;
   async function show(ids) {
     const nodes = (await Promise.all([...new Set(ids)].slice(0, SHOW_LIMIT).map((id) => figma.getNodeByIdAsync(id)))).filter((n2) => n2);
-    const page = nodes.length ? pageOf(nodes[0]) : null;
+    const page = nodes.length ? pageOf2(nodes[0]) : null;
     if (!page) return void figma.notify("Those layers no longer exist. Scan again.");
     if (page !== figma.currentPage) await figma.setCurrentPageAsync(page);
-    const here = nodes.filter((n2) => pageOf(n2) === page);
+    const here = nodes.filter((n2) => pageOf2(n2) === page);
     figma.currentPage.selection = here;
     const more = new Set(ids).size - here.length;
     if (more > 0) figma.notify(`Showing ${here.length} on "${page.name}"; ${more} more in this file`);
@@ -5074,7 +5379,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
     const mains = [];
     for (const t of at.mains) {
       const copies = count2 ? (await Promise.all([...t.parts].map((c) => c.getInstancesAsync()))).reduce((n2, l) => n2 + l.length, 0) : null;
-      mains.push({ id: t.owner.id, name: t.owner.name, page: pageOf(t.owner).name, layers: t.layers.size, copies, what: [...t.what] });
+      mains.push({ id: t.owner.id, name: t.owner.name, page: pageOf2(t.owner).name, layers: t.layers.size, copies, what: [...t.what] });
     }
     send({ type: "review", request, plain: at.plain, mains });
     return null;
@@ -5133,22 +5438,14 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           return n2 + ((_b2 = (_a2 = list.get(p.rowId)) == null ? void 0 : _a2.usages.length) != null ? _b2 : 0);
         }, 0);
         const touched = /* @__PURE__ */ new Set();
-        let handled = 0, followed = 0, stopped = false;
-        const progress = () => send({ type: "busy", text: `Applying\u2026 ${handled}/${total} values`, cancellable: true });
-        const rest = pacer(progress);
-        const step2 = async (n2) => {
-          handled += n2;
-          await rest();
-          return cancelled;
-        };
-        cancelled = false;
-        progress();
+        let followed = 0, stopped2 = false;
+        const step2 = counter("Applying", total, " values");
         const standard = new Map(standardTokens(base).map((t) => [t.name, t]));
         const skips = [];
         let done = 0;
         await asOneUndo(async () => {
           for (const pick2 of m.picks) {
-            if (stopped) break;
+            if (stopped2) break;
             const row = list.get(pick2.rowId);
             if (!row) continue;
             try {
@@ -5159,18 +5456,18 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
               const same2 = row.exact && !!own && (t.type === "existing" ? own.type === "existing" && own.id === t.id : own.type === "create" && sameValue(row.kind, own.token.value, t.token.value));
               const r = await linkAll(row.usages, variable, { exact: same2, mains }, step2);
               done += r.done;
-              stopped = r.stopped;
+              stopped2 = r.stopped;
               followed += r.followed;
               for (const s of r.skipped) skips.push(s);
               for (const n2 of r.touched) touched.add(n2);
             } catch (e) {
               const reason = reasonOf(e);
               for (const u of row.usages) skips.push({ nodeId: u.nodeId, nodeName: u.nodeName, reason });
-              handled += row.usages.length;
+              stopped2 = await step2(row.usages.length);
             }
           }
         });
-        send({ type: "done", text: `${stopped ? "Stopped. " : ""}Linked ${done} ${done === 1 ? "value" : "values"}. ${followed ? `${followed} in instances followed their main component. ` : ""}Undo in Figma reverts all of it.`, skipped: groupSkips(skips) });
+        send({ type: "done", text: `${stopped2 ? "Stopped. " : ""}Linked ${done} ${done === 1 ? "value" : "values"}. ${followed ? `${followed} in instances followed their main component. ` : ""}Undo in Figma reverts all of it.`, skipped: groupSkips(skips) });
         await update(touched);
         if (m.from === "replace") await inspect();
         return;
@@ -5204,17 +5501,9 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         const mains = await approved(m, [...redraws, ...moves].map((x) => ({ id: x.id, what: `${x.mdb} \u2192 ${x.to}` })), true);
         if (!mains) return;
         const total = redraws.length + picks.reduce((n2, p) => n2 + p.group.uses.filter((u) => !u.main).length, 0);
-        let handled = 0;
-        const progress = () => send({ type: "busy", text: `Swapping icons\u2026 ${handled}/${total}`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const step2 = counter("Swapping icons", total);
         await asOneUndo(async () => {
-          const r = await swapIcons(picks, redraws, file, mains, async (n2) => {
-            handled += n2;
-            await rest();
-            return cancelled;
-          });
+          const r = await swapIcons(picks, redraws, file, mains, step2);
           const text = `${r.stopped ? "Stopped. " : ""}${r.redrawn ? `Redrew ${r.redrawn} icon ${r.redrawn === 1 ? "component" : "components"}; instances follow. ` : ""}${r.done || !r.redrawn ? `Swapped ${r.done} ${r.done === 1 ? "icon" : "icons"}. ` : ""}${r.followed ? `${r.followed} followed their component. ` : ""}Undo in Figma reverts all of it.`;
           send({ type: "done", text, skipped: groupSkips(r.skipped) });
         });
@@ -5236,27 +5525,19 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           const group = sources.find((g) => g.key === p.key);
           return group ? [{ group, to: p.to }] : [];
         });
-        const names = new Map(await Promise.all(picks.flatMap((p) => p.to === null ? [] : [p.to]).map(async (id) => {
+        const names2 = new Map(await Promise.all(picks.flatMap((p) => p.to === null ? [] : [p.to]).map(async (id) => {
           const n2 = await figma.getNodeByIdAsync(id);
           return [id, n2 && n2.parent ? `${n2.name} from this file` : void 0];
         })));
         const mains = await approved(m, picks.flatMap((p) => p.group.uses.map((u) => {
           var _a2;
-          return { id: u.nodeId, what: `${p.group.name} \u2192 ${p.to === null ? "a new component in this file" : (_a2 = names.get(p.to)) != null ? _a2 : "component in this file"}` };
+          return { id: u.nodeId, what: `${p.group.name} \u2192 ${p.to === null ? "a new component in this file" : (_a2 = names2.get(p.to)) != null ? _a2 : "component in this file"}` };
         })), true);
         if (!mains) return;
         const total = picks.reduce((n2, p) => n2 + p.group.uses.length, 0);
-        let handled = 0;
-        const progress = () => send({ type: "busy", text: `Replacing\u2026 ${handled}/${total}`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const step2 = counter("Replacing", total, "", LONG_SLICE_MS);
         await asOneUndo(async () => {
-          const r = await replaceSources(picks, mains, async (n2) => {
-            handled += n2;
-            await rest();
-            return cancelled;
-          });
+          const r = await replaceSources(picks, mains, step2);
           const made = r.created.length;
           const text = `${r.stopped ? "Stopped. " : ""}${made ? `${made} ${made === 1 ? "component is" : "components are"} now in this file. ` : ""}Replaced ${r.done} ${r.done === 1 ? "use" : "uses"}. ${r.followed ? `${r.followed} followed their component. ` : ""}Undo in Figma reverts all of it.`;
           send({ type: "done", text, skipped: groupSkips(r.skipped), check: changed(r.resized, r.restyled) });
@@ -5299,39 +5580,30 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         if (!uses.length) return send({ type: "error", text: fix ? "First select one of our buttons in Figma." : "There is no instance to replace. Locked ones, and ones inside other components, are left alone." });
         const mains = await approved(m, uses.map((u) => ({ id: u.node.id, what: fix ? "Icon and spacing of one button" : `${c.from.name} \u2192 ${c.to.name}` })), true);
         if (!mains) return;
-        let handled = 0;
-        const progress = () => send({ type: "busy", text: fix ? "Correcting\u2026" : m.one ? "Replacing one\u2026" : `Replacing\u2026 ${handled}/${uses.length}`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const before = m.one ? summaryOf(m, c) : null;
+        const step2 = counter(fix ? "Correcting" : "Replacing", m.one ? 1 : uses.length, "", LONG_SLICE_MS);
         let r;
         await asOneUndo(async () => {
-          r = await mergeUses(uses, c.to, m.one, mains, async (n2) => {
-            handled += n2;
-            await rest();
-            return cancelled;
-          }, ownIcon(ownIcons));
+          r = await mergeUses(uses, c.to, m.one, mains, step2, ownIcon(ownIcons));
+          if ((fix || m.one) && r.done.length) await show(r.done);
         });
-        const { done, stopped, skipped, resized, restyled } = r;
+        const { done, stopped: stopped2, skipped, resized, restyled } = r;
         if (fix) {
-          if (done.length) await show(done);
           return send({ type: "done", text: `Corrected ${done.length} ${done.length === 1 ? "button" : "buttons"}.${done.length ? " Undo in Figma reverts this step." : ""}`, skipped: groupSkips(skipped), check: changed(resized, restyled) });
         }
-        if (m.one && done.length) {
-          tried = key;
-          await show(done);
-        }
-        const after = await runCompare(m);
-        const left = after ? leftOf(after) : null;
+        if (m.one && done.length) tried = key;
+        const alone = done.length > 0 && uses.find((u) => u.node.id === done[0] && !inMain2(u.node));
+        const after = before && alone ? __spreadProps(__spreadValues({}, before), { tried: true, left: before.left - 1, pairs: before.pairs.map((p) => p.id === alone.from.id ? __spreadProps(__spreadValues({}, p), { uses: p.uses - 1, places: p.places.map((x) => __spreadProps(__spreadValues({}, x), { ids: x.ids.filter((id) => id !== done[0]) })).filter((x) => x.ids.length) }) : p) }) : await runCompare(m).then((x) => x && summaryOf(m, x));
+        const left = after ? after.left : null;
         const text = [
-          stopped && "Stopped.",
+          stopped2 && "Stopped.",
           `Replaced ${done.length} ${done.length === 1 ? "instance" : "instances"} of "${c.from.name}".`,
           m.one && done.length ? "It is selected in Figma: look at it before you replace the rest." : "",
           left === 0 ? `No instances are left in this file. Before you archive "${c.from.name}", check that no other file uses it.` : left !== null && `${left} left.`,
           done.length > 0 && "Undo in Figma reverts this step."
         ].filter(Boolean).join(" ");
         send({ type: "done", text, skipped: groupSkips(skipped), check: changed(resized, restyled) });
-        return after ? sendCompared(m, after) : void 0;
+        return after ? send({ type: "compared", compared: after }) : void 0;
       }
       case "merge-all": {
         if (clash(m.picks)) return send({ type: "error", text: "One component goes in one pair and stays in another. Untick one of the two." });
@@ -5348,24 +5620,17 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         if (!total) return send({ type: "error", text: "There is no instance to replace in these pairs. Variants that are really different are left alone." });
         const mains = await approved(m, jobs.flatMap(({ c, uses }) => uses.map((u) => ({ id: u.node.id, what: `${c.from.name} \u2192 ${c.to.name}` }))), true);
         if (!mains) return;
-        let handled = 0, stopped = false;
+        let stopped2 = false;
         const done = [], skipped = [], resized = [], restyled = [];
-        const progress = () => send({ type: "busy", text: `Replacing\u2026 ${handled}/${total}`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const step2 = counter("Replacing", total, "", LONG_SLICE_MS);
         await asOneUndo(async () => {
           for (const { c, uses } of jobs) {
-            const r = await mergeUses(uses, c.to, false, mains, async (n2) => {
-              handled += n2;
-              await rest();
-              return cancelled;
-            }, ownIcon(ownIcons));
+            const r = await mergeUses(uses, c.to, false, mains, step2, ownIcon(ownIcons));
             done.push(...r.done);
             skipped.push(...r.skipped);
             resized.push(...r.resized);
             restyled.push(...r.restyled);
-            if (stopped = r.stopped) break;
+            if (stopped2 = r.stopped) break;
           }
         });
         const left = {};
@@ -5375,7 +5640,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         }
         send({ type: "left", left });
         return send({ type: "done", skipped: groupSkips(skipped), check: changed(resized, restyled), text: [
-          stopped && "Stopped.",
+          stopped2 && "Stopped.",
           `Replaced ${done.length} ${done.length === 1 ? "instance" : "instances"} in ${jobs.length} ${jobs.length === 1 ? "pair" : "pairs"}.`,
           kept > 0 && `${kept} left alone, because their variant is really different.`,
           done.length > 0 && "Undo in Figma reverts this step."
@@ -5401,17 +5666,9 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         const mains = await approved(m, picks.flatMap((p) => p.group.uses.map((u) => ({ id: u.nodeId, what: `Shadow \u2192 ${p.to}` }))), false);
         if (!mains) return;
         const total = picks.reduce((n2, p) => n2 + p.group.uses.length, 0);
-        let handled = 0;
-        const progress = () => send({ type: "busy", text: `Changing shadows\u2026 ${handled}/${total}`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const step2 = counter("Changing shadows", total);
         await asOneUndo(async () => {
-          const r = await linkShadows(picks, mains, async (n2) => {
-            handled += n2;
-            await rest();
-            return cancelled;
-          });
+          const r = await linkShadows(picks, mains, step2);
           send({ type: "done", text: `${r.stopped ? "Stopped. " : ""}Changed the shadow of ${r.done} ${r.done === 1 ? "layer" : "layers"}. ${r.followed ? `${r.followed} followed their component. ` : ""}Undo in Figma reverts all of it.`, skipped: groupSkips(r.skipped) });
         });
         return searchShadows();
@@ -5423,17 +5680,9 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
         const mains = await approved(m, ((_h = set == null ? void 0 : set.children) != null ? _h : []).map((c) => ({ id: c.id, what: "Reset to the values of the shop theme" })), true);
         if (!mains) return;
         if (set && !mains.has(set.id)) return void figma.notify("Nothing was changed");
-        let handled = 0;
-        const progress = () => send({ type: "busy", text: `Building Button\u2026 ${handled} variants`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const step2 = counter("Building Button", buttonSpecs(m.severities, m.variants).length);
         await asOneUndo(async () => {
-          const r = await buildButton(m.severities, m.variants, async (n2) => {
-            handled += n2;
-            await rest();
-            return cancelled;
-          });
+          const r = await buildButton(m.severities, m.variants, step2);
           if (!r) return void figma.notify("Cancelled; nothing was built");
           send({ type: "done", text: `${r.stopped ? "Stopped. " : ""}Button: ${r.made} variants made, ${r.updated} updated. Undo in Figma reverts it.`, skipped: [] });
           await show([r.set.id]);
@@ -5458,20 +5707,30 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
           return group ? [{ group, use: p.use, shop: p.shop }] : [];
         });
         const total = picks.reduce((n2, p) => n2 + p.group.mains.length, 0);
-        let handled = 0;
-        const progress = () => send({ type: "busy", text: `Writing descriptions\u2026 ${handled}/${total}`, cancellable: true });
-        const rest = pacer(progress);
-        cancelled = false;
-        progress();
+        const step2 = counter("Writing descriptions", total);
         await asOneUndo(async () => {
-          const r = await writeNotes(picks, async (n2) => {
-            handled += n2;
-            await rest();
-            return cancelled;
-          });
+          const r = await writeNotes(picks, step2);
           send({ type: "done", text: `${r.stopped ? "Stopped. " : ""}Wrote ${r.done} ${r.done === 1 ? "description" : "descriptions"}. Undo in Figma reverts all of it.`, skipped: groupSkips(r.skipped) });
         });
         return searchParts();
+      }
+      case "package":
+        await searchPackage();
+        return;
+      case "run-package": {
+        const state = await searchPackage();
+        if (!state) return;
+        if (state.steps.every((s) => s.set && !s.fixes.length)) return send({ type: "done", text: "Everything is right already. Nothing was changed.", skipped: [] });
+        const mains = await approved(m, state.steps.flatMap((s) => s.fixes.map((f) => ({ id: f.variant.id, what: `${f.what}: ${showValue(void 0, f.from)} \u2192 ${showValue(void 0, f.to)}` }))), false);
+        if (!mains) return;
+        const step2 = counter("Preparing the button", valuesToChange(state, mains), "", LONG_SLICE_MS);
+        await asOneUndo(async () => {
+          const r = await runPackage(BUTTON_PACKAGE, state, mains, step2);
+          packed = r.changes;
+          send({ type: "done", text: `${r.stopped ? "Stopped; run it again to finish. " : ""}${r.made.length ? `Made ${r.made.map((n2) => `"${n2}"`).join(" and ")}. ` : ""}Changed ${r.done} ${r.done === 1 ? "value" : "values"}. Undo in Figma reverts all of it.`, skipped: groupSkips(r.skipped) });
+        });
+        await searchPackage();
+        return;
       }
       case "plan":
         await store.refresh();
@@ -5529,7 +5788,7 @@ Code: <ec-ui-lucide-icon [icon]="${icon.code}" />${icon.inCode ? "" : "\nNot in 
       }
     }
   }
-  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.28.4" : "dev"}` });
+  figma.showUI(__html__, { width: 898, height: 680, themeColors: true, title: `Token Bridge ${true ? "0.30.13" : "dev"}` });
   figma.ui.onmessage = (m) => {
     if (m.type === "cancel") {
       cancelled = true;

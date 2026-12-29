@@ -8,6 +8,10 @@ Changes the design from MDB to PrimeNG, one ticked change at a time. **Goal:** r
 
 ## Replace old buttons
 
+::: warning Not for the current Demoshop file
+The designer has built a new Button there and uses it on the pages. Use the plugin only to search for what is left. [See the button](/components/button#where-we-are)
+:::
+
 <Steps :steps="[
   { who: 'designer', title: 'Build', text: 'Choose the colors and kinds, then click Build Button. If the Button is there already, it says Update Button: that sets it back to the shop values, and its instances follow.' },
   { who: 'designer', title: 'Duplicates', text: 'Put the old button on one side and our Button on the other. Compare them.' },
@@ -22,6 +26,7 @@ Use this and not Figma’s own swap, which does not know which old variant belon
 | Tab | What it does |
 |---|---|
 | Start | Checks the page and shows the next step |
+| Migrate | Prepares “button primeng” from the PrimeNG kit. Not needed for the current Demoshop file |
 | External | Finds components from other files, deleted ones and detached instances. Replaces them with a component of this file, or creates the missing one |
 | Duplicates | Finds components with the same content, and replaces the instances of one with the other. You choose which one stays |
 | Scan | Finds loose values and suggests a variable for each. Look through the list, then **Apply**. Only exact matches are ticked for you |

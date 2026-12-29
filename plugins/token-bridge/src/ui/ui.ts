@@ -6,6 +6,7 @@ import { fits, scopeAllows, typeOf } from '../core/match';
 import { LUCIDE } from '../core/icon-data';
 import { iconSvg, lucide } from '../core/icons';
 import { buttonSpec, buttonSpecs, SEVERITIES, tokenOf, VARIANTS } from '../core/button';
+import type { PackageChange } from '../core/package';
 import { partNote } from '../core/parts';
 import { byName } from '../core/search';
 import { HELP, type Help } from './help';
@@ -34,7 +35,7 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...
 const $ = (id: string) => document.getElementById(id)!;
 const send = (m: ToPlugin) => parent.postMessage({ pluginMessage: m }, '*');
 
-type Tab = 'start' | 'sources' | 'merge' | 'scan' | 'replace' | 'icons' | 'shadows' | 'parts' | 'build' | 'setup' | 'health' | 'news';
+type Tab = 'start' | 'migrate' | 'sources' | 'merge' | 'scan' | 'replace' | 'icons' | 'shadows' | 'parts' | 'build' | 'setup' | 'health' | 'news';
 type From = 'scan' | 'replace';
 interface Choice { on: boolean; target: Target | null; name?: string }
 
@@ -75,6 +76,7 @@ let compared: UiCompared | null = null;
 let goes = '', stays = '';
 let variantMap: Record<string, string> = {};
 const sourceChoices = new Map<string, { on: boolean; to: string }>();
+let pack: Extract<ToUi, { type: 'package' }> | null = null;
 let checked: Checked | null = null;
 let stale = false;
 let shadowList: Extract<ToUi, { type: 'shadows' }> | null = null;
@@ -101,6 +103,13 @@ const picks = (from: From) => rowsOf(from).filter(r => { const c = choice(from, 
 
 const keyOf = (t: Target | null) => (!t ? '' : t.type === 'existing' ? `v:${t.id}` : `n:${t.token.name}`);
 
+/** Adds the long list of a dropdown when it is used. In every row at once, it makes the window slow. */
+function fillLater(box: HTMLSelectElement, fill: () => void) {
+  let full = false;
+  const once = () => { if (!full) { full = true; fill(); } };
+  for (const e of ['pointerdown', 'mousedown', 'focus', 'keydown']) box.addEventListener(e, once);
+}
+
 /** The list of variables for one row: suggested ones first. */
 function picker(from: From, r: UiRow): HTMLElement {
   const c = choice(from, r);
@@ -120,16 +129,11 @@ function picker(from: From, r: UiRow): HTMLElement {
   if (r.target) group('Suggested', [r.target]);
   if (c.target) group('Chosen', [c.target]);
   group('Same value', r.alternatives.map(existing));
-  // Every variable as an option in every row is too much for a long list, so add them when the box is used.
-  let full = false;
-  const fill = () => {
-    if (full) return;
-    full = true;
+  fillLater(box, () => {
     group('In this file', vars.filter(v => fits(r, v) !== 'no').map(existing));
     group('Create new', tokensNow().filter(t => t.type === typeOf(r.kind) && scopeAllows(t.scopes, r.scope)).map(token => ({ type: 'create', token })));
     box.value = keyOf(c.target);
-  };
-  for (const e of ['pointerdown', 'mousedown', 'focus', 'keydown']) box.addEventListener(e, fill);
+  });
   box.value = keyOf(c.target);
   box.onchange = () => { c.target = options.get(box.value) ?? null; c.on = !!c.target; c.name = undefined; render(); };
 
@@ -310,15 +314,10 @@ function sourcesView(): HTMLElement[] {
     const c = choiceOf(s);
     const option = (id: string) => { const l = nameOf.get(id); return l ? [h('option', { value: id }, `${l.name} · ${l.page}`)] : []; };
     const box = h('select', { 'aria-label': `Component for ${s.name}` }, h('option', { value: CREATE }, s.origin === 'detached' ? 'Convert to a component' : 'Create it in this file'), ...[...new Set([s.to, c.to])].filter(x => x && x !== CREATE).flatMap(option));
-    // Hundreds of components in every row is slow, so add them when the box is used.
-    let full = false;
-    const fill = () => {
-      if (full) return;
-      full = true;
+    fillLater(box, () => {
       for (const page of new Set(locals.map(l => l.page))) box.append(h('optgroup', { label: page }, ...locals.filter(l => l.page === page).map(l => h('option', { value: l.id }, l.name))));
       box.value = c.to;
-    };
-    for (const e of ['pointerdown', 'mousedown', 'focus', 'keydown']) box.addEventListener(e, fill);
+    });
     box.value = c.to;
     box.onchange = () => { c.to = box.value; c.on = true; render(); };
     return box;
@@ -434,15 +433,17 @@ function mergeView(): HTMLElement[] {
   if (!compared) return [top, ...candidateList()];
   const c = compared;
   const same = c.pairs.filter(p => p.result?.verdict === 'same').length;
-  top.append(h('div', {}, h('strong', {}, `${same} of ${plural(c.pairs.length, 'variant')} identical. `), `${c.left} ${c.left === 1 ? 'instance' : 'instances'} of "${c.fromName}" in this file. ${c.inMains ? `${c.inMains} in main components: you check those before they change. ` : ''}${c.nested ? `${c.nested} in other instances: they follow by themselves. ` : ''}`,
-    h('span', { className: 'muted' }, 'Other files are not checked.')));
+  top.append(h('div', {}, h('strong', {}, `${same} of ${plural(c.pairs.length, 'variant')} identical. `), `${c.left} ${c.left === 1 ? 'instance' : 'instances'} of "${c.fromName}" in this file. ${c.inMains ? `${c.inMains} in main components: you check those before they change. ` : ''}${c.nested ? `${c.nested} in other instances: they follow their main component, unless someone changed it there by hand. "Where they are" shows them. ` : ''}`,
+    h('span', { className: 'muted' }, 'Not counted: detached instances, instances whose main component was deleted, and other files.')));
   const byList = c.pairs.filter(p => p.listed === ''), reasons = new Map<string, number>();
   for (const p of c.pairs) if (p.listed && !p.to && p.uses) reasons.set(p.listed, (reasons.get(p.listed) ?? 0) + p.uses);
   if (byList.length || reasons.size) top.append(h('div', {}, `The list from your Nx docs matched ${byList.reduce((n, p) => n + p.uses, 0)} of ${plural(c.left, 'instance')}. `, reasons.size > 0 && h('details', {}, h('summary', { className: 'warn' }, `${[...reasons.values()].reduce((a, b) => a + b, 0)} are left alone`), h('ul', { className: 'diffs' }, ...[...reasons].sort((a, b) => b[1] - a[1]).map(([why, n]) => h('li', {}, `${n}: ${why}`))))));
   if (c.warn) top.append(h('div', { className: 'warn' }, c.warn));
   if (c.settings.length) top.append(h('div', { className: 'warn' }, `"${c.toName}" has no setting ${c.settings.map(x => `"${x}"`).join(', ')}. Instances that use it are skipped.`));
+  const variantOptions = (which: (v: UiCompared['variants'][number]) => boolean) => c.variants.filter(which).map(v => h('option', { value: v.id }, v.name));
   const row = (p: UiCompared['pairs'][number]) => {
-    const box = h('select', { 'aria-label': `Variant that replaces ${p.name}` }, h('option', { value: '' }, 'Leave these instances alone'), ...c.variants.map(v => h('option', { value: v.id }, v.name)));
+    const box = h('select', { 'aria-label': `Variant that replaces ${p.name}` }, h('option', { value: '' }, 'Leave these instances alone'), ...variantOptions(v => v.id === p.to));
+    fillLater(box, () => { box.append(...variantOptions(v => v.id !== p.to)); });
     box.value = p.to;
     box.onchange = () => { variantMap = { ...Object.fromEntries(c.pairs.map(x => [x.id, x.to])), [p.id]: box.value }; send({ type: 'compare', from: c.from, to: c.to, map: variantMap }); };
     const diffs = p.result?.diffs ?? [];
@@ -452,6 +453,8 @@ function mergeView(): HTMLElement[] {
       h('div', {}, p.result && badge(p.result.match), p.result ? h('span', { className: 'tag' }, VERDICT[p.result.verdict][0]) : h('span', { className: 'warn' }, p.listed ? `${p.listed}. Left alone, unless you choose a variant.` : 'No variant is close enough. Choose one, or leave these instances alone.'),
         h('span', { className: 'muted' }, ` ${p.listed === '' ? 'Chosen by the list from your Nx docs. The look changes. ' : p.result ? `${VERDICT[p.result.verdict][1]} ` : ''}${p.uses} ${p.uses === 1 ? 'instance' : 'instances'}.`),
         h('button', { className: 'link', onclick: () => send({ type: 'show-nodes', nodeIds: [p.id, p.to].filter(Boolean) }) }, 'Show in Figma')),
+      p.places.length > 0 && h('details', {}, h('summary', {}, 'Where they are'), h('ul', { className: 'diffs' }, ...p.places.map(x => h('li', {}, `${x.ids.length} in ${x.copy ? 'copies of ' : ''}"${x.name}" · ${x.page} `,
+        h('button', { className: 'link', 'aria-label': `Show the ${x.ids.length} in ${x.copy ? 'copies of ' : ''}${x.name}`, onclick: () => send({ type: 'show-nodes', nodeIds: x.ids }) }, 'Show'))))),
       p.result && p.result.match < 100 && h('div', { style: 'margin:4px 0' } as Props, ...childLines(p.result.children, 6)),
       diffs.length > 0 && h('ul', { className: 'diffs' }, ...diffs.slice(0, MOST).map(line)),
       diffs.length > MOST && h('details', {}, h('summary', {}, `${diffs.length - MOST} more`), h('ul', { className: 'diffs' }, ...diffs.slice(MOST).map(line))));
@@ -531,6 +534,37 @@ function startView(): HTMLElement[] {
       h('span', { className: 'num' }, s.left ? String(i + 1) : '✓'),
       h('div', {}, h('strong', {}, s.name), h('div', { className: 'muted' }, s.text + (s.to === 'icons' ? extra : ''))),
       s.left > 0 && h('button', { className: s === next ? '' : 'secondary', onclick: () => open(s.to) }, s.go)))),
+  ];
+}
+
+/** One kind of change: what, the old value and the new one, with their colors. */
+function changeView(c: PackageChange): HTMLElement {
+  const value = (v: PackageChange['to']) => [isColor(v) && h('i', { className: 'dot', style: `background:${css(v)}` } as Props), typeof v === 'number' ? String(Math.round(v * 100) / 100) : showValue(undefined, v)];
+  return h('li', {}, h('span', {}, c.what), h('span', { className: 'from-to' }, ...value(c.from), ' → ', ...value(c.to), h('span', { className: 'muted' }, ` ${c.count}×`)));
+}
+
+/** Migrate. */
+function migrateView(): HTMLElement[] {
+  const look = () => send({ type: 'package' });
+  const p = pack;
+  if (!p) return [h('div', { className: 'start' }, h('p', {}, 'See what the PrimeNG button still needs. Checking changes nothing.'), h('button', { onclick: look }, 'Check the button'))];
+  const top = (text: string, bad = false) => h('div', { className: 'controls' }, h('div', { className: 'line' }, h('strong', { className: bad ? 'bad' : '' }, text), h('span', { className: 'grow' }), h('button', { className: 'secondary', onclick: look }, 'Check again')));
+  if (p.stop) return [top(p.stop, true)];
+  const left = (s: typeof p.steps[number]) => !s.id || s.open.length > 0;
+  const next = p.steps.find(left), ready = !next;
+  const list = (title: string, changes: PackageChange[]) => changes.length > 0 && h('details', {}, h('summary', {}, title), h('ul', {}, ...changes.map(changeView)));
+  return [
+    top(next ? `Next: ${next.title.toLowerCase()}` : 'The button is ready.'),
+    h('div', { className: 'list' }, ...p.steps.map((s, i) => h('div', { className: `step${s === next ? ' next' : ''}` },
+      h('span', { className: 'num' }, left(s) ? String(i + 1) : '✓'),
+      h('div', {}, h('strong', {}, s.title), h('div', { className: 'muted' }, `"${s.name}": ${!s.id ? 'will be made' : s.open.length ? 'not finished' : 'done'}`),
+        list(s.id ? 'What will change' : 'What will differ from the normal one', s.open), list('Changed in the last run', s.done)),
+      s.id && h('button', { className: 'secondary', onclick: () => send({ type: 'show-nodes', nodeIds: [s.id] }) }, 'Show in Figma'))),
+    h('div', { className: `step${ready ? ' next' : ''}` }, h('span', { className: 'num' }, String(p.steps.length + 1)),
+      h('div', {}, h('strong', {}, 'Replace the old buttons'), h('div', { className: 'muted' }, 'One first, then the rest. You check every main component.')),
+      h('button', { className: ready ? '' : 'secondary', disabled: !ready, onclick: () => open('merge') }, 'Open Duplicates'))),
+    h('div', { className: 'footer' }, h('span', { className: 'grow muted' }, ready ? 'Nothing to do here.' : 'Only what is open changes.'),
+      h('button', { disabled: ready, onclick: () => send({ type: 'run-package' }) }, 'Prepare button')),
   ];
 }
 
@@ -722,7 +756,7 @@ function helpView(t: Exclude<Tab, 'news'>): HTMLElement {
 
 /** Draws the open tab again. Keeps scroll position, open details and focus, so nothing jumps. */
 function render() {
-  const view = { start: startView, sources: sourcesView, merge: mergeView, shadows: shadowsView, scan: scanView, replace: replaceView, icons: iconsView, parts: partsView, build: buildView, setup: setupView, health: healthView, news: newsView }[tab];
+  const view = { start: startView, migrate: migrateView, sources: sourcesView, merge: mergeView, shadows: shadowsView, scan: scanView, replace: replaceView, icons: iconsView, parts: partsView, build: buildView, setup: setupView, health: healthView, news: newsView }[tab];
   const box = $(tab);
   const top = box.querySelector('.list')?.scrollTop ?? 0;
   const open = [...box.querySelectorAll('details')].map(d => d.open);
@@ -749,7 +783,7 @@ function open(next: Tab) {
   if (tab === 'replace' && next !== 'replace') send({ type: 'stop-inspect' });
   if (next !== tab) helpOpen = false;
   tab = next;
-  for (const t of ['start', 'sources', 'merge', 'scan', 'replace', 'icons', 'shadows', 'parts', 'build', 'setup', 'health', 'news'] as Tab[]) {
+  for (const t of ['start', 'migrate', 'sources', 'merge', 'scan', 'replace', 'icons', 'shadows', 'parts', 'build', 'setup', 'health', 'news'] as Tab[]) {
     $(t).hidden = t !== next;
     if (t === 'replace') continue;
     const on = t === (next === 'replace' ? 'scan' : next);
@@ -823,6 +857,7 @@ window.onmessage = (e: MessageEvent) => {
     case 'error': message(m.text, [], true); break;
     case 'done': message(m.text, m.skipped, false, m.check); sourceChoices.clear(); fixesOn.clear(); choices.scan.clear(); choices.replace.clear(); iconChoices.clear(); partChoices.clear(); shadowChoices.clear(); stale = true; break;
     case 'build-info': buttonThere = m.exists; break;
+    case 'package': pack = m; break;
     case 'checked': checked = m.page; stale = false; where = 'page'; wholeFile = false; break;
     case 'shadows': shadowList = m; break;
     case 'parts': partList = m; break;
@@ -856,7 +891,7 @@ window.onmessage = (e: MessageEvent) => {
 };
 
 $('cancel').onclick = () => send({ type: 'cancel' });
-const tabs: Tab[] = ['start', 'sources', 'merge', 'scan', 'icons', 'shadows', 'parts', 'build', 'setup', 'health', 'news'];
+const tabs: Tab[] = ['start', 'migrate', 'sources', 'merge', 'scan', 'icons', 'shadows', 'parts', 'build', 'setup', 'health', 'news'];
 for (const t of tabs) {
   $(`tab-${t}`).onclick = () => open(t);
   $(`tab-${t}`).onkeydown = e => {

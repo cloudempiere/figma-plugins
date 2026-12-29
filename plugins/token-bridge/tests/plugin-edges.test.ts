@@ -31,6 +31,16 @@ const read = async (...roots: any[]) => scan(roots, { hidden: false, linked: fal
 const store = async () => { const s = new VariableStore(); await s.refresh(); return s; };
 
 describe('pauses', () => {
+  it('pauses less often when asked, for many changes in one large component', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0), paused = vi.fn(), rest = pacer(paused, 500);
+    now.mockReturnValue(499);
+    expect(rest()).toBeUndefined();
+    now.mockReturnValue(500);
+    await rest();
+    expect(paused).toHaveBeenCalledOnce();
+    now.mockRestore();
+  });
+
   it('only when a slice of work is used up', async () => {
     const now = vi.spyOn(Date, 'now').mockReturnValue(0), paused = vi.fn(), rest = pacer(paused), silent = pacer();
     expect(rest()).toBeUndefined();
@@ -388,32 +398,32 @@ describe('Duplicates', () => {
       for (let k = 1; ; k++) { let n = 0; const r = await work(async () => ++n === k); if (n < k) return k; expect(r).toBeNull(); }
     };
     const a = component('A', [text('a')]), b = component('B', [text('a')]), ours = set('Button', [component('severity=primary, variant=filled, size=normal, state=normal, iconPos=left')]); put(a, b, ours, use(a));
-    expect(await until(s => comparePair(a.id, b.id, {}, s))).toBe(3);
-    expect(await until(s => comparePair(ours.id, ours.id, {}, s))).toBe(2);
+    expect(await until(s => comparePair(a.id, b.id, {}, () => s))).toBe(3);
+    expect(await until(s => comparePair(ours.id, ours.id, {}, () => s))).toBe(2);
     const locals = (await localComponents(quiet, never))!;
     expect(await until(s => detect(locals, quiet, s))).toBeGreaterThan(5);
   });
   it('refuses a component that is gone or not on a page', async () => {
     const a = put(component('A'))[0], orphan = component('B');
-    for (const id of ['gone', page.id, orphan.id]) await expect(comparePair(id, a.id, {}, on)).rejects.toThrow('no longer exists');
+    for (const id of ['gone', page.id, orphan.id]) await expect(comparePair(id, a.id, {}, () => on)).rejects.toThrow('no longer exists');
   });
   it('compares a set with errors, and warns when the one that stays is only an idea', async () => {
     const a = component('A'), b = component('🟡 WIP', []), idea = component('⚪ IDEA · B'); put(a, b, idea); broken(a, 'componentPropertyDefinitions');
-    expect(await comparePair(a.id, idea.id, {}, on)).toMatchObject({ settings: [], warn: '"⚪ IDEA · B" is marked IDEA. Are you sure that it stays?' });
+    expect(await comparePair(a.id, idea.id, {}, () => on)).toMatchObject({ settings: [], warn: '"⚪ IDEA · B" is marked IDEA. Are you sure that it stays?' });
   });
   it('says what the kit still needs', async () => {
     const mdb = add('PAGE', { name: 'MDB' }), old = set('Button', [component('Variant=Primary, Size=Small'), component('Variant=Dark'), component('State=Idle')]), stay = kit('button'); mdb.appendChild(old); put(stay);
-    const c = (await comparePair(old.id, stay.id, {}, on))!;
+    const c = (await comparePair(old.id, stay.id, {}, () => on))!;
     expect(c.pairs.map(x => x.listed)).toEqual(['Needs "button-small", which is not in this file yet', 'Needs "button" with severity: Contrast, which is not in this file yet', '']);
     // Only the large one is in the file: the normal one is missing too.
     const large = kit('button-large'); page.children = []; put(large);
-    expect((await comparePair(old.id, large.id, {}, on))!.pairs[0].listed).toBe('Needs "button-large-small", which is not in this file yet');
+    expect((await comparePair(old.id, large.id, {}, () => on))!.pairs[0].listed).toBe('Needs "button-large-small", which is not in this file yet');
     const odd = set('button', [component('Severity=Primary, Outlined=True')]); page.children = []; put(odd);
-    expect((await comparePair(old.id, odd.id, {}, on))!.pairs[2].listed).toBe('Needs "button" with normal settings, which is not in this file yet');
+    expect((await comparePair(old.id, odd.id, {}, () => on))!.pairs[2].listed).toBe('Needs "button" with normal settings, which is not in this file yet');
   });
   it('leaves an MDB part without a PrimeNG part to its content', async () => {
     const mdb = add('PAGE', { name: 'MDB' }), old = component('Whatsit', [text('a')]), stay = set('X', [component('Severity=Primary', [text('a')])]); mdb.appendChild(old); put(stay);
-    expect((await comparePair(old.id, stay.id, {}, on))!.pairs[0]).toMatchObject({ to: stay.children[0], listed: undefined });
+    expect((await comparePair(old.id, stay.id, {}, () => on))!.pairs[0]).toMatchObject({ to: stay.children[0], listed: undefined });
   });
   it('leaves very large sets out, and puts the most used pair first', async () => {
     const big = set('Icons', Array.from({ length: 101 }, (_, i) => component(`N=${i}`)));
@@ -424,24 +434,24 @@ describe('Duplicates', () => {
     expect([d.large, d.list.map(c => [c.from, c.uses]), d.leftovers.map(l => l.uses)]).toEqual([1, [[b2.id, 2], [a2.id, 1]], [2, 1]]);
   });
   it('explains why a selected copy is left alone', async () => {
-    const a = component('A', [text('a'), text('b'), text('c')]), b = set('B', [component('S=1'), component('S=2')]), [, , one] = put(a, b, use(a)), c = (await comparePair(a.id, b.id, {}, on))!;
+    const a = component('A', [text('a'), text('b'), text('c')]), b = set('B', [component('S=1'), component('S=2')]), [, , one] = put(a, b, use(a)), c = (await comparePair(a.id, b.id, {}, () => on))!;
     expect([whyNot(c, [one.id]), whyNot(c, []), whyNot(c, ['other'])]).toEqual(['No variant is chosen for it', '', '']);
-    const same = (await comparePair(a.id, a.id, {}, on).catch(e => e.message));
+    const same = (await comparePair(a.id, a.id, {}, () => on).catch(e => e.message));
     expect(same).toBe('Choose two different components.');
   });
   it('takes one from a main component only when there is no other', async () => {
     const a = component('A', [text('a')]), b = component('B', [text('a')]), inner = use(a); put(a, b, component('Card', [inner]));
-    const c = (await comparePair(a.id, b.id, {}, on))!;
+    const c = (await comparePair(a.id, b.id, {}, () => on))!;
     expect(usesOf(c, true).map(u => u.node)).toEqual([inner]);
   });
   it('finds the copy around a selected text, also in an instance', async () => {
-    const a = component('A', [text('a')]), b = component('B', [text('a')]), [, , one] = put(a, b, use(a)), c = (await comparePair(a.id, b.id, {}, on))!;
+    const a = component('A', [text('a')]), b = component('B', [text('a')]), [, , one] = put(a, b, use(a)), c = (await comparePair(a.id, b.id, {}, () => on))!;
     expect(usesOf(c, true, [`I${one.id};t`]).map(u => u.node)).toEqual([one]);
     c.pairs[0].uses[0] = Object.assign(one, { id: 'I1:2;3:4' });
     expect(usesOf(c, true, ['I1:2;3:4;t']).map(u => u.node)).toEqual([one]);
   });
   it('skips a copy that was changed or deleted since', async () => {
-    const a = component('A', [text('a')]), b = component('B', [text('a')]), [, , one, two] = put(a, b, use(a), use(a)), c = (await comparePair(a.id, b.id, {}, on))!, uses = usesOf(c, false);
+    const a = component('A', [text('a')]), b = component('B', [text('a')]), [, , one, two] = put(a, b, use(a), use(a)), c = (await comparePair(a.id, b.id, {}, () => on))!, uses = usesOf(c, false);
     one.main = b; two.remove();
     expect((await mergeUses(uses, b, false, all, on)).skipped).toMatchObject([{ nodeName: 'A', reason: 'Changed since the comparison' }, { nodeName: '', reason: 'Changed since the comparison' }]);
   });

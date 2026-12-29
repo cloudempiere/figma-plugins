@@ -8,7 +8,6 @@ type List = Record<string, Record<string, Meaning>>;
 
 const same: Meaning = {};
 const color = (severity: string): Meaning => ({ set: { severity } });
-const ICON = 'Has an icon, and the new button would show a check mark instead';
 const ONLY = 'Shows only an icon, which is not in the list yet';
 
 /**
@@ -19,9 +18,11 @@ const ONLY = 'Shows only an icon, which is not in the list yet';
 const LISTS: Record<string, List> = {
   'p-button': {
     variant: {
-      base: same, solid: same, primary: color('Primary'), secondary: color('Secondary'), success: color('Success'), danger: color('Danger'), warning: color('Warn'), info: color('Info'),
+      base: same, primary: color('Primary'), secondary: color('Secondary'), success: color('Success'), danger: color('Danger'), warning: color('Warn'), info: color('Info'),
       light: color('Secondary'), dark: color('Contrast'),
       outline: { set: { outlined: 'True' } }, link: { set: { text: 'True' } },
+      // "Primary solid" is light blue with blue text in the shop file, despite its name. Text chosen by the user, 28 Dec 2026.
+      solid: { set: { text: 'True' } },
     },
     size: { default: same, medium: same, normal: same, large: { size: 'large' }, small: { size: 'small' } },
     shape: { default: same, rectangular: same, rounded: { set: { rounded: 'True' } } },
@@ -41,8 +42,8 @@ const LISTS: Record<string, List> = {
 export const plainName = (s: string) => s.replace(/#[^#]*$/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
 const START = /^(false|idle|default|none|normal|primary|left)$/i;
 
-/** `icon` is the side of the icon that has to come along, if there is one. */
-export interface Wish { settings: Settings; size: '' | 'small' | 'large'; show: Record<string, boolean>; icon: '' | 'left' | 'right'; stop: string }
+/** `icon` says where the icon goes that has to come along, if there is one: next to the text, or alone. */
+export interface Wish { settings: Settings; size: '' | 'small' | 'large'; show: Record<string, boolean>; icon: '' | 'left' | 'right' | 'only'; stop: string }
 
 /** Null when there is no list for this part. A word that is not in the list is never guessed. */
 export function translate(part: string, old: Settings): Wish | null {
@@ -61,9 +62,10 @@ export function translate(part: string, old: Settings): Wish | null {
     wish.stop ||= m.stop ?? '';
   }
   if (icon) {
-    wish.icon = side;
-    wish.show = { icon: true };
-    wish.stop ||= side ? ICON : ONLY;
+    // The kit shows a sample icon on both sides until they are switched off.
+    wish.icon = side || 'only';
+    wish.show = { ...(side ? {} : { 'icon only': true }), 'show left icon': side === 'left', 'show right icon': side === 'right' };
+    if (!side) wish.settings['icon only'] = 'True';
   }
   return wish;
 }
@@ -71,9 +73,9 @@ export function translate(part: string, old: Settings): Wish | null {
 /** The same wish in the words of the Button that this plugin builds: PrimeNG's own names, with the size as a setting. */
 export function forOurs(w: Wish): Wish {
   const { severity, outlined, text, rounded, disabled, state } = w.settings;
-  const stop = (w.icon && w.stop === ICON ? '' : w.stop) || (rounded ? 'Is rounded, which the Button of this file does not have yet' : outlined && text ? 'Is outlined and text at once' : '');
+  const stop = w.stop || (w.icon === 'only' ? ONLY : rounded ? 'Is rounded, which the Button of this file does not have yet' : outlined && text ? 'Is outlined and text at once' : '');
   return { settings: { severity: (severity ?? 'primary').toLowerCase(), variant: outlined ? 'outlined' : text ? 'text' : 'filled', size: w.size || 'normal', state: disabled ? 'disabled' : (state ?? 'normal').toLowerCase(), ...(w.icon ? { iconpos: w.icon } : {}) },
-    size: '', show: { ...w.show, icon: !!w.show.icon, 'show left icon': false, 'show right icon': false }, icon: w.icon, stop };
+    size: '', show: { icon: !!w.icon, 'show left icon': false, 'show right icon': false }, icon: w.icon, stop };
 }
 
 /** The variant with exactly these settings and nothing else switched on, or -1. */
