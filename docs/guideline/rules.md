@@ -77,7 +77,7 @@ The [guideline](./) as text: first each component with its real names, then the 
 | The card itself in dark mode | Figma has no dark mode | A little lighter than the page | The same in Demoshop | Fits |
 | Order | Image, code, name, price, stock, quantity, total, button | No answer yet | The same | Fits |
 | Height | Not read | No answer yet | All cards in a row are equally high, with or without a discount | Fits: Asked for by the shop |
-| On the button | Only a cart icon | It depends on the template, not decided yet | The text “Add to cart” | **Decide**: Suggestion: text on a desktop, icon on a phone |
+| On the button | Only a cart icon | Only a cart icon. On the product page: icon and text | The same in Demoshop. “Select variant” keeps its text | Fits |
 
 ### Cart list and small cart
 
