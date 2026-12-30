@@ -91,8 +91,7 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 
 ## Open questions
 
-- **For the designer:** does the button on the product card show the text “Add to cart” or only a cart icon? It depends on the template, so it is not decided yet. The shop keeps the text.
-- **For the designer:** which shades do outlined and text buttons use in yellow? This waits until the yellow palette in Figma is ready. Until then the shop stays as it is.
+- **For the designer:** is the yellow palette in Figma ready? The shade for the text of outlined and text buttons is decided, see below.
 
 ## Answered on 29 December 2026
 
@@ -108,7 +107,14 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 | “Title case” on the buttons of the pages | Figma can only do “As typed”, set by hand on each button. So type the text with only the first letter big. The shop already shows it as it is written |
 | “reorder”, “pay” and “checkout” started with a small letter | Fixed in Figma |
 | Dark text on the filled warning and info buttons | Yes |
-| Outlined and text buttons that are a little hard to read | Darker shades are possible. Blue uses the shades of the Button in Figma. Red uses shade 600, in Figma and in the shop. Yellow is still open, see [Open questions](#open-questions) |
+| Outlined and text buttons that are a little hard to read | Darker shades are possible. Blue uses the shades of the Button in Figma. Red uses shade 600, in Figma and in the shop |
+
+## Answered on 30 December 2026
+
+| Question | Answer |
+|---|---|
+| Outlined and text buttons in green, light blue and yellow | The text uses green 600, light blue (sky) 700 and yellow (orange) 600, as in the shop. The designer changes Figma |
+| Text or a cart icon on the product card | Only a cart icon. On the product page the button shows the icon and the text “Add to cart”. “Select variant” keeps its text, because it does not put anything into the cart |
 
 <style scoped>
 .was { padding: 7px 14px; border-radius: 3px; background: #5260ff; color: #fff; font-weight: 600; font-size: 13px; text-transform: uppercase }
