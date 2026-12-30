@@ -91,7 +91,7 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 
 ## Open questions
 
-- **For the designer:** are the darkest shades (950) of green, light blue (sky) and yellow (orange) final? In Figma they are `#052E16`, `#082F49` and `#431407`, which look like Tailwind’s defaults. The shop still uses its own values there. Shades 50 to 900 are the same in Figma and in the shop.
+None at the moment.
 
 ## Answered on 29 December 2026
 
@@ -114,6 +114,7 @@ The designer built the new Button in Figma. We looked at it on 28 December 2026,
 | Question | Answer |
 |---|---|
 | Outlined and text buttons in green, light blue and yellow | The text uses green 600, light blue (sky) 700 and yellow (orange) 600, in Figma and in the shop |
+| The darkest shades (950) of green, light blue (sky) and yellow (orange) | The ones in Figma are final: `#052E16`, `#082F49` and `#431407`. The shop uses the same. All shades of these three colors are now the same in Figma and in the shop |
 | Text or a cart icon on the product card | Only a cart icon. On the product page the button shows the icon and the text “Add to cart”. “Select variant” keeps its text, because it does not put anything into the cart |
 
 <style scoped>
